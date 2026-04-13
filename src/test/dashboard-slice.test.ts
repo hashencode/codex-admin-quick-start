@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from '@rstest/core'
 import { dashboardReducer, refreshMetrics, setDailyActiveUsers } from '../store/dashboard-slice'
 
 describe('dashboard slice', () => {
