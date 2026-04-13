@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 import { createContext, useMemo, useState, type PropsWithChildren } from 'react'
 import type { Role } from '../../shared/types/roles'
 
