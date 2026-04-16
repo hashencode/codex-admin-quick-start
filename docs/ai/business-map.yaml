@@ -41,6 +41,9 @@ businessDomains:
   - id: form-management
     name: 表单管理
     intent: 新建/编辑/只读同构页面
+    defaultDetailStrategy: >
+      详情展示默认复用表单页的 readonly 模式，不额外新建详情页。
+      仅当展示结构显著不同（例如审计轨迹、时间轴、复杂聚合看板）时，才评估独立详情页。
     routes:
       - path: /dev/form/basic-form
         routeKey: basic-form
@@ -77,7 +80,9 @@ businessDomains:
 
   - id: profile
     name: 详情页
-    intent: 展示结构化对象详情
+    intent: 特殊业务详情展示（非默认路径）
+    usageConstraint: >
+      只有“表单 readonly 无法满足信息组织需求”才进入该域。
     routes:
       - path: /dev/profile/basic
         routeKey: basic-profile
@@ -130,3 +135,4 @@ globalConstraints:
   themeContext: src/shared/contexts/theme-context.tsx
   noAntDesignPro: true
   routeDrivenMenu: true
+  defaultDetailPagePolicy: form-readonly-first

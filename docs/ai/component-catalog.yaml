@@ -2,6 +2,46 @@ version: 1
 updatedAt: "2026-04-16"
 project: codex-admin-quick-start
 
+pageModules:
+  - module: 筛选区
+    purpose: 承载查询条件输入与触发查询。
+    useWhen:
+      - 列表页有多条件过滤
+      - 查询条件需要重置和回显
+    avoidWhen:
+      - 数据一次性展示且无筛选需求
+
+  - module: 表格内容区
+    purpose: 承载列表数据展示、分页与结果态切换。
+    useWhen:
+      - 后端分页列表
+      - 需要统一空态、错误态、局部异常态
+    avoidWhen:
+      - 纯卡片流或瀑布流展示
+
+  - module: 表单主编辑区
+    purpose: 承载新增/编辑/只读同构表单的主交互区域。
+    useWhen:
+      - 新增/编辑/只读同构页面
+      - 需要 route 参数决定可编辑性
+    avoidWhen:
+      - 纯展示型详情（且业务已确认不走表单复用）
+
+  - module: 状态反馈区
+    purpose: 向用户明确展示加载、空态、错误、部分成功等状态。
+    useWhen:
+      - 有异步请求且可能出现 empty/error/partial
+      - 提交后需要成功/失败反馈
+    avoidWhen:
+      - 静态文案页
+
+  - module: 权限守卫区
+    purpose: 根据权限控制页面或区块是否可见。
+    useWhen:
+      - 页面、区块、按钮有角色或权限差异
+    avoidWhen:
+      - 完全公开内容（后台场景极少）
+
 componentCatalog:
   - name: TemplateListFilterForm
     source: src/shared/template-kit/list/template-list-filter-form.tsx
@@ -113,3 +153,4 @@ crossCuttingRules:
   - 列表页优先走 useTemplateListController + TemplateListContent 组合
   - 表单页优先走 form-route-contract + TemplateFormStateGate 组合
   - 权限必须走 PermissionKey，不允许硬编码角色分支
+  - 页面设计先拆模块（筛选区/内容区/反馈区/权限区），再映射组件

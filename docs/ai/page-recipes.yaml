@@ -2,6 +2,25 @@ version: 1
 updatedAt: "2026-04-16"
 project: codex-admin-quick-start
 
+formTemplateDecisionMatrix:
+  defaultRule: 优先使用基础表单；满足升级条件才进入分步或高级表单。
+  chooseBasicFormWhen:
+    - 字段数量 <= 12
+    - 业务流程单阶段完成，不依赖前一步结果
+    - 校验规则中低复杂度（跨字段联动 <= 2 组）
+  chooseStepFormWhen:
+    - 字段数量 > 12 且自然分为 2-5 个业务阶段
+    - 后续步骤依赖前序步骤产物（例如先选主体再配规则）
+    - 希望减少一次性输入压力，提升完成率
+  chooseAdvancedFormWhen:
+    - 存在动态字段块（增删行、嵌套结构、多段条件组）
+    - 需要复杂联动或批量编辑能力
+    - 单页可视化编排效率明显高于分步体验
+  antiPatterns:
+    - 仅因为“看起来高级”就选择高级表单
+    - 仅因为字段多就直接上高级表单，忽略分步可读性
+    - 未满足分步条件却拆成过多步骤
+
 recipes:
   - id: list-query-standard
     name: 标准查询列表页
@@ -44,6 +63,24 @@ recipes:
       - 提交成功后统一反馈并可跳转结果页
       - 补测试（mode 解析、controller 行为、页面交互）
 
+  - id: form-as-detail-default
+    name: 默认表单复用详情页
+    appliesTo:
+      - 新增后查看详情
+      - 列表点击查看记录详情
+    routePattern: /dev/form/<feature>?mode=readonly&id=<resourceKey>
+    chooseTemplate: src/pages/templates/form/basic-form-page.tsx
+    principle:
+      - 默认复用表单 readonly 模式，不单独创建详情页
+      - 只有在业务确认“展示结构与编辑结构完全不同”时，才新建 profile/detail 页面
+    specialCaseChecklist:
+      - 是否需要大量只读聚合信息（非表单字段）？
+      - 是否需要专门的时间轴、审批流、审计轨迹展示？
+      - 是否需要双栏/多卡片布局且与编辑结构完全不同？
+    buildSteps:
+      - 列表“查看”按钮统一跳转 readonly form 路由
+      - 若命中特例清单，先评审再落地独立详情页
+
   - id: result-feedback-page
     name: 结果反馈页（成功/失败）
     appliesTo:
@@ -79,6 +116,8 @@ decisionTree:
     thenRecipe: list-query-standard
   - if: "需求关键词包含 新建/编辑/详情同构"
     thenRecipe: form-three-mode
+  - if: "需求关键词包含 查看详情/查看记录，且无特殊展示结构"
+    thenRecipe: form-as-detail-default
   - if: "需求关键词包含 提交反馈/结果态"
     thenRecipe: result-feedback-page
   - if: "需求关键词包含 403/404/500/异常"
@@ -89,3 +128,4 @@ qualityGate:
   - 新页面必须声明 permission
   - 有异步请求必须覆盖 empty/error/partial
   - 业务 API contract 必须有类型定义
+  - 新增详情需求默认先验证是否可复用 readonly 表单
