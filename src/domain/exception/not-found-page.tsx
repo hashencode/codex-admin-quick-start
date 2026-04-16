@@ -1,19 +1,21 @@
-import { Button, Result } from 'antd'
+import { Button, Card, Result } from 'antd'
 import { useNavigate } from 'react-router-dom'
 
 export const NotFoundPage = () => {
   const navigate = useNavigate()
 
   return (
-    <Result
-      status="404"
-      title="404"
-      subTitle="The page does not exist in route contracts."
-      extra={
-        <Button type="primary" onClick={() => navigate('/')}>
-          Back home
-        </Button>
-      }
-    />
+    <Card variant="borderless">
+      <Result
+        status="404"
+        title="404"
+        subTitle="Sorry, the page you visited does not exist."
+        extra={
+          <Button type="primary" onClick={() => navigate('/')}>
+            Back Home
+          </Button>
+        }
+      />
+    </Card>
   )
 }

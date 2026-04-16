@@ -1,4 +1,4 @@
-import { ConfigProvider } from 'antd'
+import { ConfigProvider, theme } from 'antd'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { routeContracts } from '../contracts/route-contract'
 import { validateRouteContracts } from '../contracts/validate-route-contracts'
@@ -39,9 +39,13 @@ export const AppRouter = () => {
   return (
     <ConfigProvider
       theme={{
+        algorithm: theme.defaultAlgorithm,
         token: {
-          colorPrimary: '#0ea5e9',
-          borderRadius: 10,
+          colorPrimary: '#1677ff',
+          borderRadius: 8,
+          colorBgLayout: '#f5f7fa',
+          colorBgContainer: '#ffffff',
+          boxShadowTertiary: '0 1px 2px rgba(0, 0, 0, 0.04)',
         },
       }}
     >

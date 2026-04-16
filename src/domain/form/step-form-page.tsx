@@ -1,98 +1,196 @@
-import { Button, Card, Form, Input, Steps, message } from 'antd'
+import { Alert, Button, Card, Descriptions, Divider, Form, Input, InputNumber, Result, Select, Statistic, Steps } from 'antd'
 import { useState } from 'react'
 
 type StepValues = {
-  projectName?: string
-  owner?: string
-  routePrefix?: string
-  permissionKey?: string
-  reviewer?: string
+  payAccount: string
+  receiverMode: 'alipay' | 'bank'
+  receiverAccount: string
+  receiverName: string
+  amount: number
+  password?: string
 }
 
-const stepTitles = ['Basic Info', 'Contract Setup', 'Review']
+const StepDescriptions = ({ values, bordered = false }: { values: StepValues; bordered?: boolean }) => {
+  return (
+    <Descriptions column={1} bordered={bordered} size="small">
+      <Descriptions.Item label="付款账户">{values.payAccount}</Descriptions.Item>
+      <Descriptions.Item label="收款账户">{values.receiverAccount}</Descriptions.Item>
+      <Descriptions.Item label="收款人姓名">{values.receiverName}</Descriptions.Item>
+      <Descriptions.Item label="转账金额">
+        <Statistic value={values.amount} precision={2} suffix={<span className="text-sm">元</span>} />
+      </Descriptions.Item>
+    </Descriptions>
+  )
+}
 
 export const StepFormPage = () => {
   const [form] = Form.useForm<StepValues>()
   const [current, setCurrent] = useState(0)
   const [submitting, setSubmitting] = useState(false)
+  const [stepData, setStepData] = useState<StepValues>({
+    payAccount: 'ant-design@alipay.com',
+    receiverMode: 'alipay',
+    receiverAccount: 'test@example.com',
+    receiverName: 'Alex',
+    amount: 500,
+  })
 
-  const next = async () => {
-    const fields: string[] =
-      current === 0
-        ? ['projectName', 'owner']
-        : current === 1
-          ? ['routePrefix', 'permissionKey']
-          : []
-    await form.validateFields(fields)
-    setCurrent((value) => value + 1)
-  }
+  const goNext = async () => {
+    if (current === 0) {
+      const values = await form.validateFields(['payAccount', 'receiverMode', 'receiverAccount', 'receiverName', 'amount'])
+      setStepData((prev) => ({ ...prev, ...values }))
+      setCurrent(1)
+      return
+    }
 
-  const prev = () => setCurrent((value) => value - 1)
-
-  const submit = async () => {
-    setSubmitting(true)
-    try {
-      await form.validateFields()
-      await new Promise((resolve) => setTimeout(resolve, 700))
-      message.success('Step form submitted successfully')
-      form.resetFields()
-      setCurrent(0)
-    } finally {
-      setSubmitting(false)
+    if (current === 1) {
+      await form.validateFields(['password'])
+      setCurrent(2)
     }
   }
 
   return (
-    <Card title="Step Form">
-      <Steps current={current} items={stepTitles.map((title) => ({ title }))} className="mb-8" />
+    <div className="space-y-4">
+      <Card variant="borderless" title="分步表单">
+        <div className="mb-6 text-sm text-[#667085]">将冗长或不熟悉的任务拆分为多个步骤，逐步引导用户完成。</div>
 
-      <Form layout="vertical" form={form}>
-        {current === 0 && (
-          <>
-            <Form.Item label="Project Name" name="projectName" rules={[{ required: true }]}>
-              <Input placeholder="Admin quick start" />
-            </Form.Item>
-            <Form.Item label="Owner" name="owner" rules={[{ required: true }]}>
-              <Input placeholder="Front-end Team" />
-            </Form.Item>
-          </>
-        )}
+        <div className="mx-auto max-w-[760px] [&_.ant-steps-item-title]:!text-sm">
+          <Steps
+            className="mb-10"
+            current={current}
+            items={[{ title: '填写转账信息' }, { title: '确认转账信息' }, { title: '完成' }]}
+          />
 
-        {current === 1 && (
-          <>
-            <Form.Item
-              label="Route Prefix"
-              name="routePrefix"
-              rules={[{ required: true, pattern: /^\//, message: 'Must start with /' }]}
-            >
-              <Input placeholder="/admin/project-x" />
-            </Form.Item>
-            <Form.Item label="Permission Key" name="permissionKey" rules={[{ required: true }]}>
-              <Input placeholder="project.manage" />
-            </Form.Item>
-          </>
-        )}
+          <Form<StepValues>
+            form={form}
+            layout="vertical"
+            requiredMark={false}
+            initialValues={stepData}
+            className="min-h-[320px]"
+          >
+            {current === 0 && (
+              <>
+                <Form.Item label="付款账户" name="payAccount" rules={[{ required: true, message: '请选择付款账户' }]}>
+                  <Select
+                    className="md:!w-[320px]"
+                    options={[
+                      { value: 'ant-design@alipay.com', label: 'ant-design@alipay.com' },
+                      { value: 'finance@company.com', label: 'finance@company.com' },
+                    ]}
+                  />
+                </Form.Item>
 
-        {current === 2 && (
-          <Form.Item label="Reviewer" name="reviewer" rules={[{ required: true }]}>
-            <Input placeholder="@tech-lead" />
-          </Form.Item>
-        )}
-      </Form>
+                <Form.Item label="收款账户" required className="!mb-2">
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-[180px_1fr]">
+                    <Form.Item name="receiverMode" noStyle rules={[{ required: true, message: '请选择账户类型' }]}>
+                      <Select
+                        options={[
+                          { value: 'alipay', label: '支付宝' },
+                          { value: 'bank', label: '银行账户' },
+                        ]}
+                      />
+                    </Form.Item>
+                    <Form.Item
+                      name="receiverAccount"
+                      noStyle
+                      rules={[
+                        { required: true, message: '请输入收款账户' },
+                        { type: 'email', message: '账户名应为邮箱格式' },
+                      ]}
+                    >
+                      <Input placeholder="test@example.com" />
+                    </Form.Item>
+                  </div>
+                </Form.Item>
 
-      <div className="mt-6 flex gap-2">
-        {current > 0 && <Button onClick={prev}>Previous</Button>}
-        {current < stepTitles.length - 1 && (
-          <Button type="primary" onClick={next}>
-            Next
-          </Button>
-        )}
-        {current === stepTitles.length - 1 && (
-          <Button type="primary" loading={submitting} onClick={submit}>
-            Submit
-          </Button>
-        )}
-      </div>
-    </Card>
+                <Form.Item label="收款人姓名" name="receiverName" rules={[{ required: true, message: '请输入收款人姓名' }]}>
+                  <Input className="md:!w-[320px]" placeholder="请输入收款人姓名" />
+                </Form.Item>
+
+                <Form.Item
+                  label="转账金额"
+                  name="amount"
+                  rules={[
+                    { required: true, message: '请输入转账金额' },
+                    { type: 'number', min: 0.01, message: '金额必须大于 0' },
+                  ]}
+                >
+                  <InputNumber className="md:!w-[320px]" min={0.01} precision={2} prefix="￥" placeholder="请输入金额" />
+                </Form.Item>
+              </>
+            )}
+
+            {current === 1 && (
+              <div className="space-y-4">
+                <Alert showIcon closable type="warning" message="确认转账后，资金将直接打入对方账户，无法退回。" />
+                <StepDescriptions values={stepData} bordered />
+                <Divider className="!my-6" />
+                <Form.Item
+                  label="支付密码"
+                  name="password"
+                  rules={[{ required: true, message: '需要支付密码才能进行支付' }]}
+                >
+                  <Input.Password className="md:!w-[320px]" placeholder="请输入支付密码" />
+                </Form.Item>
+              </div>
+            )}
+
+            {current === 2 && (
+              <Result
+                status="success"
+                title="操作成功"
+                subTitle="预计两小时内到账"
+                extra={[
+                  <Button
+                    type="primary"
+                    key="again"
+                    onClick={() => {
+                      form.resetFields()
+                      setCurrent(0)
+                    }}
+                  >
+                    再转一笔
+                  </Button>,
+                  <Button key="bill">查看账单</Button>,
+                ]}
+              >
+                <StepDescriptions values={stepData} />
+              </Result>
+            )}
+          </Form>
+
+          {current < 2 && (
+            <div className="mt-8 flex gap-2">
+              {current > 0 && (
+                <Button onClick={() => setCurrent((value) => value - 1)} disabled={submitting}>
+                  上一步
+                </Button>
+              )}
+              <Button
+                type="primary"
+                loading={submitting}
+                onClick={async () => {
+                  setSubmitting(true)
+                  try {
+                    await goNext()
+                  } finally {
+                    setSubmitting(false)
+                  }
+                }}
+              >
+                {current === 1 ? '提交' : '下一步'}
+              </Button>
+            </div>
+          )}
+        </div>
+
+        <Divider className="!my-8" />
+        <div className="space-y-2 text-[#475467]">
+          <p className="!mb-1 text-base font-medium text-[#101828]">说明</p>
+          <p>转账到支付宝账户时，收款账户请使用实名认证邮箱。</p>
+          <p>转账到银行卡时，请确认开户姓名和银行账户信息完全一致。</p>
+        </div>
+      </Card>
+    </div>
   )
 }
