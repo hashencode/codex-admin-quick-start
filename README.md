@@ -9,7 +9,7 @@ A reusable admin template built with React, TypeScript, Ant Design v6, Tailwind 
 - Ant Design v6
 - Tailwind CSS
 - Rsbuild (bundler)
-- Vitest + Testing Library
+- RSTest + Testing Library
 
 ## Scripts (Bun)
 
@@ -22,12 +22,29 @@ A reusable admin template built with React, TypeScript, Ant Design v6, Tailwind 
 
 ## Structure
 
-- `src/contracts` - route contract and validators
-- `src/shared/layout` - admin shell layout
+- `src/routes` - route config, router builder, and provider
+- `src/routes/form-route-contract.ts` - form route mode contract utilities
 - `src/infrastructure/auth` - role and permission sandbox
-- `src/domain/*` - feature pages (dashboard/form/list/profile/exception)
+- `src/infrastructure/http` - shared HTTP client and error normalization
+- `src/infrastructure/msw` - dev-only MSW bootstrap, toggle, and handlers
+- `src/pages/home/*` - public pages
+- `src/pages/templates/*` - template pages and feature API modules
+- `src/shared/layout` - admin shell layout
+- `src/shared/contexts` - global cross-page runtime contexts (for example theme mode)
+- `src/shared/hooks` - reusable React hooks (for example table pagination behavior)
+- `src/shared/utils` - focused pure helpers (for example display name normalization)
 
 ## Notes
 
 - No Ant Design Pro is used.
 - Routing, permissions, and menu are driven by typed route contracts.
+- Theme mode supports `light` / `dark` / `system`; avoid hardcoded light-only background colors in new UI code.
+
+## AI Documentation Pack
+
+- Entry: `docs/ai/prompt-entry.md`
+- Index: `docs/ai/README.md`
+- Business routing map: `docs/ai/business-map.yaml`
+- Component catalog: `docs/ai/component-catalog.yaml`
+- Page recipes: `docs/ai/page-recipes.yaml`
+- Rules: `docs/ai/ai-rules.md`

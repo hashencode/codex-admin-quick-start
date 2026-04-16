@@ -1,0 +1,91 @@
+version: 1
+updatedAt: "2026-04-16"
+project: codex-admin-quick-start
+
+recipes:
+  - id: list-query-standard
+    name: 标准查询列表页
+    appliesTo:
+      - 运营列表
+      - 规则列表
+      - 资源列表
+    routePattern: /dev/list/<feature>
+    chooseTemplate: src/pages/templates/list/table-query-page.tsx
+    requiredPieces:
+      - src/shared/template-kit/list/use-template-list-controller.ts
+      - src/shared/template-kit/list/template-list-filter-form.tsx
+      - src/shared/template-kit/list/template-list-content.tsx
+      - src/pages/templates/list/api.ts
+    optionalPieces:
+      - src/shared/components/query-state-block.tsx
+      - src/shared/hooks/use-standard-pagination.ts
+    buildSteps:
+      - 在 routes.config.ts 增加 route，绑定 permission=list.read 或业务权限
+      - 定义 api.ts 中的 filters、response contract、fetch 函数
+      - 用控制器串联 filter + table + pagination
+      - 处理 partial/empty/error 展示
+      - 补测试（控制器 + 页面渲染）
+
+  - id: form-three-mode
+    name: 三态表单页（add/modify/readonly）
+    appliesTo:
+      - 创建与编辑共用页面
+      - 只读详情复用同一表单结构
+    routePattern: /dev/form/<feature>?mode=add|modify|readonly&id=<resourceKey>
+    chooseTemplate: src/pages/templates/form/basic-form-page.tsx
+    requiredPieces:
+      - src/routes/form-route-contract.ts
+      - src/shared/template-kit/form/use-template-form-controller.ts
+      - src/shared/template-kit/form/template-form-state-gate.tsx
+      - src/pages/templates/form/api.ts
+    buildSteps:
+      - 解析 mode/resourceKey，非法参数直接展示错误态
+      - add 模式走 create，modify 模式走 fetch + update，readonly 禁用提交
+      - 提交成功后统一反馈并可跳转结果页
+      - 补测试（mode 解析、controller 行为、页面交互）
+
+  - id: result-feedback-page
+    name: 结果反馈页（成功/失败）
+    appliesTo:
+      - 提交后反馈
+      - 异步任务完成反馈
+    routePattern: /dev/result/<success|fail>
+    chooseTemplates:
+      - src/pages/templates/dashboard/result-success-page.tsx
+      - src/pages/templates/dashboard/result-fail-page.tsx
+    buildSteps:
+      - 统一 Result 组件表达状态
+      - 提供回退动作（返回列表/返回首页/重试）
+      - 在触发来源页面补跳转逻辑
+
+  - id: exception-page
+    name: 异常页
+    appliesTo:
+      - 权限拒绝
+      - 未找到
+      - 服务器异常
+    routePattern: /dev/exception/<403|404|500>
+    chooseTemplates:
+      - src/pages/templates/exception/forbidden-page.tsx
+      - src/pages/templates/exception/not-found-page.tsx
+      - src/pages/templates/exception/server-error-page.tsx
+    buildSteps:
+      - 按异常类型渲染模板
+      - 保证回到可用路径的引导动作
+      - 与路由 fallback 对齐（* -> 404）
+
+decisionTree:
+  - if: "需求关键词包含 列表/筛选/分页"
+    thenRecipe: list-query-standard
+  - if: "需求关键词包含 新建/编辑/详情同构"
+    thenRecipe: form-three-mode
+  - if: "需求关键词包含 提交反馈/结果态"
+    thenRecipe: result-feedback-page
+  - if: "需求关键词包含 403/404/500/异常"
+    thenRecipe: exception-page
+
+qualityGate:
+  - 新页面必须在 routes.config.ts 注册
+  - 新页面必须声明 permission
+  - 有异步请求必须覆盖 empty/error/partial
+  - 业务 API contract 必须有类型定义

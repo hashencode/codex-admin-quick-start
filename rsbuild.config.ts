@@ -1,11 +1,14 @@
 import { defineConfig } from '@rsbuild/core'
 import { pluginReact } from '@rsbuild/plugin-react'
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [pluginReact()],
   source: {
     entry: {
       index: './src/main.tsx',
+    },
+    define: {
+      __ENABLE_TEMPLATE_ROUTES__: command === 'dev',
     },
     transformImport: [
       {
@@ -51,13 +54,6 @@ export default defineConfig({
             enforce: true,
             maxSize: 3_000_000,
           },
-          redux: {
-            test: /[\\/]node_modules[\\/](@reduxjs|react-redux|redux)[\\/]/,
-            name: 'redux',
-            chunks: 'all',
-            priority: 24,
-            enforce: true,
-          },
           charts: {
             test: /[\\/]node_modules[\\/](echarts|echarts-for-react)[\\/]/,
             name: 'charts',
@@ -96,4 +92,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))

@@ -1,32 +1,92 @@
 import {
-  LaptopOutlined,
+  CodeOutlined,
+  DesktopOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
-  UserOutlined,
+  MoonOutlined,
+  SmileOutlined,
+  SunOutlined,
 } from '@ant-design/icons'
-import { Avatar, Breadcrumb, Dropdown, Layout, Menu, message } from 'antd'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Avatar, Breadcrumb, Dropdown, Layout, Menu, message, theme, Typography } from 'antd'
+import type { MenuProps } from 'antd'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { routeContracts } from '../../contracts/route-contract'
 import { useAuth } from '../../infrastructure/auth/use-auth'
 import { hasPermission } from '../../infrastructure/auth/permissions'
+import { useTheme } from '../contexts/theme-context'
+import { getDisplayNameAvatarText, normalizeDisplayName } from '../utils/display-name'
 
 const { Header, Content, Sider } = Layout
 
-export const AppShell = () => {
+type RouteContract = {
+  key: string
+  path: string
+  title: string
+  icon: ReactNode
+  permission: Parameters<typeof hasPermission>[1]
+  inMenu: boolean
+  menuVisibility?: 'always' | 'dev-only'
+  menuMode?: 'standalone' | 'grouped'
+  menuGroup?: string
+  breadcrumb?: string[]
+}
+
+const isStandaloneMenuItem = (route: RouteContract) => route.menuMode === 'standalone'
+const getMenuGroup = (route: RouteContract) => route.menuGroup ?? route.breadcrumb?.[0] ?? 'General'
+const isMenuVisibleInCurrentEnv = (route: RouteContract) =>
+  route.menuVisibility !== 'dev-only' || import.meta.env.DEV
+
+type AppShellProps = {
+  routes?: RouteContract[]
+  headerExtra?: ReactNode
+}
+
+export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
   const navigate = useNavigate()
   const location = useLocation()
-  const { role, logout } = useAuth()
+  const { role, displayName, logout } = useAuth()
+  const { mode, resolvedTheme, setMode } = useTheme()
+  const { token } = theme.useToken()
+
   const [collapsed, setCollapsed] = useState(false)
 
   const menuRoutes = useMemo(() => {
-    return routeContracts.filter(
-      (contract) => contract.inMenu && contract.path !== '*' && hasPermission(role, contract.permission)
+    return routes.filter(
+      (contract) =>
+        contract.inMenu &&
+        contract.path !== '*' &&
+        isMenuVisibleInCurrentEnv(contract) &&
+        hasPermission(role, contract.permission)
     )
-  }, [role])
+  }, [role, routes])
+
+  const showDevMenuGroup =
+    import.meta.env.DEV && menuRoutes.some((route) => route.menuVisibility === 'dev-only')
 
   const groupedMenuItems = useMemo(() => {
+    if (showDevMenuGroup) {
+      return [
+        {
+          key: 'group-Dev',
+          icon: <CodeOutlined />,
+          label: 'Dev',
+          children: menuRoutes.map((route) => ({
+            key: route.key,
+            label: route.title,
+            onClick: () => navigate(route.path),
+          })),
+        },
+      ]
+    }
+
+    const items: {
+      key: string
+      icon: ReactNode
+      label: string
+      onClick?: () => void
+      children?: { key: string; label: string; onClick: () => void }[]
+    }[] = []
     const groups = new Map<
       string,
       {
@@ -34,24 +94,40 @@ export const AppShell = () => {
         children: { key: string; label: string; onClick: () => void }[]
       }
     >()
+
     for (const route of menuRoutes) {
-      const group = route.breadcrumb[0] ?? 'General'
-      const current = groups.get(group) ?? { icon: route.icon, children: [] }
+      if (isStandaloneMenuItem(route)) {
+        items.push({
+          key: route.key,
+          icon: route.icon,
+          label: route.title,
+          onClick: () => navigate(route.path),
+        })
+        continue
+      }
+
+      const group = getMenuGroup(route)
+      let current = groups.get(group)
+      if (!current) {
+        current = { icon: route.icon, children: [] }
+        groups.set(group, current)
+        items.push({
+          key: `group-${group}`,
+          icon: current.icon,
+          label: group,
+          children: current.children,
+        })
+      }
+
       current.children.push({
         key: route.key,
         label: route.title,
         onClick: () => navigate(route.path),
       })
-      groups.set(group, current)
     }
 
-    return Array.from(groups.entries()).map(([group, config]) => ({
-      key: `group-${group}`,
-      icon: config.icon,
-      label: group,
-      children: config.children,
-    }))
-  }, [menuRoutes, navigate])
+    return items
+  }, [menuRoutes, navigate, showDevMenuGroup])
 
   const selectedRoute = useMemo(() => {
     const exactMatch = menuRoutes.find((route) => route.path === location.pathname)
@@ -63,24 +139,18 @@ export const AppShell = () => {
     return prefixMatches[0]
   }, [menuRoutes, location.pathname])
 
-  const selectedKey = selectedRoute?.key ?? (location.pathname === '/exception/403' ? 'exception-403' : 'welcome')
-  const activeGroupKey = selectedRoute ? `group-${selectedRoute.breadcrumb[0] ?? 'General'}` : undefined
-  const [openKeys, setOpenKeys] = useState<string[]>(activeGroupKey ? [activeGroupKey] : [])
+  const fullDisplayName = useMemo(() => normalizeDisplayName(displayName), [displayName])
+  const avatarText = useMemo(() => getDisplayNameAvatarText(fullDisplayName), [fullDisplayName])
 
-  useEffect(() => {
-    if (collapsed) {
-      setOpenKeys([])
-      return
-    }
-    if (activeGroupKey) {
-      setOpenKeys([activeGroupKey])
-    }
-  }, [activeGroupKey, collapsed])
-
-  const breadcrumbItems =
-    routeContracts.find((route) => route.path === location.pathname)?.breadcrumb ?? ['Exception', '404']
-  const pathLevel = location.pathname.split('/').filter(Boolean).length
-  const shouldShowBreadcrumb = pathLevel >= 3
+  const selectedKey = location.pathname === '/' ? 'home' : selectedRoute?.key ?? 'home'
+  const activeGroupKey =
+    showDevMenuGroup
+      ? 'group-Dev'
+      : selectedRoute && !isStandaloneMenuItem(selectedRoute)
+        ? `group-${getMenuGroup(selectedRoute)}`
+        : undefined
+  const breadcrumbItems = routes.find((route) => route.path === location.pathname)?.breadcrumb ?? []
+  const shouldShowBreadcrumb = breadcrumbItems.length > 0
 
   const handleLogout = () => {
     logout()
@@ -88,63 +158,188 @@ export const AppShell = () => {
     navigate('/')
   }
 
+  const copyDisplayName = async () => {
+    const text = fullDisplayName.trim()
+    if (!text) {
+      return
+    }
+
+    try {
+      await navigator.clipboard.writeText(text)
+      void message.success('用户名已复制')
+      return
+    } catch {
+      // Fallback for restricted clipboard environments.
+    }
+
+    try {
+      const textarea = document.createElement('textarea')
+      textarea.value = text
+      textarea.style.position = 'fixed'
+      textarea.style.opacity = '0'
+      document.body.appendChild(textarea)
+      textarea.focus()
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+      void message.success('用户名已复制')
+    } catch {
+      void message.error('复制失败，请手动复制')
+    }
+  }
+
+  const renderThemeItemLabel = (label: string, active: boolean) => (
+    <span className="inline-flex min-w-[150px] items-center justify-between gap-3">
+      <span>{label}</span>
+      <span
+        className="h-2 w-2 rounded-full"
+        style={{ background: active ? token.colorPrimary : token.colorFillSecondary }}
+      />
+    </span>
+  )
+
+  const userMenuItems: MenuProps['items'] = [
+    {
+      key: 'profile-name',
+      label: (
+        <div className="flex flex-col">
+          <Typography.Text style={{ color: token.colorText }}>{fullDisplayName}</Typography.Text>
+          <Typography.Text type="secondary" className="text-xs">
+            点击复制用户名
+          </Typography.Text>
+        </div>
+      ),
+    },
+    { type: 'divider' },
+    {
+      key: 'theme-light',
+      icon: <SunOutlined />,
+      label: renderThemeItemLabel('浅色模式', mode === 'light'),
+    },
+    {
+      key: 'theme-dark',
+      icon: <MoonOutlined />,
+      label: renderThemeItemLabel('深色模式', mode === 'dark'),
+    },
+    {
+      key: 'theme-system',
+      icon: <DesktopOutlined />,
+      label: renderThemeItemLabel('跟随系统', mode === 'system'),
+    },
+    { type: 'divider' },
+    {
+      key: 'logout',
+      icon: <LogoutOutlined />,
+      label: '退出登录',
+    },
+  ]
+
+  const handleUserMenuClick: MenuProps['onClick'] = ({ key }) => {
+    if (key === 'profile-name') {
+      void copyDisplayName()
+      return
+    }
+
+    if (key === 'logout') {
+      handleLogout()
+      return
+    }
+
+    if (key === 'theme-light' || key === 'theme-dark' || key === 'theme-system') {
+      const nextMode = key.replace('theme-', '') as 'light' | 'dark' | 'system'
+      setMode(nextMode)
+      void message.success(`已切换到${nextMode === 'system' ? '跟随系统' : nextMode === 'dark' ? '深色模式' : '浅色模式'}`)
+    }
+  }
+
   return (
-    <Layout className="h-screen overflow-hidden bg-[#f5f7fa]">
-      <Header className="flex h-14 items-center justify-between gap-3 border-b border-[#f0f0f0] bg-white px-5 pl-4 shadow-none">
+    <Layout className="h-screen overflow-hidden" style={{ background: token.colorBgLayout }}>
+      <Header
+        className="flex h-14 items-center justify-between gap-3 px-5 pl-4 shadow-none"
+        style={{
+          background: token.colorBgContainer,
+          borderBottom: `1px solid ${token.colorBorderSecondary}`,
+        }}
+      >
         <div className="flex min-w-0 items-center">
-          <div className="flex cursor-pointer items-center gap-2.5 pr-4 text-[#1f1f1f]" onClick={() => navigate('/')}>
-            <LaptopOutlined />
+          <div
+            className="flex cursor-pointer items-center gap-2.5 pr-4"
+            style={{ color: token.colorText }}
+            onClick={() => navigate('/')}
+          >
             <span className="text-base tracking-[0.2px]">Admin Quick Start</span>
           </div>
         </div>
+
         <div className="flex items-center gap-2">
-          <Dropdown
-            menu={{
-              items: [{ key: 'logout', icon: <LogoutOutlined />, label: '退出登录' }],
-              onClick: ({ key }) => key === 'logout' && handleLogout(),
-            }}
-            placement="bottomRight"
-          >
-            <Avatar className="cursor-pointer" size={36} icon={<UserOutlined />} />
+          {headerExtra}
+          <Dropdown menu={{ items: userMenuItems, onClick: handleUserMenuClick }} placement="bottomRight">
+            <div className="flex cursor-pointer items-center gap-2">
+              <Avatar size={36}>{avatarText}</Avatar>
+            </div>
           </Dropdown>
         </div>
       </Header>
 
-      <Layout className="min-h-0 flex-1 overflow-hidden !bg-[#f5f5f5]">
+      <Layout className="min-h-0 flex-1 overflow-hidden" style={{ background: token.colorBgLayout }}>
         <Sider
           width={224}
           collapsible
           collapsed={collapsed}
           trigger={null}
-          className="flex h-full flex-col overflow-hidden border-r border-[#f0f0f0] !bg-white [&_.ant-layout-sider-children]:flex [&_.ant-layout-sider-children]:h-full [&_.ant-layout-sider-children]:min-h-0 [&_.ant-layout-sider-children]:flex-col"
+          className="flex h-full flex-col overflow-hidden [&_.ant-layout-sider-children]:flex [&_.ant-layout-sider-children]:h-full [&_.ant-layout-sider-children]:min-h-0 [&_.ant-layout-sider-children]:flex-col"
+          style={{
+            background: token.colorBgContainer,
+            borderRight: `1px solid ${token.colorBorderSecondary}`,
+          }}
           breakpoint="lg"
           onBreakpoint={(broken) => setCollapsed(broken)}
         >
           <Menu
-            className="min-h-0 flex-1 overflow-auto !border-e-0 !bg-white pt-2.5 [&_.ant-menu-item-group-title]:!hidden [&_.ant-menu-item-selected]:!bg-black/5 [&_.ant-menu-item-selected]:!text-[#1f1f1f] [&_.ant-menu-item-selected::after]:!hidden [&_.ant-menu-submenu-selected>.ant-menu-submenu-title]:!text-[#1f1f1f]"
-            theme="light"
+            key={`menu-${collapsed ? 'collapsed' : activeGroupKey ?? 'default'}`}
+            className="min-h-0 flex-1 overflow-auto !border-e-0 pt-2.5 [&_.ant-menu-item-group-title]:!hidden"
+            style={{ background: token.colorBgContainer }}
+            theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
             mode="inline"
-            selectedKeys={[selectedKey]}
-            openKeys={collapsed ? [] : openKeys}
-            onOpenChange={(keys) => setOpenKeys(keys as string[])}
-            items={groupedMenuItems}
+            selectedKeys={selectedKey ? [selectedKey] : []}
+            defaultOpenKeys={collapsed ? [] : activeGroupKey ? [activeGroupKey] : []}
+            items={[
+              {
+                key: 'home',
+                icon: <SmileOutlined />,
+                label: '欢迎',
+                onClick: () => navigate('/'),
+              },
+              ...groupedMenuItems,
+            ]}
           />
           <div
-            className="sticky bottom-0 z-[2] flex h-11 cursor-pointer items-center justify-center border-t border-[#f0f0f0] bg-white text-black/65 hover:bg-[#fafafa]"
+            className="sticky bottom-0 z-[2] flex h-11 cursor-pointer items-center justify-center hover:opacity-90"
+            style={{
+              background: token.colorBgContainer,
+              borderTop: `1px solid ${token.colorBorderSecondary}`,
+              color: token.colorTextSecondary,
+            }}
             onClick={() => setCollapsed((value) => !value)}
           >
             {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
           </div>
         </Sider>
 
-        <Content className="min-h-0 overflow-y-auto p-6">
+        <Content
+          className="min-h-0 overflow-y-auto p-6"
+          style={{
+            background: token.colorBgLayout,
+            scrollbarGutter: 'stable both-edges',
+          }}
+        >
           {shouldShowBreadcrumb && (
             <div className="mb-3 bg-transparent p-0 [&_.ant-breadcrumb]:text-[13px]">
               <Breadcrumb items={breadcrumbItems.map((item) => ({ title: item }))} />
             </div>
           )}
 
-          <div className="flex flex-col gap-4 [&_.ant-card_.ant-card-body]:p-6 [&_.ant-card_.ant-card-head]:min-h-[50px] [&_.ant-card_.ant-card-head]:border-b [&_.ant-card_.ant-card-head]:border-[#f0f2f5] [&_.ant-card_.ant-card-head]:px-6 [&_.ant-card]:rounded-lg [&_.ant-card]:border [&_.ant-card]:border-[#f0f2f5] [&_.ant-card]:shadow-none [&_.ant-result]:mx-auto [&_.ant-result]:max-w-[920px] [&_.ant-result]:px-0 [&_.ant-result]:pt-8 [&_.ant-result]:pb-3 [&_.ant-statistic-content]:text-[28px] [&_.ant-statistic-title]:text-[#667085] [&_.ant-table-wrapper_.ant-table-thead>tr>th]:bg-[#fafafa] [&_.ant-table-wrapper_.ant-table]:rounded-lg">
+          <div className="flex flex-col gap-4 [&_.ant-card_.ant-card-body]:p-6 [&_.ant-card_.ant-card-head]:min-h-[50px] [&_.ant-card_.ant-card-head]:px-6 [&_.ant-card]:rounded-lg [&_.ant-card]:shadow-none [&_.ant-result]:mx-auto [&_.ant-result]:max-w-[920px] [&_.ant-result]:px-0 [&_.ant-result]:pt-8 [&_.ant-result]:pb-3 [&_.ant-statistic-content]:text-[28px] [&_.ant-table-wrapper_.ant-table]:rounded-lg">
             <Outlet />
           </div>
         </Content>

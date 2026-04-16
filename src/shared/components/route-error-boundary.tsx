@@ -21,7 +21,10 @@ export const RouteErrorBoundary = ({ errorCode, detail }: RouteErrorBoundaryProp
           </Button>
         }
       />
-      <Typography.Paragraph className="mx-auto max-w-2xl text-gray-600">
+      <Typography.Paragraph
+        className="mx-auto max-w-2xl"
+        style={{ color: 'var(--text-secondary)' }}
+      >
         {detail}
       </Typography.Paragraph>
     </Card>

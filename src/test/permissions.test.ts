@@ -9,6 +9,7 @@ describe('permission policy', () => {
   it('viewer can access read-only domains', () => {
     expect(hasPermission('viewer', 'dashboard.read')).toBe(true)
     expect(hasPermission('viewer', 'list.read')).toBe(true)
+    expect(hasPermission('viewer', 'form.read')).toBe(true)
     expect(hasPermission('viewer', 'profile.read')).toBe(true)
     expect(hasPermission('viewer', 'result.read')).toBe(true)
   })
@@ -16,6 +17,7 @@ describe('permission policy', () => {
   it('admin can access all current permissions', () => {
     expect(hasPermission('admin', 'dashboard.read')).toBe(true)
     expect(hasPermission('admin', 'list.read')).toBe(true)
+    expect(hasPermission('admin', 'form.read')).toBe(true)
     expect(hasPermission('admin', 'form.write')).toBe(true)
     expect(hasPermission('admin', 'profile.read')).toBe(true)
     expect(hasPermission('admin', 'result.read')).toBe(true)

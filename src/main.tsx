@@ -1,17 +1,32 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Provider } from 'react-redux'
-import { AppRouter } from './app/router'
+import dayjs from 'dayjs'
+import 'dayjs/locale/zh-cn'
+import { AppRouter } from './routes'
 import { AuthProvider } from './infrastructure/auth/auth-context'
-import { store } from './store'
+import { ThemeProvider } from './shared/contexts/theme-context'
 import './index.css'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <Provider store={store}>
-      <AuthProvider>
-        <AppRouter />
-      </AuthProvider>
-    </Provider>
-  </StrictMode>
-)
+dayjs.locale('zh-cn')
+
+const bootstrap = async () => {
+  if (__ENABLE_TEMPLATE_ROUTES__) {
+    const { isMswEnabled } = await import('./infrastructure/msw/msw-switch')
+    if (isMswEnabled()) {
+      const { enableMocking } = await import('./infrastructure/msw/browser')
+      await enableMocking()
+    }
+  }
+
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <ThemeProvider>
+        <AuthProvider>
+          <AppRouter />
+        </AuthProvider>
+      </ThemeProvider>
+    </StrictMode>
+  )
+}
+
+void bootstrap()
