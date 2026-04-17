@@ -28,6 +28,15 @@ export default defineConfig(({ command }) => ({
   output: {
     legalComments: 'none',
   },
+  server: {
+    proxy: {
+      '/api': {
+        target: process.env.API_PROXY_TARGET ?? 'http://192.168.1.27:8080',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+  },
   performance: {
     chunkSplit: {
       strategy: 'custom',

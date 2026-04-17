@@ -64,6 +64,7 @@ export const normalizeApiError = (error: unknown): ApiError => {
 }
 
 export const apiClient = axios.create({
+  // In dev, requests stay same-origin and are forwarded by dev proxy to avoid CORS.
   baseURL: '/',
   timeout: 5000,
 })

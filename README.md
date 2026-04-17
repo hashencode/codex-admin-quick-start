@@ -26,7 +26,7 @@ A reusable admin template built with React, TypeScript, Ant Design v6, Tailwind 
 - `src/routes/form-route-contract.ts` - form route mode contract utilities
 - `src/infrastructure/auth` - role and permission sandbox
 - `src/infrastructure/http` - shared HTTP client and error normalization
-- `src/infrastructure/msw` - dev-only MSW bootstrap, toggle, and handlers
+- `src/infrastructure/msw` - dev-only MSW bootstrap and handlers (`/dev` routes only)
 - `src/pages/home/*` - public pages
 - `src/pages/templates/*` - template pages and feature API modules
 - `src/shared/layout` - admin shell layout

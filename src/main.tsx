@@ -11,8 +11,10 @@ dayjs.locale('zh-cn')
 
 const bootstrap = async () => {
   if (__ENABLE_TEMPLATE_ROUTES__) {
-    const { isMswEnabled } = await import('./infrastructure/msw/msw-switch')
-    if (isMswEnabled()) {
+    const currentPath = window.location.pathname
+    const shouldEnableMsw = import.meta.env.DEV && (currentPath === '/dev' || currentPath.startsWith('/dev/'))
+
+    if (shouldEnableMsw) {
       const { enableMocking } = await import('./infrastructure/msw/browser')
       await enableMocking()
     }

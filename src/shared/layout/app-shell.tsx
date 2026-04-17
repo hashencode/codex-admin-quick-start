@@ -10,7 +10,7 @@ import {
 } from '@ant-design/icons'
 import { Avatar, Breadcrumb, Dropdown, Layout, Menu, message, theme, Typography } from 'antd'
 import type { MenuProps } from 'antd'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../infrastructure/auth/use-auth'
 import { hasPermission } from '../../infrastructure/auth/permissions'
@@ -51,6 +51,15 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
 
   const [collapsed, setCollapsed] = useState(false)
 
+  useEffect(() => {
+    const isDevRoute = location.pathname === '/dev' || location.pathname.startsWith('/dev/')
+    if (!import.meta.env.DEV || !isDevRoute || !__ENABLE_TEMPLATE_ROUTES__) {
+      return
+    }
+
+    void import('../../infrastructure/msw/browser').then(({ enableMocking }) => enableMocking())
+  }, [location.pathname])
+
   const menuRoutes = useMemo(() => {
     return routes.filter(
       (contract) =>
@@ -65,21 +74,6 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
     import.meta.env.DEV && menuRoutes.some((route) => route.menuVisibility === 'dev-only')
 
   const groupedMenuItems = useMemo(() => {
-    if (showDevMenuGroup) {
-      return [
-        {
-          key: 'group-Dev',
-          icon: <CodeOutlined />,
-          label: 'Dev',
-          children: menuRoutes.map((route) => ({
-            key: route.key,
-            label: route.title,
-            onClick: () => navigate(route.path),
-          })),
-        },
-      ]
-    }
-
     const items: {
       key: string
       icon: ReactNode
@@ -96,7 +90,9 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
     >()
 
     for (const route of menuRoutes) {
-      if (isStandaloneMenuItem(route)) {
+      const shouldUseDevGroup = showDevMenuGroup && route.menuVisibility === 'dev-only'
+
+      if (!shouldUseDevGroup && isStandaloneMenuItem(route)) {
         items.push({
           key: route.key,
           icon: route.icon,
@@ -106,10 +102,11 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
         continue
       }
 
-      const group = getMenuGroup(route)
+      const group = shouldUseDevGroup ? 'Dev' : getMenuGroup(route)
+      const groupIcon = shouldUseDevGroup ? <CodeOutlined /> : route.icon
       let current = groups.get(group)
       if (!current) {
-        current = { icon: route.icon, children: [] }
+        current = { icon: groupIcon, children: [] }
         groups.set(group, current)
         items.push({
           key: `group-${group}`,
@@ -144,11 +141,13 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
 
   const selectedKey = location.pathname === '/' ? 'home' : selectedRoute?.key ?? 'home'
   const activeGroupKey =
-    showDevMenuGroup
-      ? 'group-Dev'
-      : selectedRoute && !isStandaloneMenuItem(selectedRoute)
-        ? `group-${getMenuGroup(selectedRoute)}`
-        : undefined
+    selectedRoute
+      ? showDevMenuGroup && selectedRoute.menuVisibility === 'dev-only'
+        ? 'group-Dev'
+        : !isStandaloneMenuItem(selectedRoute)
+          ? `group-${getMenuGroup(selectedRoute)}`
+          : undefined
+      : undefined
   const breadcrumbItems = routes.find((route) => route.path === location.pathname)?.breadcrumb ?? []
   const shouldShowBreadcrumb = breadcrumbItems.length > 0
 

@@ -1,6 +1,11 @@
 import { delay, http, HttpResponse } from 'msw'
 import { templateFormData, templateRuleData } from './template-data'
 import type { FormEntity, FormPayload } from '../../../pages/templates/form/api'
+import type {
+  CampusEntity,
+  CampusPayload,
+  CampusStatus,
+} from '../../../pages/templates/base-data/api'
 
 const getScenario = (request: Request): 'success' | 'empty' | 'error' | 'timeout' | 'partial' => {
   const url = new URL(request.url)
@@ -38,6 +43,24 @@ const withScenario = async (request: Request) => {
 
 const detailMap = ['timeout', 'invalid-param', 'permission-denied', 'upstream-unavailable'] as const
 const resolveStatusDetail = (key: string) => detailMap[Number(key) % detailMap.length]
+const templateCampusData: CampusEntity[] = [
+  {
+    id: 1,
+    code: 'MAIN',
+    name: '主校区',
+    status: 'ACTIVE',
+    leaderName: '张老师',
+    phone: '010-88888888',
+  },
+  {
+    id: 2,
+    code: 'NORTH',
+    name: '北校区',
+    status: 'ACTIVE',
+    leaderName: '李老师',
+    phone: '010-66666666',
+  },
+]
 
 export const templateHandlers = [
   http.get('*/api/template/rules', async ({ request }) => {
@@ -173,5 +196,140 @@ export const templateHandlers = [
     templateFormData[targetIndex] = next
 
     return HttpResponse.json({ data: next })
+  }),
+  http.get('*/api/v1/campuses', async ({ request }) => {
+    const scenarioResponse = await withScenario(request)
+
+    if (scenarioResponse) {
+      return scenarioResponse
+    }
+
+    const scenario = getScenario(request)
+    const url = new URL(request.url)
+    const code = url.searchParams.get('code')?.trim().toLowerCase()
+    const name = url.searchParams.get('name')?.trim().toLowerCase()
+    const status = url.searchParams.get('status')
+
+    let data = templateCampusData.filter((item) => {
+      if (code && !item.code.toLowerCase().includes(code)) {
+        return false
+      }
+
+      if (name && !item.name.toLowerCase().includes(name)) {
+        return false
+      }
+
+      if (status && item.status !== status) {
+        return false
+      }
+
+      return true
+    })
+
+    if (scenario === 'empty') {
+      data = []
+    }
+
+    return HttpResponse.json({
+      code: 200,
+      data,
+      message: 'OK',
+      timestamp: new Date().toISOString(),
+    })
+  }),
+  http.post('*/api/v1/campuses', async ({ request }) => {
+    const scenarioResponse = await withScenario(request)
+
+    if (scenarioResponse) {
+      return scenarioResponse
+    }
+
+    const payload = (await request.json()) as CampusPayload
+    const nextCampus: CampusEntity = {
+      ...payload,
+      id: templateCampusData.length + 1,
+    }
+    templateCampusData.push(nextCampus)
+
+    return HttpResponse.json({
+      code: 200,
+      data: nextCampus,
+      message: 'OK',
+      timestamp: new Date().toISOString(),
+    })
+  }),
+  http.put('*/api/v1/campuses/:id', async ({ request, params }) => {
+    const scenarioResponse = await withScenario(request)
+
+    if (scenarioResponse) {
+      return scenarioResponse
+    }
+
+    const payload = (await request.json()) as CampusPayload
+    const id = Number(params.id)
+    const targetIndex = templateCampusData.findIndex((item) => item.id === id)
+
+    if (targetIndex < 0) {
+      return HttpResponse.json(
+        {
+          code: 404,
+          data: null,
+          message: '校区不存在',
+          timestamp: new Date().toISOString(),
+        },
+        { status: 404 }
+      )
+    }
+
+    const nextCampus: CampusEntity = {
+      ...templateCampusData[targetIndex],
+      ...payload,
+      id,
+    }
+    templateCampusData[targetIndex] = nextCampus
+
+    return HttpResponse.json({
+      code: 200,
+      data: nextCampus,
+      message: 'OK',
+      timestamp: new Date().toISOString(),
+    })
+  }),
+  http.patch('*/api/v1/campuses/:id/status', async ({ request, params }) => {
+    const scenarioResponse = await withScenario(request)
+
+    if (scenarioResponse) {
+      return scenarioResponse
+    }
+
+    const payload = (await request.json()) as { status?: CampusStatus }
+    const id = Number(params.id)
+    const targetIndex = templateCampusData.findIndex((item) => item.id === id)
+
+    if (targetIndex < 0) {
+      return HttpResponse.json(
+        {
+          code: 404,
+          data: null,
+          message: '校区不存在',
+          timestamp: new Date().toISOString(),
+        },
+        { status: 404 }
+      )
+    }
+
+    const nextStatus = payload.status ?? 'INACTIVE'
+    const nextCampus: CampusEntity = {
+      ...templateCampusData[targetIndex],
+      status: nextStatus,
+    }
+    templateCampusData[targetIndex] = nextCampus
+
+    return HttpResponse.json({
+      code: 200,
+      data: nextCampus,
+      message: 'OK',
+      timestamp: new Date().toISOString(),
+    })
   }),
 ]

@@ -146,6 +146,7 @@ const toFilters = (values: RuleSearchFormValues): RuleListFilters => ({
     form,
     initialFilters: {},
     toFilters,
+    autoApplyOnValuesChange: false,
   })
 
   const {
@@ -190,10 +191,10 @@ const toFilters = (values: RuleSearchFormValues): RuleListFilters => ({
   )
   const handleValuesChangeFilters = useCallback(
     (values: RuleSearchFormValues) => {
+      void values
       onValuesChangeFilters(values)
-      resetPage()
     },
-    [onValuesChangeFilters, resetPage]
+    [onValuesChangeFilters]
   )
   const handleResetFilters = useCallback(() => {
     onResetFilters()

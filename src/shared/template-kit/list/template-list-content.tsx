@@ -15,6 +15,18 @@ type TemplateListContentProps = {
   onReloadPartial: () => void
   onResetEmpty: () => void
   tableNode: ReactNode
+  copy?: Partial<{
+    loadingTitle: string
+    errorTitle: string
+    errorDescription: string
+    errorActionLabel: string
+    partialTitle: string
+    partialDescription: string
+    partialActionLabel: string
+    emptyTitle: string
+    emptyDescription: string
+    emptyActionLabel: string
+  }>
 }
 
 export const TemplateListContent = ({
@@ -28,18 +40,33 @@ export const TemplateListContent = ({
   onReloadPartial,
   onResetEmpty,
   tableNode,
+  copy,
 }: TemplateListContentProps) => {
+  const mergedCopy = {
+    loadingTitle: '正在加载规则列表...',
+    errorTitle: '规则列表加载失败',
+    errorDescription: '请检查网络连接或稍后重试。',
+    errorActionLabel: '重试',
+    partialTitle: '当前仅返回部分数据',
+    partialDescription: '请检查网络后重试。',
+    partialActionLabel: '重新加载',
+    emptyTitle: '当前筛选条件下没有数据',
+    emptyDescription: '尝试重置筛选条件后重新查询。',
+    emptyActionLabel: '重置筛选',
+    ...copy,
+  }
+
   if (showInitialLoading) {
-    return <QueryStateBlock state="loading" title="正在加载规则列表..." />
+    return <QueryStateBlock state="loading" title={mergedCopy.loadingTitle} />
   }
 
   if (showError) {
     return (
       <QueryStateBlock
         state="error"
-        title="规则列表加载失败"
-        description={errorMessage || '请检查网络连接或稍后重试。'}
-        primaryActionLabel="重试"
+        title={mergedCopy.errorTitle}
+        description={errorMessage || mergedCopy.errorDescription}
+        primaryActionLabel={mergedCopy.errorActionLabel}
         onPrimaryAction={onRetry}
       />
     )
@@ -49,9 +76,9 @@ export const TemplateListContent = ({
     return (
       <QueryStateBlock
         state="partial"
-        title="当前仅返回部分数据"
-        description={partialMessage ?? '请检查网络后重试。'}
-        primaryActionLabel="重新加载"
+        title={mergedCopy.partialTitle}
+        description={partialMessage ?? mergedCopy.partialDescription}
+        primaryActionLabel={mergedCopy.partialActionLabel}
         onPrimaryAction={onReloadPartial}
       >
         {tableNode}
@@ -63,9 +90,9 @@ export const TemplateListContent = ({
     return (
       <QueryStateBlock
         state="empty"
-        title="当前筛选条件下没有数据"
-        description="尝试重置筛选条件后重新查询。"
-        primaryActionLabel="重置筛选"
+        title={mergedCopy.emptyTitle}
+        description={mergedCopy.emptyDescription}
+        primaryActionLabel={mergedCopy.emptyActionLabel}
         onPrimaryAction={onResetEmpty}
       />
     )

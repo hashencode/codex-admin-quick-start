@@ -45,12 +45,20 @@ const validateTemplateRoutes = (routes: TemplateRoute[]): RouteIssue[] => {
   return issues
 }
 
-const toTemplateChildPath = (path: string) => {
+const toDevChildPath = (path: string) => {
   if (path === '/dev') {
     return undefined
   }
 
   return path.startsWith('/dev/') ? path.slice('/dev/'.length) : path
+}
+
+const toRootChildPath = (path: string) => {
+  if (!path.startsWith('/')) {
+    return path
+  }
+
+  return path.slice(1)
 }
 
 const routeIssues = validateTemplateRoutes(templateRoutes)
@@ -76,6 +84,12 @@ const validRouter = createBrowserRouter([
         index: true,
         element: lazyPage(() => import('../pages/home/welcome-page').then((m) => ({ default: m.WelcomePage }))),
       },
+      ...templateRoutes
+        .filter((route) => route.path !== '*' && !route.path.startsWith('/dev'))
+        .map((route) => ({
+          path: toRootChildPath(route.path),
+          element: <PermissionGuard permission={route.permission}>{route.component()}</PermissionGuard>,
+        })),
     ],
   },
   {
@@ -83,9 +97,9 @@ const validRouter = createBrowserRouter([
     element: <AppShell routes={templateRoutes} />,
     children: [
       ...templateRoutes
-        .filter((route) => route.path !== '*')
+        .filter((route) => route.path !== '*' && route.path.startsWith('/dev'))
         .map((route) => ({
-          path: toTemplateChildPath(route.path),
+          path: toDevChildPath(route.path),
           index: route.path === '/dev',
           element: <PermissionGuard permission={route.permission}>{route.component()}</PermissionGuard>,
         })),

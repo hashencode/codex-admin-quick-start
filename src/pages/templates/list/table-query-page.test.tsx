@@ -134,4 +134,36 @@ describe('TableQueryPage', () => {
       expect(screen.getByText('TradeCode X')).toBeTruthy()
     })
   })
+
+  it('does not re-query when changing filters until submit', async () => {
+    let requestCount = 0
+    server.use(
+      http.get('*/api/template/rules', () => {
+        requestCount += 1
+        return HttpResponse.json({
+          data: [{ key: '1', name: 'TradeCode A', desc: 'default', callNo: 1, status: 1, updatedAt: new Date().toISOString() }],
+          total: 1,
+          success: true,
+        })
+      })
+    )
+
+    render(<TableQueryPage />)
+
+    await waitFor(() => {
+      expect(requestCount).toBe(1)
+    })
+
+    fireEvent.change(screen.getByPlaceholderText('请输入'), { target: { value: 'alpha' } })
+
+    await waitFor(() => {
+      expect(requestCount).toBe(1)
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /查\s*询/ }))
+
+    await waitFor(() => {
+      expect(requestCount).toBe(2)
+    })
+  })
 })
