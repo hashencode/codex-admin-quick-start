@@ -62,7 +62,7 @@ export const buildFormPageUrl = (mode: FormMode, resourceKey?: string): string =
     params.set('id', resourceKey)
   }
 
-  return `/dev/form/basic-form?${params.toString()}`
+  return `/template/form/basic-form?${params.toString()}`
 }
 
 export type FormModeViewModel = {

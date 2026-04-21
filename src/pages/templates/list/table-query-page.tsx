@@ -115,7 +115,7 @@ export const TableQueryPage = () => {
   ])
   const [deletedRuleKeys, setDeletedRuleKeys] = useState<string[]>([])
   const paginationMetaRef = useRef({ current: 1, pageSize: 10 })
-  const { openFormPage } = useCrudFormNavigation('/dev/form/basic-form')
+  const { openFormPage } = useCrudFormNavigation('/template/form/basic-form')
 
 const toFilters = (values: RuleSearchFormValues): RuleListFilters => ({
     name: values.name,

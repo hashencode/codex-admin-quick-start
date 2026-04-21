@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from '@rstest/core'
 import { setupServer } from 'msw/node'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { AuthContext } from '../../../infrastructure/auth/auth-context'
 import { AuthProvider } from '../../../infrastructure/auth/auth-context'
 import { templateHandlers } from '../../../infrastructure/msw/handlers/template-handlers'
 import { CampusFormPage } from './campus-form-page'
@@ -60,6 +61,26 @@ const renderPage = (entry: string) =>
     </MemoryRouter>
   )
 
+const renderPageAsViewer = (entry: string) =>
+  render(
+    <MemoryRouter initialEntries={[entry]}>
+      <AuthContext.Provider
+        value={{
+          role: 'viewer',
+          displayName: '访客',
+          setRole: () => undefined,
+          setDisplayName: () => undefined,
+          logout: () => undefined,
+        }}
+      >
+        <Routes>
+          <Route path="/base-data/campuses/form" element={<CampusFormPage />} />
+          <Route path="/template/exception/403" element={<div>403 forbidden</div>} />
+        </Routes>
+      </AuthContext.Provider>
+    </MemoryRouter>
+  )
+
 describe('CampusFormPage', () => {
   it('renders configured form fields in add mode', async () => {
     renderPage('/base-data/campuses/form?mode=add')
@@ -80,6 +101,14 @@ describe('CampusFormPage', () => {
     await waitFor(() => {
       expect(screen.getByText('路由参数错误')).toBeTruthy()
       expect(screen.getByText('mode 参数非法，仅支持 add / modify / readonly。')).toBeTruthy()
+    })
+  })
+
+  it('redirects viewer to 403 for add mode', async () => {
+    renderPageAsViewer('/base-data/campuses/form?mode=add')
+
+    await waitFor(() => {
+      expect(screen.getByText('403 forbidden')).toBeTruthy()
     })
   })
 })

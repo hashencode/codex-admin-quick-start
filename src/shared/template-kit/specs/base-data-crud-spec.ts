@@ -40,8 +40,8 @@ export type BaseDataCrudSpec = {
     paginationRule: string
   }
   constraints: {
-    listIsoRoute: '/dev/list/table'
-    formIsoRoutes: ['/dev/form/basic-form', '/dev/form/advanced-form']
+    listIsoRoute: '/template/list/table'
+    formIsoRoutes: ['/template/form/basic-form', '/template/form/advanced-form']
     noDrawerEdit: true
     readonlyFormReuse: true
   }

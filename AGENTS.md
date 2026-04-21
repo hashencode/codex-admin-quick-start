@@ -5,8 +5,9 @@
 2. `docs/ai/business-map.yaml`
 3. `docs/ai/page-recipes.yaml`
 4. `docs/ai/component-catalog.yaml`
-5. `src/routes/routes.config.ts`
-6. `src/infrastructure/auth/permissions.ts`
+5. `docs/testing-standards.md`
+6. `src/routes/routes.config.ts`
+7. `src/infrastructure/auth/permissions.ts`
 
 ## Execution Protocol
 - Do not write code immediately.

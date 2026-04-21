@@ -1,7 +1,7 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from '@rstest/core'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { getFormModeViewModel } from '../../../routes/form-route-contract'
 import { TemplateFormStateGate } from './template-form-state-gate'
 
@@ -113,5 +113,34 @@ describe('TemplateFormStateGate', () => {
     )
 
     expect(screen.getByText('content')).toBeTruthy()
+  })
+
+  it('redirects to 403 when permission is denied', () => {
+    render(
+      <MemoryRouter initialEntries={['/template/form/basic-form?mode=add']}>
+        <Routes>
+          <Route
+            path="/template/form/basic-form"
+            element={
+              <TemplateFormStateGate
+                parsedMode={{ ok: true, mode: 'add' }}
+                modeView={getFormModeViewModel('add')}
+                permissionDenied={true}
+                detailLoading={false}
+                detailError={null}
+                onBackToList={() => undefined}
+                onGoCreate={() => undefined}
+                onRetryDetail={() => undefined}
+              >
+                <div>content</div>
+              </TemplateFormStateGate>
+            }
+          />
+          <Route path="/template/exception/403" element={<div>403 forbidden</div>} />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    expect(screen.getByText('403 forbidden')).toBeTruthy()
   })
 })

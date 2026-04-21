@@ -1,4 +1,4 @@
-import { Navigate, createBrowserRouter } from 'react-router-dom'
+import { Navigate, createBrowserRouter, useLocation } from 'react-router-dom'
 import { PermissionGuard } from '../shared/components/permission-guard'
 import { RouteErrorBoundary } from '../shared/components/route-error-boundary'
 import { AppShell } from '../shared/layout/app-shell'
@@ -45,12 +45,13 @@ const validateTemplateRoutes = (routes: TemplateRoute[]): RouteIssue[] => {
   return issues
 }
 
-const toDevChildPath = (path: string) => {
-  if (path === '/dev') {
+const toChildPath = (path: string, prefix: '/dev/' | '/template/') => {
+  const parentPath = prefix === '/dev/' ? '/dev' : '/template'
+  if (path === parentPath) {
     return undefined
   }
 
-  return path.startsWith('/dev/') ? path.slice('/dev/'.length) : path
+  return path.startsWith(prefix) ? path.slice(prefix.length) : path
 }
 
 const toRootChildPath = (path: string) => {
@@ -62,6 +63,30 @@ const toRootChildPath = (path: string) => {
 }
 
 const routeIssues = validateTemplateRoutes(templateRoutes)
+const legacyTemplateRouteMap: Record<string, string> = {
+  '/dev': '/template',
+  '/dev/dashboard/analysis': '/template/dashboard/analysis',
+  '/dev/list/table': '/template/list/table',
+  '/dev/form/basic-form': '/template/form/basic-form',
+  '/dev/form/step-form': '/template/form/step-form',
+  '/dev/form/advanced-form': '/template/form/advanced-form',
+  '/dev/profile/basic': '/template/profile/basic',
+  '/dev/result/success': '/template/result/success',
+  '/dev/result/fail': '/template/result/fail',
+  '/dev/exception/403': '/template/exception/403',
+  '/dev/exception/500': '/template/exception/500',
+}
+
+const LegacyDevRouteRedirect = () => {
+  const location = useLocation()
+  const target = legacyTemplateRouteMap[location.pathname]
+
+  if (!target) {
+    return templateRoutes.find((route) => route.path === '*')?.component() ?? <Navigate to="/" replace />
+  }
+
+  return <Navigate to={`${target}${location.search}${location.hash}`} replace />
+}
 
 const invalidRouter = createBrowserRouter([
   {
@@ -85,7 +110,9 @@ const validRouter = createBrowserRouter([
         element: lazyPage(() => import('../pages/home/welcome-page').then((m) => ({ default: m.WelcomePage }))),
       },
       ...templateRoutes
-        .filter((route) => route.path !== '*' && !route.path.startsWith('/dev'))
+        .filter(
+          (route) => route.path !== '*' && !route.path.startsWith('/dev') && !route.path.startsWith('/template')
+        )
         .map((route) => ({
           path: toRootChildPath(route.path),
           element: <PermissionGuard permission={route.permission}>{route.component()}</PermissionGuard>,
@@ -99,8 +126,25 @@ const validRouter = createBrowserRouter([
       ...templateRoutes
         .filter((route) => route.path !== '*' && route.path.startsWith('/dev'))
         .map((route) => ({
-          path: toDevChildPath(route.path),
+          path: toChildPath(route.path, '/dev/'),
           index: route.path === '/dev',
+          element: <PermissionGuard permission={route.permission}>{route.component()}</PermissionGuard>,
+        })),
+      {
+        path: '*',
+        element: <LegacyDevRouteRedirect />,
+      },
+    ],
+  },
+  {
+    path: '/template',
+    element: <AppShell routes={templateRoutes} />,
+    children: [
+      ...templateRoutes
+        .filter((route) => route.path !== '*' && route.path.startsWith('/template'))
+        .map((route) => ({
+          path: toChildPath(route.path, '/template/'),
+          index: route.path === '/template',
           element: <PermissionGuard permission={route.permission}>{route.component()}</PermissionGuard>,
         })),
       {

@@ -11,7 +11,7 @@ export const ServerErrorPage = () => {
         title="500"
         subTitle="对不起，出了点问题。"
         extra={
-          <Button type="primary" onClick={() => navigate('/dev')}>
+          <Button type="primary" onClick={() => navigate('/template')}>
             返回首页
           </Button>
         }

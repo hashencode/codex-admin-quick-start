@@ -10,8 +10,9 @@
 1. `docs/ai/business-map.yaml`
 2. `docs/ai/page-recipes.yaml`
 3. `docs/ai/component-catalog.yaml`
-4. `src/routes/routes.config.ts`
-5. `src/infrastructure/auth/permissions.ts`
+4. `docs/testing-standards.md`
+5. `src/routes/routes.config.ts`
+6. `src/infrastructure/auth/permissions.ts`
 
 ## 3. Engineering Constraints
 - 不使用 Ant Design Pro。
@@ -24,6 +25,7 @@
 - 默认不新建详情页，优先复用表单 `readonly` 模式；独立详情页需满足特例条件。
 - 所有 API 返回结构必须显式定义 TypeScript 类型。
 - 任何新增行为都要补对应测试（最少覆盖 happy path + 1 个失败路径）。
+- 新建任意测试文件前，必须先读取 `docs/testing-standards.md`，并按其中分层、命名和最小覆盖清单执行。
 - 尽量少写死样式值（颜色、背景、边框、阴影）；优先使用主题 token、组件变量或语义 class，以适配 `light/dark/system`。
 
 ## 4. Design Baseline (Authoritative)

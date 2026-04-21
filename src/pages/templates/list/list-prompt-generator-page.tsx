@@ -644,8 +644,8 @@ export const ListPromptGeneratorPage = () => {
 
 目标：
 - ${normalizedGoal}
-- 列表页 UI/交互同构 /dev/list/table
-- 表单页根据字段数量选择 UI/交互同构 /dev/form/basic-form 或 /dev/form/advanced-form
+- 列表页 UI/交互同构 /template/list/table
+- 表单页根据字段数量选择 UI/交互同构 /template/form/basic-form 或 /template/form/advanced-form
 - 表单字段按我指定组件实现
 
 交互要求：
@@ -760,8 +760,8 @@ ${formatRuleLines(feedbackRulesText)}
         paginationRule: paginationRule.trim(),
       },
       constraints: {
-        listIsoRoute: '/dev/list/table',
-        formIsoRoutes: ['/dev/form/basic-form', '/dev/form/advanced-form'],
+        listIsoRoute: '/template/list/table',
+        formIsoRoutes: ['/template/form/basic-form', '/template/form/advanced-form'],
         noDrawerEdit: true,
         readonlyFormReuse: true,
       },

@@ -37,7 +37,7 @@ export const ResultFailPage = () => {
         subTitle="请核对并修改以下信息后，再重新提交。"
         extra={[
           <Button key="retry" type="primary">
-            <Link to="/dev/form/basic-form">返回修改</Link>
+            <Link to="/template/form/basic-form">返回修改</Link>
           </Button>,
         ]}
       >

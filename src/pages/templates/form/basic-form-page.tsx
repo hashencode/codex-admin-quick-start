@@ -123,8 +123,8 @@ export const BasicFormPage = () => {
       permissionDenied={permissionDenied}
       detailLoading={detailLoading}
       detailError={detailError}
-      onBackToList={() => navigate('/dev/list/table')}
-      onGoCreate={() => navigate('/dev/form/basic-form?mode=add')}
+      onBackToList={() => navigate('/template/list/table')}
+      onGoCreate={() => navigate('/template/form/basic-form?mode=add')}
       onRetryDetail={() => {
         void loadDetail()
       }}

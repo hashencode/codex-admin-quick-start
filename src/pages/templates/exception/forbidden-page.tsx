@@ -11,7 +11,7 @@ export const ForbiddenPage = () => {
         title="403"
         subTitle="对不起，您没有权限访问此页面。"
         extra={
-          <Button type="primary" onClick={() => navigate('/dev')}>
+          <Button type="primary" onClick={() => navigate('/template')}>
             返回首页
           </Button>
         }

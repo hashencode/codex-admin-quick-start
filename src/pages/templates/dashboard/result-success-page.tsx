@@ -23,10 +23,10 @@ export const ResultSuccessPage = () => {
         subTitle="提交结果页用于反馈一系列操作任务的处理结果，如果只是简单操作，使用 Message 全局提示即可。"
         extra={[
           <Button key="list" type="primary">
-            <Link to="/dev/list/table">返回列表</Link>
+            <Link to="/template/list/table">返回列表</Link>
           </Button>,
           <Button key="profile">
-            <Link to="/dev/profile/basic">查看项目</Link>
+            <Link to="/template/profile/basic">查看项目</Link>
           </Button>,
           <Button key="print">打印</Button>,
         ]}

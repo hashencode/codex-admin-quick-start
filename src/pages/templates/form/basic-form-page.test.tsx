@@ -74,7 +74,7 @@ const renderPage = (entry: string) => {
     <MemoryRouter initialEntries={[entry]}>
       <AuthProvider>
         <Routes>
-          <Route path="/dev/form/basic-form" element={<BasicFormPage />} />
+          <Route path="/template/form/basic-form" element={<BasicFormPage />} />
         </Routes>
       </AuthProvider>
     </MemoryRouter>
@@ -83,7 +83,7 @@ const renderPage = (entry: string) => {
 
 describe('BasicFormPage', () => {
   it('shows route parameter error state when mode is invalid', async () => {
-    renderPage('/dev/form/basic-form?mode=invalid')
+    renderPage('/template/form/basic-form?mode=invalid')
 
     await waitFor(() => {
       expect(screen.getByText('路由参数错误')).toBeTruthy()
@@ -92,7 +92,7 @@ describe('BasicFormPage', () => {
   })
 
   it('renders add mode form and toggles public users when selecting 部分公开', async () => {
-    renderPage('/dev/form/basic-form?mode=add')
+    renderPage('/template/form/basic-form?mode=add')
 
     await waitFor(() => {
       expect(screen.getByText('基础表单')).toBeTruthy()
@@ -106,7 +106,7 @@ describe('BasicFormPage', () => {
   })
 
   it('publishes list refresh event after successful add submit', async () => {
-    const { container } = renderPage('/dev/form/basic-form?mode=add')
+    const { container } = renderPage('/template/form/basic-form?mode=add')
 
     await waitFor(() => {
       expect(screen.getByText('基础表单')).toBeTruthy()
@@ -144,7 +144,7 @@ describe('BasicFormPage', () => {
       )
     )
 
-    const { container } = renderPage('/dev/form/basic-form?mode=add')
+    const { container } = renderPage('/template/form/basic-form?mode=add')
 
     await waitFor(() => {
       expect(screen.getByText('基础表单')).toBeTruthy()

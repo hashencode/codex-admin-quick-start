@@ -5,6 +5,7 @@ import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   MoonOutlined,
+  SnippetsOutlined,
   SmileOutlined,
   SunOutlined,
 } from '@ant-design/icons'
@@ -88,7 +89,8 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
     >()
 
     for (const route of menuRoutes) {
-      const shouldUseDevGroup = showDevMenuGroup && route.menuVisibility === 'dev-only'
+      const shouldUseDevGroup =
+        showDevMenuGroup && route.menuVisibility === 'dev-only' && route.menuGroup === undefined
 
       if (!shouldUseDevGroup && isStandaloneMenuItem(route)) {
         items.push({
@@ -101,7 +103,7 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
       }
 
       const group = shouldUseDevGroup ? 'Dev' : getMenuGroup(route)
-      const groupIcon = shouldUseDevGroup ? <CodeOutlined /> : route.icon
+      const groupIcon = shouldUseDevGroup ? <CodeOutlined /> : group === 'Template' ? <SnippetsOutlined /> : route.icon
       let current = groups.get(group)
       if (!current) {
         current = { icon: groupIcon, children: [] }
@@ -140,7 +142,9 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
   const selectedKey = location.pathname === '/' ? 'home' : selectedRoute?.key ?? 'home'
   const activeGroupKey =
     selectedRoute
-      ? showDevMenuGroup && selectedRoute.menuVisibility === 'dev-only'
+      ? showDevMenuGroup &&
+          selectedRoute.menuVisibility === 'dev-only' &&
+          selectedRoute.menuGroup === undefined
         ? 'group-Dev'
         : !isStandaloneMenuItem(selectedRoute)
           ? `group-${getMenuGroup(selectedRoute)}`
@@ -298,7 +302,6 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
             <Switch
               checked={mswEnabled}
               loading={switchLoading}
-              size="small"
               checkedChildren="MSW"
               unCheckedChildren="MSW"
               aria-label="全局 MSW 开关"

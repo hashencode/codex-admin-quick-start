@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from '@rstest/co
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { MemoryRouter } from 'react-router-dom'
+import { AuthContext } from '../../../infrastructure/auth/auth-context'
 import { AuthProvider } from '../../../infrastructure/auth/auth-context'
 import { templateHandlers } from '../../../infrastructure/msw/handlers/template-handlers'
 import { CampusManagementPage } from './campus-management-page'
@@ -56,6 +57,23 @@ const renderPage = () =>
       <AuthProvider>
         <CampusManagementPage />
       </AuthProvider>
+    </MemoryRouter>
+  )
+
+const renderPageWithViewerRole = () =>
+  render(
+    <MemoryRouter>
+      <AuthContext.Provider
+        value={{
+          role: 'viewer',
+          displayName: '访客',
+          setRole: () => undefined,
+          setDisplayName: () => undefined,
+          logout: () => undefined,
+        }}
+      >
+        <CampusManagementPage />
+      </AuthContext.Provider>
     </MemoryRouter>
   )
 
@@ -172,5 +190,18 @@ describe('CampusManagementPage', () => {
       expect(screen.getByText('校区列表加载失败')).toBeTruthy()
       expect(screen.getByText('请求失败，请稍后重试。')).toBeTruthy()
     })
+  })
+
+  it('hides write actions for viewer role', async () => {
+    renderPageWithViewerRole()
+
+    await waitFor(() => {
+      expect(screen.getByText('主校区')).toBeTruthy()
+    })
+
+    expect(screen.queryByRole('button', { name: /新建校区/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /编辑/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /删除/ })).toBeNull()
+    expect(screen.getAllByRole('button', { name: /查看/ }).length).toBeGreaterThan(0)
   })
 })

@@ -36,7 +36,7 @@ export const QueryStateBlock = ({
           background: 'var(--surface-base)',
         }}
       >
-        <Spin size="large" tip={title} />
+        <Spin size="large" description={title} />
       </div>
     )
   }

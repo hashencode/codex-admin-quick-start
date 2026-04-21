@@ -12,7 +12,7 @@ export const PermissionGuard = ({ permission, children }: PermissionGuardProps) 
   const location = useLocation()
 
   if (!hasPermission(role, permission)) {
-    return <Navigate to="/dev/exception/403" replace state={{ from: location.pathname }} />
+    return <Navigate to="/template/exception/403" replace state={{ from: location.pathname }} />
   }
 
   return children
