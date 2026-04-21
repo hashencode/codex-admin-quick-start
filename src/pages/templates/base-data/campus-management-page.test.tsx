@@ -69,6 +69,52 @@ describe('CampusManagementPage', () => {
     })
   })
 
+  it('does not re-query when changing filters until submit', async () => {
+    let requestCount = 0
+    server.use(
+      http.get('*/api/v1/campuses', () => {
+        requestCount += 1
+        return HttpResponse.json({
+          code: 200,
+          data: [
+            {
+              id: '1',
+              code: 'CAMPUS-001',
+              name: '主校区',
+              status: 'ACTIVE',
+              leaderName: '王老师',
+              phone: '13800000001',
+              createdAt: '2026-04-10T10:00:00+08:00',
+              updatedAt: '2026-04-10T10:00:00+08:00',
+            },
+          ],
+          total: 1,
+          timestamp: '2026-04-10T10:00:00+08:00',
+        })
+      })
+    )
+
+    renderPage()
+
+    await waitFor(() => {
+      expect(requestCount).toBe(1)
+    })
+
+    fireEvent.change(screen.getByPlaceholderText('请输入校区编码'), {
+      target: { value: 'CAMPUS-999' },
+    })
+
+    await waitFor(() => {
+      expect(requestCount).toBe(1)
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /查\s*询/ }))
+
+    await waitFor(() => {
+      expect(requestCount).toBe(2)
+    })
+  })
+
   it('opens add form page when clicking 新建校区', async () => {
     const originalOpen = window.open
     const mockCalls: unknown[][] = []

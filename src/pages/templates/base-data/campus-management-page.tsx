@@ -19,7 +19,6 @@ import {
   Table,
   Tag,
   Typography,
-  message,
   theme,
 } from 'antd'
 import type { MenuProps } from 'antd'
@@ -29,7 +28,9 @@ import { hasPermission } from '../../../infrastructure/auth/permissions'
 import { normalizeApiError, type ApiError } from '../../../infrastructure/http/api-client'
 import { useAuth } from '../../../infrastructure/auth/use-auth'
 import { useStandardPagination } from '../../../shared/hooks/use-standard-pagination'
+import { useBatchStatusAction, useCrudFormNavigation } from '../../../shared/template-kit/hooks'
 import {
+  buildSearchGridProps,
   TemplateListContent,
   TemplateListFilterForm,
   type TemplateListFilterField,
@@ -86,15 +87,7 @@ export const CampusManagementPage = () => {
     'action',
   ])
   const paginationMetaRef = useRef({ current: 1, pageSize: 10 })
-
-  const openFormPage = (mode: 'add' | 'modify' | 'readonly', resourceKey?: string) => {
-    const params = new URLSearchParams({ mode })
-    if (resourceKey) {
-      params.set('id', resourceKey)
-    }
-    const url = `/base-data/campuses/form?${params.toString()}`
-    window.open(url, '_blank', 'noopener,noreferrer')
-  }
+  const { openFormPage } = useCrudFormNavigation('/base-data/campuses/form')
 
   const {
     filters,
@@ -105,6 +98,7 @@ export const CampusManagementPage = () => {
     form: filterForm,
     initialFilters: {},
     toFilters: toCampusFilters,
+    autoApplyOnValuesChange: false,
   })
 
   const {
@@ -166,37 +160,18 @@ export const CampusManagementPage = () => {
     resetPage()
   }, [onResetFilters, resetPage])
 
-  const handleDeleteCampus = useCallback(
-    async (campus: CampusEntity) => {
-      try {
-        await updateCampusStatus(campus.id, 'INACTIVE')
-        message.success(`已删除校区：${campus.name}`)
-        setSelectedRows((rows) => rows.filter((item) => item.id !== campus.id))
-        await loadCampusList()
-      } catch (requestError) {
-        const apiError = normalizeApiError(requestError)
-        message.error(apiError.message)
-      }
-    },
-    [loadCampusList]
-  )
-
-  const handleBatchDisable = async () => {
-    if (selectedRows.length === 0) {
-      message.info('请先选择需要删除的校区')
-      return
-    }
-
-    try {
-      await Promise.all(selectedRows.map((campus) => updateCampusStatus(campus.id, 'INACTIVE')))
-      setSelectedRows([])
-      message.success(`已批量删除 ${selectedRows.length} 个校区`)
-      await loadCampusList()
-    } catch (requestError) {
-      const apiError = normalizeApiError(requestError)
-      message.error(apiError.message)
-    }
-  }
+  const { handleSingleStatusAction, handleBatchStatusAction } = useBatchStatusAction<
+    CampusEntity,
+    CampusStatus,
+    ApiError
+  >({
+    entityLabel: '校区',
+    statusValue: 'INACTIVE',
+    emptySelectionMessage: '请先选择需要删除的校区',
+    updateStatus: updateCampusStatus,
+    reload: loadCampusList,
+    mapError: normalizeApiError,
+  })
 
   const filterFields = useMemo<TemplateListFilterField<CampusFilterValues>[]>(
     () => [
@@ -204,19 +179,19 @@ export const CampusManagementPage = () => {
         type: 'input',
         name: 'code',
         label: '校区编码',
-        inputProps: { placeholder: '请输入' },
+        inputProps: { placeholder: '请输入校区编码' },
       },
       {
         type: 'input',
         name: 'name',
         label: '校区名称',
-        inputProps: { placeholder: '请输入' },
+        inputProps: { placeholder: '请输入校区名称' },
       },
       {
         type: 'select',
         name: 'status',
-        label: '状态',
-        selectProps: { placeholder: '请选择' },
+        label: '校区状态',
+        selectProps: { placeholder: '请选择校区状态' },
         options: [
           { label: '启用', value: 'ACTIVE' },
           { label: '停用', value: 'INACTIVE' },
@@ -225,6 +200,30 @@ export const CampusManagementPage = () => {
     ],
     []
   )
+
+  const watchedFilterValues = Form.useWatch(
+    (values) => values as Partial<CampusFilterValues>,
+    filterForm
+  ) as Partial<CampusFilterValues> | undefined
+
+  const visibleFilterValues = useMemo(
+    () => watchedFilterValues ?? {},
+    [watchedFilterValues]
+  )
+
+  const visibleFieldCount = useMemo(
+    () =>
+      filterFields.filter((field) => {
+        if (!field.visibleWhen) {
+          return true
+        }
+
+        return field.visibleWhen(visibleFilterValues)
+      }).length,
+    [filterFields, visibleFilterValues]
+  )
+
+  const searchColProps = useMemo(() => buildSearchGridProps(visibleFieldCount), [visibleFieldCount])
 
   const densityItems: MenuProps['items'] = [
     { key: 'large', label: '宽松' },
@@ -263,7 +262,7 @@ export const CampusManagementPage = () => {
                 okText="确认删除"
                 cancelText="取消"
                 onConfirm={() => {
-                  void handleDeleteCampus(record)
+                  void handleSingleStatusAction(record, setSelectedRows)
                 }}
               >
                 <Button type="link" danger className="!p-0" icon={<DeleteOutlined />}>
@@ -275,7 +274,7 @@ export const CampusManagementPage = () => {
         ),
       },
     ],
-    [canWrite, handleDeleteCampus]
+    [canWrite, handleSingleStatusAction, openFormPage]
   )
 
   const visibleColumns = columns.filter(
@@ -321,10 +320,10 @@ export const CampusManagementPage = () => {
         <TemplateListFilterForm<CampusFilterValues>
           form={filterForm}
           fields={filterFields}
-          fieldColProps={{ xs: 24, sm: 12, md: 8, xl: 6 }}
-          labelCol={{ xs: 9, sm: 7, md: 10, xl: 8 }}
-          wrapperCol={{ xs: 15, sm: 17, md: 14, xl: 16 }}
-          actionsColProps={{ xs: 24, sm: 12, md: 8, xl: 6 }}
+          fieldColProps={searchColProps.formItem}
+          labelCol={searchColProps.labelItem}
+          wrapperCol={searchColProps.inputItem}
+          actionsColProps={searchColProps.actions}
           rowGutter={[
             { xs: 8, sm: 12, md: 16, lg: 16, xl: 16, xxl: 16 },
             { xs: 8, sm: 10, md: 12, lg: 12, xl: 12, xxl: 12 },
@@ -429,7 +428,7 @@ export const CampusManagementPage = () => {
               已选择 <span className="font-medium">{selectedRows.length}</span> 项
             </div>
             <Space>
-              <Button onClick={() => void handleBatchDisable()}>批量删除</Button>
+              <Button onClick={() => void handleBatchStatusAction(selectedRows, setSelectedRows)}>批量删除</Button>
             </Space>
           </div>
         </div>

@@ -69,6 +69,21 @@ export const templateRoutes: TemplateRoute[] = [
       lazyPage(() => import('../pages/templates/list/table-query-page').then((m) => ({ default: m.TableQueryPage }))),
   },
   {
+    key: 'list-prompt-generator',
+    path: '/dev/list/prompt-generator',
+    title: '列表提示词生成',
+    icon: createElement(TableOutlined),
+    permission: 'list.read',
+    inMenu: true,
+    menuVisibility: 'dev-only',
+    component: () =>
+      lazyPage(() =>
+        import('../pages/templates/list/list-prompt-generator-page').then((m) => ({
+          default: m.ListPromptGeneratorPage,
+        }))
+      ),
+  },
+  {
     key: 'basic-form',
     path: '/dev/form/basic-form',
     title: '基础表单',
@@ -182,7 +197,20 @@ export const templateRoutes: TemplateRoute[] = [
     breadcrumb: ['基础信息管理', '年级管理'],
     component: () =>
       lazyPage(() =>
-        import('../pages/templates/base-data/base-data-placeholder-page').then((m) => ({ default: m.BaseDataPlaceholderPage }))
+        import('../pages/templates/base-data/grade-management-page').then((m) => ({ default: m.GradeManagementPage }))
+      ),
+  },
+  {
+    key: 'grade-form',
+    path: '/dev/base-data/grade/form',
+    title: '年级表单',
+    icon: createElement(ApartmentOutlined),
+    permission: 'base-data.read',
+    inMenu: false,
+    breadcrumb: ['基础信息管理', '年级管理', '年级表单'],
+    component: () =>
+      lazyPage(() =>
+        import('../pages/templates/base-data/grade-form-page').then((m) => ({ default: m.GradeFormPage }))
       ),
   },
   {

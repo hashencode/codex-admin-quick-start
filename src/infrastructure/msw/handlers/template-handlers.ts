@@ -5,6 +5,9 @@ import type {
   CampusEntity,
   CampusPayload,
   CampusStatus,
+  GradeEntity,
+  GradePayload,
+  GradeStatus,
 } from '../../../pages/templates/base-data/api'
 
 const getScenario = (request: Request): 'success' | 'empty' | 'error' | 'timeout' | 'partial' => {
@@ -59,6 +62,23 @@ const templateCampusData: CampusEntity[] = [
     status: 'ACTIVE',
     leaderName: '李老师',
     phone: '010-66666666',
+  },
+]
+
+const templateGradeData: GradeEntity[] = [
+  {
+    id: 11,
+    campusId: 1,
+    academicYear: '2025',
+    name: '2025级',
+    status: 'ACTIVE',
+  },
+  {
+    id: 12,
+    campusId: 1,
+    academicYear: '2024',
+    name: '2024级',
+    status: 'INACTIVE',
   },
 ]
 
@@ -328,6 +348,142 @@ export const templateHandlers = [
     return HttpResponse.json({
       code: 200,
       data: nextCampus,
+      message: 'OK',
+      timestamp: new Date().toISOString(),
+    })
+  }),
+  http.get('*/api/v1/grades', async ({ request }) => {
+    const scenarioResponse = await withScenario(request)
+
+    if (scenarioResponse) {
+      return scenarioResponse
+    }
+
+    const scenario = getScenario(request)
+    const url = new URL(request.url)
+    const academicYear = url.searchParams.get('academicYear')?.trim()
+    const name = url.searchParams.get('name')?.trim().toLowerCase()
+    const status = url.searchParams.get('status')
+
+    let data = templateGradeData.filter((item) => {
+      if (academicYear && item.academicYear !== academicYear) {
+        return false
+      }
+
+      if (name && !item.name.toLowerCase().includes(name)) {
+        return false
+      }
+
+      if (status && item.status !== status) {
+        return false
+      }
+
+      return true
+    })
+
+    if (scenario === 'empty') {
+      data = []
+    }
+
+    return HttpResponse.json({
+      code: 200,
+      data,
+      message: 'OK',
+      timestamp: new Date().toISOString(),
+    })
+  }),
+  http.post('*/api/v1/grades', async ({ request }) => {
+    const scenarioResponse = await withScenario(request)
+
+    if (scenarioResponse) {
+      return scenarioResponse
+    }
+
+    const payload = (await request.json()) as GradePayload
+    const nextGrade: GradeEntity = {
+      ...payload,
+      id: Math.max(0, ...templateGradeData.map((item) => item.id)) + 1,
+    }
+
+    templateGradeData.push(nextGrade)
+
+    return HttpResponse.json({
+      code: 200,
+      data: nextGrade,
+      message: 'OK',
+      timestamp: new Date().toISOString(),
+    })
+  }),
+  http.put('*/api/v1/grades/:id', async ({ request, params }) => {
+    const scenarioResponse = await withScenario(request)
+
+    if (scenarioResponse) {
+      return scenarioResponse
+    }
+
+    const payload = (await request.json()) as GradePayload
+    const id = Number(params.id)
+    const targetIndex = templateGradeData.findIndex((item) => item.id === id)
+
+    if (targetIndex < 0) {
+      return HttpResponse.json(
+        {
+          code: 404,
+          data: null,
+          message: '年级不存在',
+          timestamp: new Date().toISOString(),
+        },
+        { status: 404 }
+      )
+    }
+
+    const nextGrade: GradeEntity = {
+      ...templateGradeData[targetIndex],
+      ...payload,
+      id,
+    }
+    templateGradeData[targetIndex] = nextGrade
+
+    return HttpResponse.json({
+      code: 200,
+      data: nextGrade,
+      message: 'OK',
+      timestamp: new Date().toISOString(),
+    })
+  }),
+  http.patch('*/api/v1/grades/:id/status', async ({ request, params }) => {
+    const scenarioResponse = await withScenario(request)
+
+    if (scenarioResponse) {
+      return scenarioResponse
+    }
+
+    const payload = (await request.json()) as { status?: GradeStatus }
+    const id = Number(params.id)
+    const targetIndex = templateGradeData.findIndex((item) => item.id === id)
+
+    if (targetIndex < 0) {
+      return HttpResponse.json(
+        {
+          code: 404,
+          data: null,
+          message: '年级不存在',
+          timestamp: new Date().toISOString(),
+        },
+        { status: 404 }
+      )
+    }
+
+    const nextStatus = payload.status ?? 'INACTIVE'
+    const nextGrade: GradeEntity = {
+      ...templateGradeData[targetIndex],
+      status: nextStatus,
+    }
+    templateGradeData[targetIndex] = nextGrade
+
+    return HttpResponse.json({
+      code: 200,
+      data: nextGrade,
       message: 'OK',
       timestamp: new Date().toISOString(),
     })

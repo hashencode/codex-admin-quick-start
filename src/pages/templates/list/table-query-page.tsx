@@ -25,10 +25,11 @@ import type { ColumnsType } from 'antd/es/table'
 import dayjs, { type Dayjs } from 'dayjs'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { normalizeApiError, type ApiError } from '../../../infrastructure/http/api-client'
-import { buildFormPageUrl } from '../../../routes/form-route-contract'
 import { LIST_REFRESH_CHANNEL, LIST_REFRESH_EVENT } from '../../../shared/constants/list-refresh-channel'
 import { useStandardPagination } from '../../../shared/hooks/use-standard-pagination'
+import { useCrudFormNavigation } from '../../../shared/template-kit/hooks'
 import {
+  buildSearchGridProps,
   TemplateListContent,
   TemplateListFilterForm,
   type TemplateListFilterField,
@@ -114,6 +115,7 @@ export const TableQueryPage = () => {
   ])
   const [deletedRuleKeys, setDeletedRuleKeys] = useState<string[]>([])
   const paginationMetaRef = useRef({ current: 1, pageSize: 10 })
+  const { openFormPage } = useCrudFormNavigation('/dev/form/basic-form')
 
 const toFilters = (values: RuleSearchFormValues): RuleListFilters => ({
     name: values.name,
@@ -121,11 +123,6 @@ const toFilters = (values: RuleSearchFormValues): RuleListFilters => ({
     statusDetail: values.statusDetail?.trim() || undefined,
     updatedAt: dayjs.isDayjs(values.updatedAt) ? values.updatedAt.format('YYYY-MM-DD') : undefined,
   })
-
-  const openFormPage = (mode: 'add' | 'modify' | 'readonly', resourceKey?: string) => {
-    const url = buildFormPageUrl(mode, resourceKey)
-    window.open(url, '_blank', 'noopener,noreferrer')
-  }
 
   const applyDeletedRules = useCallback(
     (response: RuleListResponse, nextDeletedRuleKeys?: string[]) => {
@@ -304,20 +301,7 @@ const toFilters = (values: RuleSearchFormValues): RuleListFilters => ({
     [filterFields, visibleFilterValues]
   )
 
-  const searchColProps = useMemo(
-    () => ({
-      formItem: { xs: 24, sm: 12, md: 8, xl: 6 },
-      labelItem: { xs: 9, sm: 7, md: 10, xl: 8 },
-      inputItem: { xs: 15, sm: 17, md: 14, xl: 16 },
-      actions: {
-        xs: { span: 24 },
-        sm: { span: 12, offset: (1 - (visibleFieldCount % 2)) * 12 },
-        md: { span: 8, offset: (2 - (visibleFieldCount % 3)) * 8 },
-        xl: { span: 6, offset: (3 - (visibleFieldCount % 4)) * 6 },
-      },
-    }),
-    [visibleFieldCount]
-  )
+  const searchColProps = useMemo(() => buildSearchGridProps(visibleFieldCount), [visibleFieldCount])
 
   const densityItems: MenuProps['items'] = [
     { key: 'large', label: '宽松' },

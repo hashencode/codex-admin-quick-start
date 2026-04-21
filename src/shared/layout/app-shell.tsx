@@ -8,12 +8,17 @@ import {
   SmileOutlined,
   SunOutlined,
 } from '@ant-design/icons'
-import { Avatar, Breadcrumb, Dropdown, Layout, Menu, message, theme, Typography } from 'antd'
+import { Avatar, Breadcrumb, Dropdown, Layout, Menu, Switch, message, theme, Typography } from 'antd'
 import type { MenuProps } from 'antd'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../infrastructure/auth/use-auth'
 import { hasPermission } from '../../infrastructure/auth/permissions'
+import {
+  getStoredMswEnabled,
+  isMswGlobalToggleAvailable,
+  setStoredMswEnabled,
+} from '../../infrastructure/msw/config'
 import { useTheme } from '../contexts/theme-context'
 import { getDisplayNameAvatarText, normalizeDisplayName } from '../utils/display-name'
 
@@ -50,15 +55,8 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
   const { token } = theme.useToken()
 
   const [collapsed, setCollapsed] = useState(false)
-
-  useEffect(() => {
-    const isDevRoute = location.pathname === '/dev' || location.pathname.startsWith('/dev/')
-    if (!import.meta.env.DEV || !isDevRoute || !__ENABLE_TEMPLATE_ROUTES__) {
-      return
-    }
-
-    void import('../../infrastructure/msw/browser').then(({ enableMocking }) => enableMocking())
-  }, [location.pathname])
+  const [mswEnabled, setMswEnabled] = useState(getStoredMswEnabled)
+  const [switchLoading, setSwitchLoading] = useState(false)
 
   const menuRoutes = useMemo(() => {
     return routes.filter(
@@ -251,6 +249,30 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
     }
   }
 
+  const handleMswSwitchChange = async (checked: boolean) => {
+    if (!isMswGlobalToggleAvailable || switchLoading) {
+      return
+    }
+
+    setSwitchLoading(true)
+    try {
+      const { disableMocking, enableMocking } = await import('../../infrastructure/msw/browser')
+      if (checked) {
+        await enableMocking()
+      } else {
+        disableMocking()
+      }
+
+      setMswEnabled(checked)
+      setStoredMswEnabled(checked)
+      void message.success(checked ? 'MSW 已开启（全局）' : 'MSW 已关闭（全局）')
+    } catch {
+      void message.error(`MSW ${checked ? '开启' : '关闭'}失败，请重试`)
+    } finally {
+      setSwitchLoading(false)
+    }
+  }
+
   return (
     <Layout className="h-screen overflow-hidden" style={{ background: token.colorBgLayout }}>
       <Header
@@ -272,6 +294,17 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
 
         <div className="flex items-center gap-2">
           {headerExtra}
+          {isMswGlobalToggleAvailable && (
+            <Switch
+              checked={mswEnabled}
+              loading={switchLoading}
+              size="small"
+              checkedChildren="MSW"
+              unCheckedChildren="MSW"
+              aria-label="全局 MSW 开关"
+              onChange={(checked) => void handleMswSwitchChange(checked)}
+            />
+          )}
           <Dropdown menu={{ items: userMenuItems, onClick: handleUserMenuClick }} placement="bottomRight">
             <div className="flex cursor-pointer items-center gap-2">
               <Avatar size={36}>{avatarText}</Avatar>

@@ -38,6 +38,35 @@ export type CampusPayload = {
   phone?: string
 }
 
+export type GradeStatus = 'ACTIVE' | 'INACTIVE'
+
+export type GradeEntity = {
+  id: number
+  campusId: number
+  academicYear: string
+  name: string
+  status: GradeStatus
+}
+
+export type GradeListFilters = {
+  academicYear?: string
+  name?: string
+  status?: GradeStatus
+}
+
+export type GradeListResponse = {
+  data: GradeEntity[]
+  partial?: boolean
+  partialMessage?: string
+}
+
+export type GradePayload = {
+  campusId: number
+  academicYear: string
+  name: string
+  status: GradeStatus
+}
+
 const unwrapEnvelope = <T>(envelope: ApiEnvelope<T>): T => {
   if (envelope.code !== 200) {
     throw new Error(envelope.message || '请求失败，请稍后重试。')
@@ -94,5 +123,56 @@ export const updateCampus = async (id: number, payload: CampusPayload): Promise<
 
 export const updateCampusStatus = async (id: number, status: CampusStatus): Promise<CampusEntity> => {
   const response = await apiClient.patch<ApiEnvelope<CampusEntity>>(`/api/v1/campuses/${id}/status`, { status })
+  return unwrapEnvelope(response.data)
+}
+
+export const fetchGradeList = async (filters: GradeListFilters): Promise<GradeListResponse> => {
+  const response = await apiClient.get<ApiEnvelope<GradeEntity[]>>('/api/v1/grades', {
+    params: {
+      academicYear: filters.academicYear,
+      name: filters.name,
+      status: filters.status,
+    },
+  })
+
+  return {
+    data: unwrapEnvelope(response.data),
+  }
+}
+
+export const fetchGradeDetail = async (resourceKey: string): Promise<GradeEntity> => {
+  const id = Number(resourceKey)
+  if (Number.isNaN(id)) {
+    const invalidResourceKeyError = Object.assign(new Error('年级标识无效'), {
+      code: 'ROUTE_PARAM_INVALID' as const,
+    })
+    throw invalidResourceKeyError
+  }
+
+  const listResponse = await fetchGradeList({})
+  const found = listResponse.data.find((item) => item.id === id)
+
+  if (!found) {
+    const notFoundError = Object.assign(new Error('记录不存在或已删除。'), {
+      code: 'RESOURCE_NOT_FOUND' as const,
+    })
+    throw notFoundError
+  }
+
+  return found
+}
+
+export const createGrade = async (payload: GradePayload): Promise<GradeEntity> => {
+  const response = await apiClient.post<ApiEnvelope<GradeEntity>>('/api/v1/grades', payload)
+  return unwrapEnvelope(response.data)
+}
+
+export const updateGrade = async (id: number, payload: GradePayload): Promise<GradeEntity> => {
+  const response = await apiClient.put<ApiEnvelope<GradeEntity>>(`/api/v1/grades/${id}`, payload)
+  return unwrapEnvelope(response.data)
+}
+
+export const updateGradeStatus = async (id: number, status: GradeStatus): Promise<GradeEntity> => {
+  const response = await apiClient.patch<ApiEnvelope<GradeEntity>>(`/api/v1/grades/${id}/status`, { status })
   return unwrapEnvelope(response.data)
 }
