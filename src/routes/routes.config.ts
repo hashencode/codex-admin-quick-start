@@ -169,7 +169,7 @@ export const templateRoutes: TemplateRoute[] = [
     breadcrumb: ['基础信息管理', '校区管理'],
     component: () =>
       lazyPage(() =>
-        import('../pages/templates/base-data/campus-management-page').then((m) => ({ default: m.CampusManagementPage }))
+        import('../pages/base-data/campuses/campus-management-page').then((m) => ({ default: m.CampusManagementPage }))
       ),
   },
   {
@@ -182,7 +182,7 @@ export const templateRoutes: TemplateRoute[] = [
     breadcrumb: ['基础信息管理', '校区管理', '校区表单'],
     component: () =>
       lazyPage(() =>
-        import('../pages/templates/base-data/campus-form-page').then((m) => ({ default: m.CampusFormPage }))
+        import('../pages/base-data/campuses/campus-form-page').then((m) => ({ default: m.CampusFormPage }))
       ),
   },
   {
@@ -197,7 +197,7 @@ export const templateRoutes: TemplateRoute[] = [
     breadcrumb: ['基础信息管理', '年级管理'],
     component: () =>
       lazyPage(() =>
-        import('../pages/templates/base-data/grade-management-page').then((m) => ({ default: m.GradeManagementPage }))
+        import('../pages/base-data/grades/grade-management-page').then((m) => ({ default: m.GradeManagementPage }))
       ),
   },
   {
@@ -210,7 +210,7 @@ export const templateRoutes: TemplateRoute[] = [
     breadcrumb: ['基础信息管理', '年级管理', '年级表单'],
     component: () =>
       lazyPage(() =>
-        import('../pages/templates/base-data/grade-form-page').then((m) => ({ default: m.GradeFormPage }))
+        import('../pages/base-data/grades/grade-form-page').then((m) => ({ default: m.GradeFormPage }))
       ),
   },
   {
@@ -225,7 +225,7 @@ export const templateRoutes: TemplateRoute[] = [
     breadcrumb: ['基础信息管理', '班级管理'],
     component: () =>
       lazyPage(() =>
-        import('../pages/templates/base-data/base-data-placeholder-page').then((m) => ({ default: m.BaseDataPlaceholderPage }))
+        import('../pages/base-data/base-data-placeholder-page').then((m) => ({ default: m.BaseDataPlaceholderPage }))
       ),
   },
   {
@@ -240,7 +240,7 @@ export const templateRoutes: TemplateRoute[] = [
     breadcrumb: ['基础信息管理', '教师管理'],
     component: () =>
       lazyPage(() =>
-        import('../pages/templates/base-data/base-data-placeholder-page').then((m) => ({ default: m.BaseDataPlaceholderPage }))
+        import('../pages/base-data/base-data-placeholder-page').then((m) => ({ default: m.BaseDataPlaceholderPage }))
       ),
   },
   {
@@ -255,7 +255,7 @@ export const templateRoutes: TemplateRoute[] = [
     breadcrumb: ['基础信息管理', '学生管理'],
     component: () =>
       lazyPage(() =>
-        import('../pages/templates/base-data/base-data-placeholder-page').then((m) => ({ default: m.BaseDataPlaceholderPage }))
+        import('../pages/base-data/base-data-placeholder-page').then((m) => ({ default: m.BaseDataPlaceholderPage }))
       ),
   },
   {
@@ -270,7 +270,7 @@ export const templateRoutes: TemplateRoute[] = [
     breadcrumb: ['基础信息管理', '课程管理'],
     component: () =>
       lazyPage(() =>
-        import('../pages/templates/base-data/base-data-placeholder-page').then((m) => ({ default: m.BaseDataPlaceholderPage }))
+        import('../pages/base-data/base-data-placeholder-page').then((m) => ({ default: m.BaseDataPlaceholderPage }))
       ),
   },
   {
@@ -285,7 +285,7 @@ export const templateRoutes: TemplateRoute[] = [
     breadcrumb: ['基础信息管理', '场地管理'],
     component: () =>
       lazyPage(() =>
-        import('../pages/templates/base-data/base-data-placeholder-page').then((m) => ({ default: m.BaseDataPlaceholderPage }))
+        import('../pages/base-data/base-data-placeholder-page').then((m) => ({ default: m.BaseDataPlaceholderPage }))
       ),
   },
   {

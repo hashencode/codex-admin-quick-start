@@ -23,11 +23,11 @@ import {
 } from 'antd'
 import type { MenuProps } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import dayjs, { type Dayjs } from 'dayjs'
+import type { Dayjs } from 'dayjs'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { hasPermission } from '../../../infrastructure/auth/permissions'
-import { normalizeApiError, type ApiError } from '../../../infrastructure/http/api-client'
 import { useAuth } from '../../../infrastructure/auth/use-auth'
+import { normalizeApiError, type ApiError } from '../../../infrastructure/http/api-client'
 import { useStandardPagination } from '../../../shared/hooks/use-standard-pagination'
 import { useBatchStatusAction, useCrudFormNavigation } from '../../../shared/template-kit/hooks'
 import {
@@ -45,7 +45,7 @@ import {
   type GradeListFilters,
   type GradeListResponse,
   type GradeStatus,
-} from './api'
+} from '../api'
 
 void React
 
@@ -66,7 +66,7 @@ const statusTagColor: Record<GradeStatus, { color: string }> = {
 }
 
 const toGradeFilters = (values: GradeFilterValues): GradeListFilters => ({
-  academicYear: dayjs.isDayjs(values.academicYear) ? values.academicYear.format('YYYY') : undefined,
+  academicYear: values.academicYear ? values.academicYear.format('YYYY') : undefined,
   name: values.name?.trim() || undefined,
   status: values.status,
 })
@@ -211,10 +211,7 @@ export const GradeManagementPage = () => {
     filterForm
   ) as Partial<GradeFilterValues> | undefined
 
-  const visibleFilterValues = useMemo(
-    () => watchedFilterValues ?? {},
-    [watchedFilterValues]
-  )
+  const visibleFilterValues = useMemo(() => watchedFilterValues ?? {}, [watchedFilterValues])
 
   const visibleFieldCount = useMemo(
     () =>
@@ -350,7 +347,7 @@ export const GradeManagementPage = () => {
           <div className="flex flex-wrap items-center justify-end gap-2">
             {canWrite ? (
               <Button type="primary" icon={<PlusOutlined />} onClick={() => openFormPage('add')}>
-                新建年级
+                新增
               </Button>
             ) : null}
             <Button

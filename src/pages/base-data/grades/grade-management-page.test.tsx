@@ -78,17 +78,14 @@ describe('GradeManagementPage', () => {
           code: 200,
           data: [
             {
-              id: '11',
-              campusId: '1',
-              campusName: '主校区',
+              id: 11,
+              campusId: 1,
               academicYear: '2025',
               name: '2025级',
               status: 'ACTIVE',
-              createdAt: '2026-04-10T10:00:00+08:00',
-              updatedAt: '2026-04-10T10:00:00+08:00',
             },
           ],
-          total: 1,
+          message: 'OK',
           timestamp: '2026-04-10T10:00:00+08:00',
         })
       })
@@ -101,7 +98,7 @@ describe('GradeManagementPage', () => {
     })
 
     fireEvent.change(screen.getByPlaceholderText('请输入年级名称'), {
-      target: { value: '2023级' },
+      target: { value: '2026级' },
     })
 
     await waitFor(() => {
@@ -115,7 +112,7 @@ describe('GradeManagementPage', () => {
     })
   })
 
-  it('opens add form page when clicking 新建年级', async () => {
+  it('opens add form page when clicking 新增', async () => {
     const originalOpen = window.open
     const mockCalls: unknown[][] = []
     window.open = ((...args: unknown[]) => {
@@ -129,7 +126,7 @@ describe('GradeManagementPage', () => {
       expect(screen.getByText('2025级')).toBeTruthy()
     })
 
-    fireEvent.click(screen.getByRole('button', { name: /新建年级/ }))
+    fireEvent.click(screen.getByRole('button', { name: /新增/ }))
 
     expect(mockCalls.length).toBe(1)
     expect(mockCalls[0]?.[0]).toBe('/dev/base-data/grade/form?mode=add')
@@ -162,7 +159,10 @@ describe('GradeManagementPage', () => {
   it('shows error state when list request fails', async () => {
     server.use(
       http.get('*/api/v1/grades', () =>
-        HttpResponse.json({ code: 500, data: null, message: '服务异常', timestamp: '2026-04-10T10:00:00+08:00' }, { status: 500 })
+        HttpResponse.json(
+          { code: 500, data: null, message: '服务异常', timestamp: '2026-04-10T10:00:00+08:00' },
+          { status: 500 }
+        )
       )
     )
 

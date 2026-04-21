@@ -1,4 +1,4 @@
-import { apiClient } from '../../../infrastructure/http/api-client'
+import { apiClient } from '../../infrastructure/http/api-client'
 
 export type ApiEnvelope<T> = {
   code: number

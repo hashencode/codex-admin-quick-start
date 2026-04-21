@@ -13,7 +13,7 @@ import {
   type CampusEntity,
   type CampusPayload,
   type CampusStatus,
-} from './api'
+} from '../api'
 
 void React
 

@@ -69,6 +69,7 @@ describe('GradeFormPage', () => {
       expect(screen.getByText('年级名称')).toBeTruthy()
       expect(screen.getByText('年级状态')).toBeTruthy()
       expect(screen.getByRole('button', { name: /保\s*存/ })).toBeTruthy()
+      expect(screen.getByRole('button', { name: /重\s*置/ })).toBeTruthy()
     })
   })
 
@@ -79,5 +80,16 @@ describe('GradeFormPage', () => {
       expect(screen.getByText('路由参数错误')).toBeTruthy()
       expect(screen.getByText('mode 参数非法，仅支持 add / modify / readonly。')).toBeTruthy()
     })
+  })
+
+  it('hides submit actions in readonly mode', async () => {
+    renderPage('/dev/base-data/grade/form?mode=readonly&id=11')
+
+    await waitFor(() => {
+      expect(screen.getByText('年级名称')).toBeTruthy()
+    })
+
+    expect(screen.queryByRole('button', { name: /保\s*存/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /重\s*置/ })).toBeNull()
   })
 })

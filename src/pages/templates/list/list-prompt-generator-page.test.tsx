@@ -52,17 +52,33 @@ describe('ListPromptGeneratorPage', () => {
     render(<ListPromptGeneratorPage />)
 
     const output = screen.getByLabelText('生成提示词结果') as HTMLTextAreaElement
+    const specOutput = screen.getByLabelText('生成Spec结果') as HTMLTextAreaElement
     expect(output.value).toContain('在当前项目实现【年级管理】相关页面')
     expect(output.value).toContain('GET /api/v1/grades')
     expect(output.value).toContain('PATCH /api/v1/grades/{id}/status')
+    expect(output.value).toContain('UI 交互约束（必须遵守）')
+    expect(output.value).toContain('禁止新增未在 spec 声明的 UI 结构')
+    expect(specOutput.value).toContain('"bizName": "年级管理"')
+    expect(specOutput.value).toContain('"formRoute": "/dev/base-data/grade/form"')
+    expect(specOutput.value).toContain('"uiInteractionConstraints"')
   })
 
-  it('updates prompt when 查看 action is unchecked', () => {
+  it('updates prompt when 查看 button is disabled', () => {
     render(<ListPromptGeneratorPage />)
 
-    fireEvent.click(screen.getByLabelText('查看'))
+    fireEvent.click(screen.getByLabelText('列表项按钮-启用-查看'))
 
     const output = screen.getByLabelText('生成提示词结果') as HTMLTextAreaElement
     expect(output.value).not.toContain('查看：跳转 /dev/base-data/grade/form?mode=readonly&id=<id>')
+  })
+
+  it('shows validation error when form route is empty', () => {
+    render(<ListPromptGeneratorPage />)
+
+    fireEvent.change(screen.getByDisplayValue('/dev/base-data/grade/form'), {
+      target: { value: '' },
+    })
+
+    expect(screen.getByText('表单路由不能为空')).toBeTruthy()
   })
 })

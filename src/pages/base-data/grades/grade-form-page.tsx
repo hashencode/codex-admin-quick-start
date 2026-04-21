@@ -1,10 +1,11 @@
 import { Button, Card, DatePicker, Form, Input, Select, Space, message } from 'antd'
-import dayjs, { type Dayjs } from 'dayjs'
+import type { Dayjs } from 'dayjs'
+import dayjs from 'dayjs'
 import React, { useEffect, useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { hasPermission } from '../../../infrastructure/auth/permissions'
-import { normalizeApiError, type ApiError } from '../../../infrastructure/http/api-client'
 import { useAuth } from '../../../infrastructure/auth/use-auth'
+import { normalizeApiError, type ApiError } from '../../../infrastructure/http/api-client'
 import { getFormModeViewModel, parseFormModeParams } from '../../../routes/form-route-contract'
 import { TemplateFormStateGate, useTemplateFormController } from '../../../shared/template-kit/form'
 import {
@@ -14,22 +15,20 @@ import {
   type GradeEntity,
   type GradePayload,
   type GradeStatus,
-} from './api'
+} from '../api'
 
 void React
 
 type GradeFormValues = {
   id?: number
-  campusId: number
-  academicYear: Dayjs
+  campusId?: number
+  academicYear?: Dayjs
   name: string
   status: GradeStatus
 }
 
 const defaultValues: Partial<GradeFormValues> = {
-  campusId: 1,
   status: 'ACTIVE',
-  academicYear: dayjs().startOf('year'),
 }
 
 const toFormValues = (entity: GradeEntity): GradeFormValues => ({
@@ -41,8 +40,9 @@ const toFormValues = (entity: GradeEntity): GradeFormValues => ({
 })
 
 const toPayload = (values: GradeFormValues): GradePayload => ({
-  campusId: Number(values.campusId),
-  academicYear: values.academicYear.format('YYYY'),
+  // Spec 要求该字段隐藏展示，新增场景兜底为当前默认校区。
+  campusId: values.campusId ?? 1,
+  academicYear: values.academicYear ? values.academicYear.format('YYYY') : '',
   name: values.name.trim(),
   status: values.status,
 })
@@ -141,15 +141,15 @@ export const GradeFormPage = () => {
           }}
         >
           <Form.Item name="id" hidden>
-            <Input type="hidden" />
+            <Input />
           </Form.Item>
 
           <Form.Item name="campusId" hidden>
-            <Input type="hidden" />
+            <Input />
           </Form.Item>
 
           <Form.Item label="学年" name="academicYear" rules={[{ required: true, message: '请选择学年' }]}>
-            <DatePicker picker="year" format="YYYY" placeholder="请选择学年" className="w-full md:!w-[320px]" />
+            <DatePicker picker="year" format="YYYY" className="!w-full" placeholder="请选择学年" />
           </Form.Item>
 
           <Form.Item label="年级名称" name="name" rules={[{ required: true, message: '请输入年级名称' }]}>

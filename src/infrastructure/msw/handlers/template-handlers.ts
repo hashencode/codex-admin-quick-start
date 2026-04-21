@@ -8,7 +8,7 @@ import type {
   GradeEntity,
   GradePayload,
   GradeStatus,
-} from '../../../pages/templates/base-data/api'
+} from '../../../pages/base-data/api'
 
 const getScenario = (request: Request): 'success' | 'empty' | 'error' | 'timeout' | 'partial' => {
   const url = new URL(request.url)

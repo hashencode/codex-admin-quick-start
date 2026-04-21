@@ -44,7 +44,7 @@ import {
   type CampusListFilters,
   type CampusListResponse,
   type CampusStatus,
-} from './api'
+} from '../api'
 
 void React
 
