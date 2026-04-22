@@ -15,7 +15,6 @@
 6. `src/infrastructure/auth/permissions.ts`
 
 ## 3. Engineering Constraints
-- 不使用 Ant Design Pro。
 - 路由、菜单、权限都走已有 route contract。
 - 新页面先复用 `src/pages/templates/*` 与 `src/shared/template-kit/*`。
 - 页面先按模块拆解（筛选区/内容区/反馈区/权限区），再选组件。
