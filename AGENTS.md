@@ -9,8 +9,6 @@ These principles are merged as cross-task behavior guidelines.
 - State key assumptions explicitly before implementation.
 - If multiple valid interpretations exist, present them instead of picking silently.
 - If a simpler approach exists, call it out.
-- If ambiguity can materially change the outcome, stop and ask for clarification.
-- If ambiguity is low-risk, state assumptions and proceed.
 
 ### 2. Simplicity First
 
@@ -127,5 +125,6 @@ Behavior expectations:
 - 文案策略：仅使用用户语义文案，禁止暴露后端实现细节。
 - 接口策略：方法与路径严格以 `docs/api/api.md` 为准，不按模板臆断接口。
 - 组件策略：业务字段组件优先由用户明确指定（如 Input/Select），再实现。
+- 样式策略：编写样式时优先使用 TailwindCSS，尽量减少手写 `style`。
 - 本地联调策略：前端默认同源 `/api`，开发环境通过 dev proxy 转发，避免浏览器 CORS。
 - 列表检索策略：筛选项变动默认不立即触发查询，请求仅在点击“查询”后触发（重置除外）。

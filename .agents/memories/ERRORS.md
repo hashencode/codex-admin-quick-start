@@ -7,3 +7,4 @@
 - 可跨任务复用的排错策略可加 `#promote`。
 
 ## Entries
+- 2026-04-28（ai-tools）：`bun run -s <script>` 在当前 Bun 版本不可用，会报 `Invalid Argument '-s'`；改用 `bun run <script>` 或 `bun run --silent <script>`。
