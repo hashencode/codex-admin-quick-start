@@ -42,7 +42,6 @@ A reusable admin template built with React, TypeScript, Ant Design v6, Tailwind 
 
 ## AI Documentation Pack
 
-- Entry: `docs/ai/prompt-entry.md`
 - Index: `docs/ai/README.md`
 - Business routing map: `docs/ai/business-map.yaml`
 - Component catalog: `docs/ai/component-catalog.yaml`

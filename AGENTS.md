@@ -1,6 +1,6 @@
-# AGENTS Rules (Web Admin Project)
+# AGENTS Rules
 
-## Execution Principles (from CLAUDE.md)
+## Execution Principles
 
 These principles are merged as cross-task behavior guidelines.
 

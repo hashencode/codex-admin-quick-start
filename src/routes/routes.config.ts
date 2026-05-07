@@ -1,18 +1,12 @@
 import {
-  ApartmentOutlined,
-  BankOutlined,
   BarChartOutlined,
-  BookOutlined,
   CheckCircleOutlined,
   CloseCircleOutlined,
-  EnvironmentOutlined,
   ExclamationCircleOutlined,
   FormOutlined,
   ProfileOutlined,
   SmileOutlined,
   TableOutlined,
-  TeamOutlined,
-  UserOutlined,
 } from '@ant-design/icons'
 import { createElement, type ReactNode } from 'react'
 import { type PermissionKey } from '../infrastructure/auth/permissions'
@@ -67,21 +61,6 @@ export const templateRoutes: TemplateRoute[] = [
     menuGroup: 'Template',
     component: () =>
       lazyPage(() => import('../pages/templates/list/table-query-page').then((m) => ({ default: m.TableQueryPage }))),
-  },
-  {
-    key: 'list-prompt-generator',
-    path: '/dev/list/prompt-generator',
-    title: '列表提示词生成',
-    icon: createElement(TableOutlined),
-    permission: 'list.read',
-    inMenu: true,
-    menuVisibility: 'dev-only',
-    component: () =>
-      lazyPage(() =>
-        import('../pages/templates/list/list-prompt-generator-page').then((m) => ({
-          default: m.ListPromptGeneratorPage,
-        }))
-      ),
   },
   {
     key: 'basic-form',
@@ -161,137 +140,6 @@ export const templateRoutes: TemplateRoute[] = [
     breadcrumb: ['结果页', '失败页'],
     component: () =>
       lazyPage(() => import('../pages/templates/dashboard/result-fail-page').then((m) => ({ default: m.ResultFailPage }))),
-  },
-  {
-    key: 'campus-management',
-    path: '/base-data/campuses',
-    title: '校区管理',
-    icon: createElement(BankOutlined),
-    permission: 'base-data.read',
-    inMenu: true,
-    menuVisibility: 'always',
-    menuGroup: '基础信息管理',
-    breadcrumb: ['基础信息管理', '校区管理'],
-    component: () =>
-      lazyPage(() =>
-        import('../pages/base-data/campuses/campus-management-page').then((m) => ({ default: m.CampusManagementPage }))
-      ),
-  },
-  {
-    key: 'campus-form',
-    path: '/base-data/campuses/form',
-    title: '校区表单',
-    icon: createElement(BankOutlined),
-    permission: 'base-data.read',
-    inMenu: false,
-    breadcrumb: ['基础信息管理', '校区管理', '校区表单'],
-    component: () =>
-      lazyPage(() =>
-        import('../pages/base-data/campuses/campus-form-page').then((m) => ({ default: m.CampusFormPage }))
-      ),
-  },
-  {
-    key: 'grade-management',
-    path: '/base-data/grades',
-    title: '年级管理',
-    icon: createElement(ApartmentOutlined),
-    permission: 'base-data.read',
-    inMenu: true,
-    menuVisibility: 'always',
-    menuGroup: '基础信息管理',
-    breadcrumb: ['基础信息管理', '年级管理'],
-    component: () =>
-      lazyPage(() =>
-        import('../pages/base-data/grades/grade-management-page').then((m) => ({ default: m.GradeManagementPage }))
-      ),
-  },
-  {
-    key: 'grade-form',
-    path: '/dev/base-data/grade/form',
-    title: '年级表单',
-    icon: createElement(ApartmentOutlined),
-    permission: 'base-data.read',
-    inMenu: false,
-    breadcrumb: ['基础信息管理', '年级管理', '年级表单'],
-    component: () =>
-      lazyPage(() =>
-        import('../pages/base-data/grades/grade-form-page').then((m) => ({ default: m.GradeFormPage }))
-      ),
-  },
-  {
-    key: 'class-management',
-    path: '/base-data/classes',
-    title: '班级管理',
-    icon: createElement(TeamOutlined),
-    permission: 'base-data.read',
-    inMenu: true,
-    menuVisibility: 'always',
-    menuGroup: '基础信息管理',
-    breadcrumb: ['基础信息管理', '班级管理'],
-    component: () =>
-      lazyPage(() =>
-        import('../pages/base-data/classes/class-management-page').then((m) => ({ default: m.ClassManagementPage }))
-      ),
-  },
-  {
-    key: 'teacher-management',
-    path: '/base-data/teachers',
-    title: '教师管理',
-    icon: createElement(UserOutlined),
-    permission: 'base-data.read',
-    inMenu: true,
-    menuVisibility: 'always',
-    menuGroup: '基础信息管理',
-    breadcrumb: ['基础信息管理', '教师管理'],
-    component: () =>
-      lazyPage(() =>
-        import('../pages/base-data/teachers/teacher-management-page').then((m) => ({ default: m.TeacherManagementPage }))
-      ),
-  },
-  {
-    key: 'student-management',
-    path: '/base-data/students',
-    title: '学生管理',
-    icon: createElement(UserOutlined),
-    permission: 'base-data.read',
-    inMenu: true,
-    menuVisibility: 'always',
-    menuGroup: '基础信息管理',
-    breadcrumb: ['基础信息管理', '学生管理'],
-    component: () =>
-      lazyPage(() =>
-        import('../pages/base-data/students/student-management-page').then((m) => ({ default: m.StudentManagementPage }))
-      ),
-  },
-  {
-    key: 'course-management',
-    path: '/base-data/courses',
-    title: '课程管理',
-    icon: createElement(BookOutlined),
-    permission: 'base-data.read',
-    inMenu: true,
-    menuVisibility: 'always',
-    menuGroup: '基础信息管理',
-    breadcrumb: ['基础信息管理', '课程管理'],
-    component: () =>
-      lazyPage(() =>
-        import('../pages/base-data/courses/course-management-page').then((m) => ({ default: m.CourseManagementPage }))
-      ),
-  },
-  {
-    key: 'room-management',
-    path: '/base-data/rooms',
-    title: '场地管理',
-    icon: createElement(EnvironmentOutlined),
-    permission: 'base-data.read',
-    inMenu: true,
-    menuVisibility: 'always',
-    menuGroup: '基础信息管理',
-    breadcrumb: ['基础信息管理', '场地管理'],
-    component: () =>
-      lazyPage(() =>
-        import('../pages/base-data/rooms/room-management-page').then((m) => ({ default: m.RoomManagementPage }))
-      ),
   },
   {
     key: 'exception-403',

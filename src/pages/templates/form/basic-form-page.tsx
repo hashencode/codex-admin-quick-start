@@ -7,6 +7,7 @@ import {
   InputNumber,
   Radio,
   Select,
+  Space,
   Tooltip,
   message,
   theme,
@@ -129,7 +130,7 @@ export const BasicFormPage = () => {
         void loadDetail()
       }}
     >
-      <div className="space-y-4">
+      <div className="space-y-4 pb-20">
         <Card variant="borderless" title="基础表单">
           <Form<BasicFormValues>
             form={form}
@@ -153,117 +154,125 @@ export const BasicFormPage = () => {
               }
             }}
           >
-            <Form.Item label="标题" name="title" rules={[{ required: true, message: '请输入标题' }]}>
-              <Input placeholder="给目标起个名字" />
-            </Form.Item>
+            <div>
+              <Form.Item label="标题" name="title" rules={[{ required: true, message: '请输入标题' }]}>
+                <Input placeholder="给目标起个名字" />
+              </Form.Item>
 
-            <Form.Item label="起止日期" name="dateRange" rules={[{ required: true, message: '请选择起止日期' }]}>
-              <RangePicker className="w-full md:!w-[320px]" />
-            </Form.Item>
+              <Form.Item label="起止日期" name="dateRange" rules={[{ required: true, message: '请选择起止日期' }]}>
+                <RangePicker className="w-full md:!w-[320px]" />
+              </Form.Item>
 
-            <Form.Item label="目标描述" name="goal" rules={[{ required: true, message: '请输入目标描述' }]}>
-              <Input.TextArea rows={4} placeholder="请输入你的阶段性工作目标" />
-            </Form.Item>
+              <Form.Item label="目标描述" name="goal" rules={[{ required: true, message: '请输入目标描述' }]}>
+                <Input.TextArea rows={4} placeholder="请输入你的阶段性工作目标" />
+              </Form.Item>
 
-            <Form.Item label="衡量标准" name="standard" rules={[{ required: true, message: '请输入衡量标准' }]}>
-              <Input.TextArea rows={4} placeholder="请输入衡量标准" />
-            </Form.Item>
+              <Form.Item label="衡量标准" name="standard" rules={[{ required: true, message: '请输入衡量标准' }]}>
+                <Input.TextArea rows={4} placeholder="请输入衡量标准" />
+              </Form.Item>
 
-            <Form.Item
-              label={
-                <span>
-                  客户 <em className="ml-1 text-xs not-italic" style={{ color: token.colorTextTertiary }}>(选填)</em>
-                </span>
-              }
-              tooltip="目标的服务对象"
-              name="client"
-            >
-              <Input placeholder="请描述你服务的客户，内部客户直接 @姓名/工号" className="md:!w-[320px]" />
-            </Form.Item>
-
-            <Form.Item
-              label={
-                <span>
-                  邀评人 <em className="ml-1 text-xs not-italic" style={{ color: token.colorTextTertiary }}>(选填)</em>
-                </span>
-              }
-              name="invites"
-            >
-              <Input placeholder="请直接 @姓名/工号，最多可邀请 5 人" className="md:!w-[320px]" />
-            </Form.Item>
-
-            <Form.Item
-              label={
-                <span>
-                  权重 <em className="ml-1 text-xs not-italic" style={{ color: token.colorTextTertiary }}>(选填)</em>
-                </span>
-              }
-              name="weight"
-            >
-              <InputNumber
-                min={0 as number}
-                max={100 as number}
-                className="!w-[120px]"
-                formatter={(value) => `${value ?? 0}%`}
-                parser={(value) => Number(String(value ?? '0').replace('%', ''))}
-              />
-            </Form.Item>
-
-            <Form.Item
-              label="目标公开"
-              name="publicType"
-              extra="客户、邀评人默认被分享"
-              rules={[{ required: true, message: '请选择目标公开范围' }]}
-            >
-              <Radio.Group
-                options={[
-                  { value: '1', label: '公开' },
-                  { value: '2', label: '部分公开' },
-                  { value: '3', label: '不公开' },
-                ]}
-                onChange={(event: RadioChangeEvent) => form.setFieldValue('publicType', event.target.value)}
-              />
-            </Form.Item>
-
-            {publicType === '2' && (
               <Form.Item
                 label={
                   <span>
-                    公开给
-                    <Tooltip title="仅当选择“部分公开”时可设置">
-                      <span className="ml-2" style={{ color: token.colorPrimary }}>
-                        说明
-                      </span>
-                    </Tooltip>
+                    客户 <em className="ml-1 text-xs not-italic" style={{ color: token.colorTextTertiary }}>(选填)</em>
                   </span>
                 }
-                name="publicUsers"
-                rules={[{ required: true, message: '请选择公开对象' }]}
+                tooltip="目标的服务对象"
+                name="client"
               >
-                <Select
-                  mode="multiple"
-                  className="md:!w-[320px]"
-                  placeholder="请选择同事"
-                  options={[
-                    { value: '同事甲', label: '同事甲' },
-                    { value: '同事乙', label: '同事乙' },
-                    { value: '同事丙', label: '同事丙' },
-                  ]}
+                <Input placeholder="请描述你服务的客户，内部客户直接 @姓名/工号" className="md:!w-[320px]" />
+              </Form.Item>
+
+              <Form.Item
+                label={
+                  <span>
+                    邀评人 <em className="ml-1 text-xs not-italic" style={{ color: token.colorTextTertiary }}>(选填)</em>
+                  </span>
+                }
+                name="invites"
+              >
+                <Input placeholder="请直接 @姓名/工号，最多可邀请 5 人" className="md:!w-[320px]" />
+              </Form.Item>
+
+              <Form.Item
+                label={
+                  <span>
+                    权重 <em className="ml-1 text-xs not-italic" style={{ color: token.colorTextTertiary }}>(选填)</em>
+                  </span>
+                }
+                name="weight"
+              >
+                <InputNumber
+                  min={0 as number}
+                  max={100 as number}
+                  className="!w-[120px]"
+                  formatter={(value) => `${value ?? 0}%`}
+                  parser={(value) => Number(String(value ?? '0').replace('%', ''))}
                 />
               </Form.Item>
-            )}
+
+              <Form.Item
+                label="目标公开"
+                name="publicType"
+                extra="客户、邀评人默认被分享"
+                rules={[{ required: true, message: '请选择目标公开范围' }]}
+              >
+                <Radio.Group
+                  options={[
+                    { value: '1', label: '公开' },
+                    { value: '2', label: '部分公开' },
+                    { value: '3', label: '不公开' },
+                  ]}
+                  onChange={(event: RadioChangeEvent) => form.setFieldValue('publicType', event.target.value)}
+                />
+              </Form.Item>
+
+              {publicType === '2' && (
+                <Form.Item
+                  label={
+                    <span>
+                      公开给
+                      <Tooltip title="仅当选择“部分公开”时可设置">
+                        <span className="ml-2" style={{ color: token.colorPrimary }}>
+                          说明
+                        </span>
+                      </Tooltip>
+                    </span>
+                  }
+                  name="publicUsers"
+                  rules={[{ required: true, message: '请选择公开对象' }]}
+                >
+                  <Select
+                    mode="multiple"
+                    className="md:!w-[320px]"
+                    placeholder="请选择同事"
+                    options={[
+                      { value: '同事甲', label: '同事甲' },
+                      { value: '同事乙', label: '同事乙' },
+                      { value: '同事丙', label: '同事丙' },
+                    ]}
+                  />
+                </Form.Item>
+              )}
+            </div>
 
             {modeView?.showActions ? (
-              <Form.Item className="!mb-0">
-                <div className="flex gap-2">
+              <div
+                className="fixed right-0 bottom-0 left-0 z-[11] flex justify-center px-6 py-3 backdrop-blur-[6px] lg:left-56"
+                style={{
+                  borderTop: `1px solid ${token.colorBorderSecondary}`,
+                  background: token.colorBgElevated,
+                }}
+              >
+                <Space>
                   <Button type="primary" htmlType="submit" loading={saveLoading}>
                     保存
                   </Button>
                   <Button htmlType="button" onClick={handleReset}>
                     重置
                   </Button>
-                </div>
-              </Form.Item>
+                </Space>
+              </div>
             ) : null}
           </Form>
         </Card>

@@ -8,8 +8,6 @@ export type PermissionKey =
   | 'profile.read'
   | 'result.read'
   | 'exception.read'
-  | 'base-data.read'
-  | 'base-data.write'
 
 const rolePermissions: Record<Role, PermissionKey[]> = {
   admin: [
@@ -20,8 +18,6 @@ const rolePermissions: Record<Role, PermissionKey[]> = {
     'profile.read',
     'result.read',
     'exception.read',
-    'base-data.read',
-    'base-data.write',
   ],
   editor: [
     'dashboard.read',
@@ -31,10 +27,8 @@ const rolePermissions: Record<Role, PermissionKey[]> = {
     'profile.read',
     'result.read',
     'exception.read',
-    'base-data.read',
-    'base-data.write',
   ],
-  viewer: ['dashboard.read', 'list.read', 'form.read', 'profile.read', 'result.read', 'exception.read', 'base-data.read'],
+  viewer: ['dashboard.read', 'list.read', 'form.read', 'profile.read', 'result.read', 'exception.read'],
 }
 
 export const hasPermission = (role: Role, permission: PermissionKey): boolean => {

@@ -4,7 +4,7 @@ import { describe, expect, it, beforeAll, afterAll, afterEach, beforeEach } from
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { AuthProvider } from '../../../infrastructure/auth/auth-context'
+import { AuthContext } from '../../../infrastructure/auth/auth-context'
 import { templateHandlers } from '../../../infrastructure/msw/handlers/template-handlers'
 import { LIST_REFRESH_EVENT } from '../../../shared/constants/list-refresh-channel'
 import { BasicFormPage } from './basic-form-page'
@@ -72,11 +72,26 @@ beforeEach(() => {
 const renderPage = (entry: string) => {
   return render(
     <MemoryRouter initialEntries={[entry]}>
-      <AuthProvider>
+      <AuthContext.Provider
+        value={{
+          isAuthenticated: true,
+          role: 'admin',
+          displayName: '管理员',
+          menuTree: [],
+          buttonAuthIds: [],
+          hasButtonAuth: () => false,
+          login: () => undefined,
+          setMenuTree: () => undefined,
+          setButtonAuthIds: () => undefined,
+          setRole: () => undefined,
+          setDisplayName: () => undefined,
+          logout: () => undefined,
+        }}
+      >
         <Routes>
           <Route path="/template/form/basic-form" element={<BasicFormPage />} />
         </Routes>
-      </AuthProvider>
+      </AuthContext.Provider>
     </MemoryRouter>
   )
 }
