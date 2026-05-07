@@ -63,6 +63,21 @@ export const templateRoutes: TemplateRoute[] = [
       lazyPage(() => import('../pages/templates/list/table-query-page').then((m) => ({ default: m.TableQueryPage }))),
   },
   {
+    key: 'list-prompt-generator',
+    path: '/dev/list/prompt-generator',
+    title: '列表提示词生成',
+    icon: createElement(TableOutlined),
+    permission: 'list.read',
+    inMenu: true,
+    menuVisibility: 'dev-only',
+    component: () =>
+      lazyPage(() =>
+        import('../pages/templates/list/list-prompt-generator-page').then((m) => ({
+          default: m.ListPromptGeneratorPage,
+        }))
+      ),
+  },
+  {
     key: 'basic-form',
     path: '/template/form/basic-form',
     title: '基础表单',

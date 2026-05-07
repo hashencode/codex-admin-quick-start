@@ -16,6 +16,7 @@ formTemplateDecisionMatrix:
     - 存在动态字段块（增删行、嵌套结构、多段条件组）
     - 需要复杂联动或批量编辑能力
     - 单页可视化编排效率明显高于分步体验
+    - 包含权限树勾选、半选或树节点联动回填
   antiPatterns:
     - 仅因为“看起来高级”就选择高级表单
     - 仅因为字段多就直接上高级表单，忽略分步可读性
@@ -115,6 +116,8 @@ decisionTree:
   - if: "需求关键词包含 列表/筛选/分页"
     thenRecipe: list-query-standard
   - if: "需求关键词包含 新建/编辑/详情同构"
+    thenRecipe: form-three-mode
+  - if: "需求关键词包含 角色管理/权限树/菜单授权"
     thenRecipe: form-three-mode
   - if: "需求关键词包含 查看详情/查看记录，且无特殊展示结构"
     thenRecipe: form-as-detail-default

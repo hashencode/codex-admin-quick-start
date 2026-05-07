@@ -44,6 +44,11 @@ export type BaseDataCrudSpec = {
     formIsoRoutes: ['/template/form/basic-form', '/template/form/advanced-form']
     noDrawerEdit: true
     readonlyFormReuse: true
+    listViewPreferences: {
+      enabled: true
+      defaultColumnKeysSource: 'columns-derived'
+      tableIdRequired: true
+    }
   }
   uiInteractionConstraints: {
     forbidUndeclaredUi: true
@@ -92,6 +97,15 @@ export const validateBaseDataCrudSpec = (spec: BaseDataCrudSpec): string[] => {
   if (!spec.uiInteractionConstraints.forbidUndeclaredUi) errors.push('必须开启禁止新增未声明 UI 结构')
   if (spec.uiInteractionConstraints.templateConflictPolicy !== 'template-first') {
     errors.push('模板冲突策略必须为 template-first')
+  }
+  if (!spec.constraints.listViewPreferences.enabled) {
+    errors.push('列表必须启用 useListViewPreferences 持久化配置')
+  }
+  if (spec.constraints.listViewPreferences.defaultColumnKeysSource !== 'columns-derived') {
+    errors.push('defaultColumnKeys 必须由 columns 动态推导')
+  }
+  if (!spec.constraints.listViewPreferences.tableIdRequired) {
+    errors.push('列表必须配置稳定唯一的 tableId')
   }
 
   return errors
