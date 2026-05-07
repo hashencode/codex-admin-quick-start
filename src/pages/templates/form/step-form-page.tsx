@@ -1,5 +1,7 @@
 import { Alert, Button, Card, Descriptions, Divider, Form, Input, InputNumber, Result, Select, Statistic, Steps, theme } from 'antd'
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { PageHeaderWithBack } from '../../../shared/components/form-page-header'
 import { stepFormInitialValues, stepFormPayAccountOptions } from '../../../infrastructure/msw/handlers/form'
 
 type StepValues = {
@@ -26,6 +28,7 @@ const StepDescriptions = ({ values, bordered = false }: { values: StepValues; bo
 
 export const StepFormPage = () => {
   const { token } = theme.useToken()
+  const navigate = useNavigate()
   const [form] = Form.useForm<StepValues>()
   const [current, setCurrent] = useState(0)
   const [submitting, setSubmitting] = useState(false)
@@ -47,7 +50,8 @@ export const StepFormPage = () => {
 
   return (
     <div className="space-y-4">
-      <Card variant="borderless" title="分步表单">
+      <PageHeaderWithBack title="分步表单" onBack={() => navigate('/template/list/table')} />
+      <Card variant="borderless">
         <div className="mx-auto max-w-[760px] [&_.ant-steps-item-title]:!text-sm">
           <Steps
             className="mb-10"

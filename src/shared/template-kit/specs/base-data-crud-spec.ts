@@ -41,7 +41,7 @@ export type BaseDataCrudSpec = {
   }
   constraints: {
     listIsoRoute: '/template/list/table'
-    formIsoRoutes: ['/template/form/basic-form', '/template/form/advanced-form']
+    formIsoRoutes: ['/template/list/table/form', '/template/form/advanced-form']
     noDrawerEdit: true
     readonlyFormReuse: true
     listViewPreferences: {

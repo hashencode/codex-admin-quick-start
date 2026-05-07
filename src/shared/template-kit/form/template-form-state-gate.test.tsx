@@ -117,10 +117,10 @@ describe('TemplateFormStateGate', () => {
 
   it('redirects to 403 when permission is denied', () => {
     render(
-      <MemoryRouter initialEntries={['/template/form/basic-form?mode=add']}>
+      <MemoryRouter initialEntries={['/template/list/table/form?mode=add']}>
         <Routes>
           <Route
-            path="/template/form/basic-form"
+            path="/template/list/table/form"
             element={
               <TemplateFormStateGate
                 parsedMode={{ ok: true, mode: 'add' }}

@@ -45,7 +45,7 @@ export const TemplateFormStateGate = ({
   }
 
   if (permissionDenied) {
-    return <Navigate to="/template/exception/403" replace state={{ from: '/template/form/basic-form' }} />
+    return <Navigate to="/template/exception/403" replace state={{ from: '/template/list/table/form' }} />
   }
 
   if (modeView?.canFetch && detailLoading) {

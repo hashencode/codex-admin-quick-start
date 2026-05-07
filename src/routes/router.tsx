@@ -67,7 +67,7 @@ const legacyTemplateRouteMap: Record<string, string> = {
   '/dev': '/template',
   '/dev/dashboard/analysis': '/template/dashboard/analysis',
   '/dev/list/table': '/template/list/table',
-  '/dev/form/basic-form': '/template/form/basic-form',
+  '/dev/form/basic-form': '/template/list/table/form',
   '/dev/form/step-form': '/template/form/step-form',
   '/dev/form/advanced-form': '/template/form/advanced-form',
   '/dev/profile/basic': '/template/profile/basic',

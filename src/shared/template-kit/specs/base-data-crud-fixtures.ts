@@ -45,7 +45,7 @@ export const GRADE_CRUD_SPEC: BaseDataCrudSpec = {
   },
   constraints: {
     listIsoRoute: '/template/list/table',
-    formIsoRoutes: ['/template/form/basic-form', '/template/form/advanced-form'],
+    formIsoRoutes: ['/template/list/table/form', '/template/form/advanced-form'],
     noDrawerEdit: true,
     readonlyFormReuse: true,
     listViewPreferences: {
@@ -115,7 +115,7 @@ export const CAMPUS_CRUD_SPEC: BaseDataCrudSpec = {
   },
   constraints: {
     listIsoRoute: '/template/list/table',
-    formIsoRoutes: ['/template/form/basic-form', '/template/form/advanced-form'],
+    formIsoRoutes: ['/template/list/table/form', '/template/form/advanced-form'],
     noDrawerEdit: true,
     readonlyFormReuse: true,
     listViewPreferences: {

@@ -20,6 +20,9 @@ import {
 } from 'antd'
 import type { Dayjs } from 'dayjs'
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { PageHeaderWithBack } from '../../../shared/components/form-page-header'
+import { SortActionGroup } from '../../../shared/components/sort-action-group'
 
 type MemberItem = {
   key: string
@@ -66,6 +69,7 @@ const initialMembers: MemberItem[] = [
 ]
 
 export const AdvancedFormPage = () => {
+  const navigate = useNavigate()
   const [form] = Form.useForm<AdvancedValues>()
   const [errorFields, setErrorFields] = useState<{ name: string; errors: string[] }[]>([])
   const { token } = theme.useToken()
@@ -105,6 +109,7 @@ export const AdvancedFormPage = () => {
       }}
     >
       <div className="space-y-4 pb-20">
+        <PageHeaderWithBack title="高级表单" onBack={() => navigate('/template/list/table')} />
         <Card title="仓库管理" variant="borderless">
           <Row gutter={16}>
             <Col lg={6} md={12} xs={24}>
@@ -264,7 +269,7 @@ export const AdvancedFormPage = () => {
 
         <Card title="成员管理" variant="borderless">
           <Form.List name="members">
-            {(fields, { add, remove }) => (
+            {(fields, { add, remove, move }) => (
               <>
                 <Table
                   pagination={false}
@@ -310,11 +315,15 @@ export const AdvancedFormPage = () => {
                     },
                     {
                       title: '操作',
-                      width: 100,
+                      width: 210,
                       render: (_, row: { field: { name: number } }) => (
-                        <Button type="link" danger onClick={() => remove(row.field.name)}>
-                          删除
-                        </Button>
+                        <SortActionGroup
+                          index={row.field.name}
+                          count={fields.length}
+                          onMoveUp={() => move(row.field.name, row.field.name - 1)}
+                          onMoveDown={() => move(row.field.name, row.field.name + 1)}
+                          onRemove={() => remove(row.field.name)}
+                        />
                       ),
                     },
                   ]}

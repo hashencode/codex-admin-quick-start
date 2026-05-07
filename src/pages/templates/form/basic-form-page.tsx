@@ -19,6 +19,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { normalizeApiError, type ApiError } from '../../../infrastructure/http/api-client'
 import { useAuth } from '../../../infrastructure/auth/use-auth'
 import { LIST_REFRESH_CHANNEL, LIST_REFRESH_EVENT } from '../../../shared/constants/list-refresh-channel'
+import { PageHeaderWithBack } from '../../../shared/components/form-page-header'
 import { TemplateFormStateGate, useTemplateFormController } from '../../../shared/template-kit/form'
 import {
   useFormModeAccess,
@@ -125,13 +126,14 @@ export const BasicFormPage = () => {
       detailLoading={detailLoading}
       detailError={detailError}
       onBackToList={() => navigate('/template/list/table')}
-      onGoCreate={() => navigate('/template/form/basic-form?mode=add')}
+      onGoCreate={() => navigate('/template/list/table/form?mode=add')}
       onRetryDetail={() => {
         void loadDetail()
       }}
     >
       <div className="space-y-4 pb-20">
-        <Card variant="borderless" title="基础表单">
+        <PageHeaderWithBack title="基础表单" onBack={() => navigate('/template/list/table')} />
+        <Card variant="borderless">
           <Form<BasicFormValues>
             form={form}
             layout="vertical"

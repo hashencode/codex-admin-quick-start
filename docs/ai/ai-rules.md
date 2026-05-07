@@ -26,6 +26,16 @@
 - 任何新增行为都要补对应测试（最少覆盖 happy path + 1 个失败路径）。
 - 新建任意测试文件前，必须先读取 `docs/testing-standards.md`，并按其中分层、命名和最小覆盖清单执行。
 - 尽量少写死样式值（颜色、背景、边框、阴影）；优先使用主题 token、组件变量或语义 class，以适配 `light/dark/system`。
+- 操作列宽度禁止运行时动态推算，必须在开发阶段按按钮文案和数量一次性计算后写成固定值，并在代码注释说明计算过程。
+- 动态表单中“上移/下移/删除/编号”操作必须复用统一组件 `sort-action-group`，禁止页面内重复散装实现。
+- 复杂字段（如 `Cascader/Tree/Upload/SearchSelect`）默认同构复用，禁止无依据降级为 `Input/普通Select`。
+- 重置行为必须是“全状态重置”：除表单字段外，需同步重置复杂组件状态（如树勾选/半勾选、展开态、搜索关键字、临时列表缓存）。
+- 初始化加载相关副作用必须保证依赖稳定：传入 hook/controller 的请求函数默认使用稳定引用（如 `useCallback`），避免重复请求与渲染抖动。
+- `mode/id` 等关键路由参数校验失败时，必须提供首层可见错误态与恢复动作，禁止静默失败。
+- 二级及更深层级页面（非一级列表落地页）必须使用统一页头组件 `PageHeaderWithBack`（定义于 `src/shared/components/form-page-header.tsx`），包含标题与返回 icon，禁止页面内重复手写返回头部。
+- 当页面已使用 `PageHeaderWithBack` 承载主标题时，页面主容器 `Card` 不得重复设置同义 `title`；基础表单页与分步表单页必须去掉主 `Card title`。
+- 列表页的编辑/表单/详情路由必须使用“列表路径前缀 + 子路径”编排（例如 `.../list/edit`、`.../list/form`），禁止跨级跳到平级路径（例如从 `.../fission-apply-list` 跳到 `.../fission-apply-edit`）；否则会导致左侧菜单高亮失焦。
+- 新增或修改跳转时，`navigate/window.open/useCrudFormNavigation` 的目标路径必须与对应列表路由保持同前缀。
 
 ## 4. Design Baseline (Authoritative)
 以下规则是本项目 UI/UX 的唯一执行标准。
@@ -42,14 +52,33 @@
 - 新增样式优先使用 Ant Design token 或语义化 CSS 变量；避免硬编码颜色、背景、边框、阴影。
 - 若出现临时硬编码样式，必须在 `TODOS.md` 记录迁移任务。
 - 可访问性基线：键盘焦点顺序与视觉顺序一致，状态文案可被屏幕阅读器清晰理解。
+- 操作列“更多聚合”场景必须在开发阶段完成宽度重算并固化常量，不得以运行时测量结果控制列宽。
+- 反馈语义必须分层：轻量结果用 `message`，高风险/强确认写操作用 `modal`（如删除、发布、不可撤销操作）；同类行为在同页面保持一致。
+- 二级及更深层级页面必须展示“标题 + 返回 icon”统一头部，交互与样式以 `PageHeaderWithBack` 为基线。
 
-## 5. File Placement Convention
+## 5.1 操作列固定宽度规则（强制）
+1. 固定计算口径：
+- 4 个汉字 = 56px（14px/字）
+- 按钮间距默认 13px（需计入）
+- 额外余量默认 +16px（非特殊场景不扩大）
+- 宽度上限默认 220px（超过则按 220px 截断）
+
+2. 计算基线：
+- 以“所有操作按钮都展示”的最宽组合计算（含权限放开、状态分支命中）
+- 使用 `Divider` 分隔时，必须计入分隔占位，不得只按文案估算
+
+3. 代码要求：
+- 宽度写成常量（如 `ACTION_COLUMN_WIDTH`），禁止运行时动态推算
+- 常量上方必须有注释，明确计算过程与各项像素来源
+- 若存在“更多”下拉聚合，聚合后必须重新按上述口径计算固定宽度
+
+## 6. File Placement Convention
 - 新业务页面: `src/pages/templates/<domain>/`
 - 模板化复用逻辑: `src/shared/template-kit/`
 - 页面 API: `src/pages/templates/<domain>/api.ts`
 - 路由配置: `src/routes/routes.config.ts`
 
-## 6. Output Contract for AI
+## 7. Output Contract for AI
 AI 在输出实现方案时，必须包含：
 1. 业务归类（对应 business domain / recipe）
 2. 页面模块划分（至少标出筛选区/内容区/反馈区/权限区中适用项）
@@ -59,7 +88,7 @@ AI 在输出实现方案时，必须包含：
 6. 测试计划（至少 2 条）
 7. 风险点（权限、参数、空态、错误态、主题适配）
 
-## 7. Rejection Rules
+## 8. Rejection Rules
 如果 AI 方案出现以下任一项，视为不合格并重做：
 - 新造一个和 template-kit 重复的控制器
 - 忽略权限声明

@@ -46,6 +46,10 @@ import {
 
 void React
 
+// 操作列固定宽度：3 个按钮（查看/编辑/删除）按 4 字按钮口径估算 56*3=168，
+// 2 个间距按 13*2=26，额外余量 16，总计 210（不超过 220 上限）。
+const ACTION_COLUMN_WIDTH = 210
+
 const statusMap: Record<RuleStatus, { text: string; color: string }> = {
   0: { text: '关闭', color: 'default' },
   1: { text: '运行中', color: 'processing' },
@@ -115,7 +119,7 @@ export const TableQueryPage = () => {
   ])
   const [deletedRuleKeys, setDeletedRuleKeys] = useState<string[]>([])
   const paginationMetaRef = useRef({ current: 1, pageSize: 10 })
-  const { openFormPage } = useCrudFormNavigation('/template/form/basic-form')
+  const { openFormPage } = useCrudFormNavigation('/template/list/table/form')
 
 const toFilters = (values: RuleSearchFormValues): RuleListFilters => ({
     name: values.name,
@@ -342,6 +346,7 @@ const toFilters = (values: RuleSearchFormValues): RuleListFilters => ({
     {
       title: '操作',
       key: 'action',
+      width: ACTION_COLUMN_WIDTH,
       render: (_, record) => (
         <Space>
           <Button type="link" className="!p-0" onClick={() => openFormPage('readonly', record.key)}>

@@ -1,5 +1,7 @@
 import { Badge, Card, Descriptions, Divider, Table } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
+import { useNavigate } from 'react-router-dom'
+import { PageHeaderWithBack } from '../../../shared/components/form-page-header'
 
 type GoodItem = {
   id: string
@@ -102,9 +104,13 @@ const progressColumns: ColumnsType<ProgressItem> = [
 ]
 
 export const BasicProfilePage = () => {
+  const navigate = useNavigate()
+
   return (
-    <Card variant="borderless">
-      <Descriptions title="退款申请" className="mb-8">
+    <div className="space-y-4">
+      <PageHeaderWithBack title="详情页" onBack={() => navigate('/template/list/table')} />
+      <Card variant="borderless">
+        <Descriptions title="退款申请" className="mb-8">
         <Descriptions.Item label="取货单号">1000000000</Descriptions.Item>
         <Descriptions.Item label="状态">已取货</Descriptions.Item>
         <Descriptions.Item label="销售单号">1234123421</Descriptions.Item>
@@ -133,7 +139,8 @@ export const BasicProfilePage = () => {
       />
 
       <div className="mb-3.5 text-base font-medium">退货进度</div>
-      <Table pagination={false} dataSource={progressData} columns={progressColumns} rowKey="key" />
-    </Card>
+        <Table pagination={false} dataSource={progressData} columns={progressColumns} rowKey="key" />
+      </Card>
+    </div>
   )
 }

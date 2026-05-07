@@ -61,11 +61,11 @@ describe('form mode parser', () => {
   })
 
   it('builds form page url with id', () => {
-    expect(buildFormPageUrl('readonly', '9')).toBe('/template/form/basic-form?mode=readonly&id=9')
+    expect(buildFormPageUrl('readonly', '9')).toBe('/template/list/table/form?mode=readonly&id=9')
   })
 
   it('builds form page url without id for add mode', () => {
-    expect(buildFormPageUrl('add')).toBe('/template/form/basic-form?mode=add')
+    expect(buildFormPageUrl('add')).toBe('/template/list/table/form?mode=add')
   })
 
   it('builds mode view model for readonly mode', () => {

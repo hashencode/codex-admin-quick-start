@@ -79,7 +79,7 @@ export const templateRoutes: TemplateRoute[] = [
   },
   {
     key: 'basic-form',
-    path: '/template/form/basic-form',
+    path: '/template/list/table/form',
     title: '基础表单',
     icon: createElement(FormOutlined),
     permission: 'form.read',

@@ -95,7 +95,7 @@ describe('TableQueryPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /新建/ }))
 
     expect(mockCalls.length).toBe(1)
-    expect(mockCalls[0]?.[0]).toBe('/template/form/basic-form?mode=add')
+    expect(mockCalls[0]?.[0]).toBe('/template/list/table/form?mode=add')
 
     window.open = openSpy
   })
