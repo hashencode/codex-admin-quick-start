@@ -74,15 +74,8 @@ const renderPage = (entry: string) => {
     <MemoryRouter initialEntries={[entry]}>
       <AuthContext.Provider
         value={{
-          isAuthenticated: true,
           role: 'admin',
           displayName: '管理员',
-          menuTree: [],
-          buttonAuthIds: [],
-          hasButtonAuth: () => false,
-          login: () => undefined,
-          setMenuTree: () => undefined,
-          setButtonAuthIds: () => undefined,
           setRole: () => undefined,
           setDisplayName: () => undefined,
           logout: () => undefined,

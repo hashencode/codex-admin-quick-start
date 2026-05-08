@@ -9,14 +9,16 @@
 ## 2. Mandatory Inputs (每次生成代码前必须读取)
 1. `docs/ai/business-map.yaml`
 2. `docs/ai/page-recipes.yaml`
-3. `docs/ai/component-catalog.yaml`
-4. `docs/testing-standards.md`
-5. `src/routes/routes.config.ts`
-6. `src/infrastructure/auth/permissions.ts`
+3. `docs/ai/page-guardrail-recipes.md`
+4. `docs/ai/component-catalog.yaml`
+5. `docs/testing-standards.md`
+6. `src/routes/routes.config.ts`
+7. `src/infrastructure/auth/permissions.ts`
 
 ## 3. Engineering Constraints
 - 路由、菜单、权限都走已有 route contract。
 - 新页面先复用 `src/pages/templates/*` 与 `src/shared/template-kit/*`。
+- 若需求是“从其他项目迁移页面”，优先阅读 `docs/ai/form-migration-rules.md` 或 `docs/ai/list-migration-rules.md`，先做旧新对照清单，再决定是否接入 recipe。
 - 页面先按模块拆解（筛选区/内容区/反馈区/权限区），再选组件。
 - 有异步请求必须处理 `loading / empty / error / partial`。
 - 表单模式必须遵守 `add / modify / readonly`（见 `src/routes/form-route-contract.ts`）。
@@ -27,6 +29,7 @@
 - 新建任意测试文件前，必须先读取 `docs/testing-standards.md`，并按其中分层、命名和最小覆盖清单执行。
 - 尽量少写死样式值（颜色、背景、边框、阴影）；优先使用主题 token、组件变量或语义 class，以适配 `light/dark/system`。
 - 操作列宽度禁止运行时动态推算，必须在开发阶段按按钮文案和数量一次性计算后写成固定值，并在代码注释说明计算过程。
+- 列表中的危险操作必须使用 `Popconfirm` 去实现二次确认。
 - 动态表单中“上移/下移/删除/编号”操作必须复用统一组件 `sort-action-group`，禁止页面内重复散装实现。
 - 复杂字段（如 `Cascader/Tree/Upload/SearchSelect`）默认同构复用，禁止无依据降级为 `Input/普通Select`。
 - 重置行为必须是“全状态重置”：除表单字段外，需同步重置复杂组件状态（如树勾选/半勾选、展开态、搜索关键字、临时列表缓存）。

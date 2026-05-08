@@ -18,7 +18,6 @@ describe('TemplateFormStateGate', () => {
           detailLoading={false}
           detailError={null}
           onBackToList={() => undefined}
-          onGoCreate={() => undefined}
           onRetryDetail={() => undefined}
         >
           <div>content</div>
@@ -40,7 +39,6 @@ describe('TemplateFormStateGate', () => {
           detailLoading={true}
           detailError={null}
           onBackToList={() => undefined}
-          onGoCreate={() => undefined}
           onRetryDetail={() => undefined}
         >
           <div>content</div>
@@ -61,7 +59,6 @@ describe('TemplateFormStateGate', () => {
           detailLoading={false}
           detailError={{ name: 'Error', message: 'missing', code: 'RESOURCE_NOT_FOUND' }}
           onBackToList={() => undefined}
-          onGoCreate={() => undefined}
           onRetryDetail={() => undefined}
         >
           <div>content</div>
@@ -82,7 +79,6 @@ describe('TemplateFormStateGate', () => {
           detailLoading={false}
           detailError={{ name: 'Error', message: 'server down', code: 'QUERY_SERVER_ERROR' }}
           onBackToList={() => undefined}
-          onGoCreate={() => undefined}
           onRetryDetail={() => undefined}
         >
           <div>content</div>
@@ -104,7 +100,6 @@ describe('TemplateFormStateGate', () => {
           detailLoading={false}
           detailError={null}
           onBackToList={() => undefined}
-          onGoCreate={() => undefined}
           onRetryDetail={() => undefined}
         >
           <div>content</div>
@@ -129,7 +124,6 @@ describe('TemplateFormStateGate', () => {
                 detailLoading={false}
                 detailError={null}
                 onBackToList={() => undefined}
-                onGoCreate={() => undefined}
                 onRetryDetail={() => undefined}
               >
                 <div>content</div>

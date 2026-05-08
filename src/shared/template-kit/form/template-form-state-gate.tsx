@@ -14,7 +14,6 @@ type TemplateFormStateGateProps = {
   detailLoading: boolean
   detailError: ApiError | null
   onBackToList: () => void
-  onGoCreate: () => void
   onRetryDetail: () => void
   children: ReactNode
 }
@@ -26,7 +25,6 @@ export const TemplateFormStateGate = ({
   detailLoading,
   detailError,
   onBackToList,
-  onGoCreate,
   onRetryDetail,
   children,
 }: TemplateFormStateGateProps) => {
@@ -38,8 +36,6 @@ export const TemplateFormStateGate = ({
         description={parsedMode.message}
         primaryActionLabel="返回列表"
         onPrimaryAction={onBackToList}
-        secondaryActionLabel="去新建"
-        onSecondaryAction={onGoCreate}
       />
     )
   }

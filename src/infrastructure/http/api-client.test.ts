@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@rstest/core'
-import { AxiosError, type AxiosRequestConfig, type AxiosResponse } from 'axios'
+import { AxiosError, AxiosHeaders, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 import { normalizeApiError, type ApiErrorCode } from './api-client'
 
 type ErrorBody = {
@@ -18,7 +18,10 @@ const createAxiosError = ({
   status?: number
   data?: ErrorBody
 }) => {
-  const config = { url: '/api/mock' } as AxiosRequestConfig
+  const config = {
+    url: '/api/mock',
+    headers: new AxiosHeaders(),
+  } as InternalAxiosRequestConfig
   const response =
     status === undefined
       ? undefined

@@ -1,18 +1,8 @@
-import {
-  ColumnHeightOutlined,
-  PlusOutlined,
-  ReloadOutlined,
-  SettingOutlined,
-} from '@ant-design/icons'
+import { PlusOutlined } from '@ant-design/icons'
 import {
   Button,
-  Card,
-  Checkbox,
   Drawer,
-  Dropdown,
-  Form,
   Popconfirm,
-  Popover,
   Space,
   Table,
   Tag,
@@ -20,21 +10,14 @@ import {
   message,
   theme,
 } from 'antd'
-import type { MenuProps } from 'antd'
-import type { ColumnsType } from 'antd/es/table'
 import dayjs, { type Dayjs } from 'dayjs'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { normalizeApiError, type ApiError } from '../../../infrastructure/http/api-client'
 import { LIST_REFRESH_CHANNEL, LIST_REFRESH_EVENT } from '../../../shared/constants/list-refresh-channel'
-import { useStandardPagination } from '../../../shared/hooks/use-standard-pagination'
-import { useCrudFormNavigation } from '../../../shared/template-kit/hooks'
 import {
-  buildSearchGridProps,
-  TemplateListContent,
-  TemplateListFilterForm,
+  StandardListPageRecipe,
+  type StandardListPageSpec,
   type TemplateListFilterField,
-  useTemplateListFilters,
-  useTemplateListController,
 } from '../../../shared/template-kit/list'
 import {
   fetchRuleList,
@@ -103,30 +86,19 @@ const loadStatusDetailOptions = async (values: Partial<RuleSearchFormValues>, si
   return allStatusDetailOptions.filter((item) => item.label.toLowerCase().includes(keyword))
 }
 
+const toFilters = (values: RuleSearchFormValues): RuleListFilters => ({
+  name: values.name,
+  status: typeof values.status === 'number' ? values.status : undefined,
+  statusDetail: values.statusDetail?.trim() || undefined,
+  updatedAt: dayjs.isDayjs(values.updatedAt) ? values.updatedAt.format('YYYY-MM-DD') : undefined,
+})
+
 export const TableQueryPage = () => {
   const { token } = theme.useToken()
-  const [form] = Form.useForm<RuleSearchFormValues>()
   const [selectedRows, setSelectedRows] = useState<RuleItem[]>([])
   const [drawerRow, setDrawerRow] = useState<RuleItem | null>(null)
-  const [tableSize, setTableSize] = useState<'small' | 'middle' | 'large'>('middle')
-  const [selectedColumnKeys, setSelectedColumnKeys] = useState<string[]>([
-    'name',
-    'desc',
-    'callNo',
-    'status',
-    'updatedAt',
-    'action',
-  ])
   const [deletedRuleKeys, setDeletedRuleKeys] = useState<string[]>([])
   const paginationMetaRef = useRef({ current: 1, pageSize: 10 })
-  const { openFormPage } = useCrudFormNavigation('/template/list/table/form')
-
-const toFilters = (values: RuleSearchFormValues): RuleListFilters => ({
-    name: values.name,
-    status: typeof values.status === 'number' ? values.status : undefined,
-    statusDetail: values.statusDetail?.trim() || undefined,
-    updatedAt: dayjs.isDayjs(values.updatedAt) ? values.updatedAt.format('YYYY-MM-DD') : undefined,
-  })
 
   const applyDeletedRules = useCallback(
     (response: RuleListResponse, nextDeletedRuleKeys?: string[]) => {
@@ -138,83 +110,9 @@ const toFilters = (values: RuleSearchFormValues): RuleListFilters => ({
     },
     [deletedRuleKeys]
   )
-  const {
-    filters,
-    onSubmit: onSubmitFilters,
-    onValuesChange: onValuesChangeFilters,
-    onReset: onResetFilters,
-  } = useTemplateListFilters<RuleSearchFormValues, RuleListFilters>({
-    form,
-    initialFilters: {},
-    toFilters,
-    autoApplyOnValuesChange: false,
-  })
-
-  const {
-    response: listResponse,
-    loading,
-    error,
-    showInitialLoading,
-    showError,
-    showEmpty,
-    showPartial,
-    load: loadRuleList,
-  } = useTemplateListController<RuleListFilters, RuleListResponse, RuleItem, ApiError>({
-    filters,
-    request: fetchRuleList,
-    selectItems: (response) => response?.data ?? [],
-    isPartial: (response) => Boolean(response?.partial),
-    mapError: normalizeApiError,
-    onError: (requestError, requestFilters) => {
-      console.error('[rule-list] fetch failed', {
-        filters: requestFilters,
-        current: paginationMetaRef.current.current,
-        pageSize: paginationMetaRef.current.pageSize,
-        error: requestError.message,
-      })
-    },
-    transformResponse: applyDeletedRules,
-    refreshChannel: {
-      channelName: LIST_REFRESH_CHANNEL,
-      eventType: LIST_REFRESH_EVENT.REFRESH_LIST,
-    },
-  })
-  const tableData = listResponse?.data ?? []
-  const { current, pageSize, pagination, resetPage } = useStandardPagination({
-    total: tableData.length,
-  })
-  const handleSubmitFilters = useCallback(
-    (values: RuleSearchFormValues) => {
-      onSubmitFilters(values)
-      resetPage()
-    },
-    [onSubmitFilters, resetPage]
-  )
-  const handleValuesChangeFilters = useCallback(
-    (values: RuleSearchFormValues) => {
-      void values
-      onValuesChangeFilters(values)
-    },
-    [onValuesChangeFilters]
-  )
-  const handleResetFilters = useCallback(() => {
-    onResetFilters()
-    resetPage()
-  }, [onResetFilters, resetPage])
-  const tablePagination = useMemo(
-    () => ({
-      ...pagination,
-      showTotal: (total: number) => `共 ${total} 条数据`,
-    }),
-    [pagination]
-  )
-
-  useEffect(() => {
-    paginationMetaRef.current = { current, pageSize }
-  }, [current, pageSize])
 
   const handleDeleteRule = useCallback(
-    async (rule: RuleItem) => {
+    async (rule: RuleItem, reload: () => Promise<void>) => {
       const nextDeletedRuleKeys = deletedRuleKeys.includes(rule.key)
         ? deletedRuleKeys
         : [...deletedRuleKeys, rule.key]
@@ -223,19 +121,11 @@ const toFilters = (values: RuleSearchFormValues): RuleListFilters => ({
       setSelectedRows((rows) => rows.filter((item) => item.key !== rule.key))
       setDrawerRow((currentRow) => (currentRow?.key === rule.key ? null : currentRow))
 
-      await loadRuleList({
-        transformResponse: (response) => applyDeletedRules(response, nextDeletedRuleKeys),
-      })
+      await reload()
       void message.success(`已删除规则：${rule.name}`)
     },
-    [applyDeletedRules, deletedRuleKeys, loadRuleList]
+    [deletedRuleKeys]
   )
-
-  useEffect(() => {
-    void loadRuleList({
-      transformResponse: applyDeletedRules,
-    })
-  }, [applyDeletedRules, loadRuleList])
 
   const filterFields = useMemo<TemplateListFilterField<RuleSearchFormValues>[]>(
     () => [
@@ -283,242 +173,161 @@ const toFilters = (values: RuleSearchFormValues): RuleListFilters => ({
     []
   )
 
-  const watchedFilterValues = Form.useWatch(
-    (values) => values as Partial<RuleSearchFormValues>,
-    form
-  ) as Partial<RuleSearchFormValues> | undefined
+  const spec = useMemo<StandardListPageSpec<RuleSearchFormValues, RuleListFilters, RuleListResponse, RuleItem, ApiError>>(
+    () => ({
+      pageTitle: '查询表格',
+      cardTitle: '规则列表',
+      tableId: 'template-rule-list',
+      formRoute: '/template/list/table/form',
+      initialFilters: {},
+      toFilters,
+      buildRequestFilters: ({ filters, current, pageSize }) => ({
+        ...filters,
+        current,
+        size: pageSize,
+      }),
+      request: fetchRuleList,
+      selectItems: (response) => response?.data ?? [],
+      isPartial: (response) => Boolean(response?.partial),
+      mapError: normalizeApiError,
+      onError: (requestError) => {
+        console.error('[rule-list] fetch failed', {
+          current: paginationMetaRef.current.current,
+          pageSize: paginationMetaRef.current.pageSize,
+          error: requestError.message,
+        })
+      },
+      transformResponse: applyDeletedRules,
+      refreshChannel: {
+        channelName: LIST_REFRESH_CHANNEL,
+        eventType: LIST_REFRESH_EVENT.REFRESH_LIST,
+      },
+      filterFields,
+      buildColumns: ({ openFormPage, reload }) => [
+        {
+          key: 'name',
+          title: '规则名称',
+          dataIndex: 'name',
+          render: (_, record) => (
+            <Button type="link" className="!p-0" onClick={() => setDrawerRow(record)}>
+              {record.name}
+            </Button>
+          ),
+        },
+        { key: 'desc', title: '描述', dataIndex: 'desc' },
+        {
+          key: 'callNo',
+          title: '服务调用次数',
+          dataIndex: 'callNo',
+          sorter: (a, b) => a.callNo - b.callNo,
+        },
+        {
+          key: 'status',
+          title: '状态',
+          dataIndex: 'status',
+          render: (value: RuleStatus) => <Tag color={statusMap[value].color}>{statusMap[value].text}</Tag>,
+        },
+        {
+          key: 'updatedAt',
+          title: '上次调度时间',
+          dataIndex: 'updatedAt',
+          render: (value: string) => dayjs(value).format('YYYY-MM-DD HH:mm:ss'),
+        },
+        {
+          title: '操作',
+          key: 'action',
+          width: ACTION_COLUMN_WIDTH,
+          render: (_, record) => (
+            <Space>
+              <Button type="link" className="!p-0" onClick={() => openFormPage('readonly', record.key)}>
+                查看
+              </Button>
+              <Button type="link" className="!p-0" onClick={() => openFormPage('modify', record.key)}>
+                编辑
+              </Button>
+              <Popconfirm
+                title="确认删除这条规则吗？"
+                description="删除后将从当前列表中移除。"
+                okText="确认删除"
+                cancelText="取消"
+                onConfirm={() => {
+                  void handleDeleteRule(record, async () => {
+                    await reload()
+                  })
+                }}
+              >
+                <Button type="link" danger className="!p-0">
+                  删除
+                </Button>
+              </Popconfirm>
+            </Space>
+          ),
+        },
+      ],
+      buildTableNode: ({ columns, dataSource, loading, tableSize, current, pageSize, total, onPageChange }) => {
+        paginationMetaRef.current = { current, pageSize }
 
-  const visibleFilterValues = useMemo(
-    () => watchedFilterValues ?? {},
-    [watchedFilterValues]
-  )
-
-  const visibleFieldCount = useMemo(
-    () =>
-      filterFields.filter((field) => {
-        if (!field.visibleWhen) {
-          return true
-        }
-
-        return field.visibleWhen(visibleFilterValues)
-      }).length,
-    [filterFields, visibleFilterValues]
-  )
-
-  const searchColProps = useMemo(() => buildSearchGridProps(visibleFieldCount), [visibleFieldCount])
-
-  const densityItems: MenuProps['items'] = [
-    { key: 'large', label: '宽松' },
-    { key: 'middle', label: '默认' },
-    { key: 'small', label: '紧凑' },
-  ]
-
-  const columns: ColumnsType<RuleItem> = [
-    {
-      key: 'name',
-      title: '规则名称',
-      dataIndex: 'name',
-      render: (_, record) => (
-        <Button type="link" className="!p-0" onClick={() => setDrawerRow(record)}>
-          {record.name}
-        </Button>
-      ),
-    },
-    { key: 'desc', title: '描述', dataIndex: 'desc' },
-    {
-      key: 'callNo',
-      title: '服务调用次数',
-      dataIndex: 'callNo',
-      sorter: (a, b) => a.callNo - b.callNo,
-    },
-    {
-      key: 'status',
-      title: '状态',
-      dataIndex: 'status',
-      render: (value: RuleStatus) => <Tag color={statusMap[value].color}>{statusMap[value].text}</Tag>,
-    },
-    {
-      key: 'updatedAt',
-      title: '上次调度时间',
-      dataIndex: 'updatedAt',
-      render: (value: string) => dayjs(value).format('YYYY-MM-DD HH:mm:ss'),
-    },
-    {
-      title: '操作',
-      key: 'action',
-      width: ACTION_COLUMN_WIDTH,
-      render: (_, record) => (
-        <Space>
-          <Button type="link" className="!p-0" onClick={() => openFormPage('readonly', record.key)}>
-            查看
-          </Button>
-          <Button type="link" className="!p-0" onClick={() => openFormPage('modify', record.key)}>
-            编辑
-          </Button>
-          <Popconfirm
-            title="确认删除这条规则吗？"
-            description="删除后将从当前列表中移除。"
-            okText="确认删除"
-            cancelText="取消"
-            onConfirm={() => {
-              void handleDeleteRule(record)
+        return (
+          <Table<RuleItem>
+            className="rule-list-table"
+            rowKey="key"
+            dataSource={dataSource}
+            columns={columns}
+            size={tableSize}
+            pagination={{
+              current,
+              pageSize,
+              total,
+              size: 'middle',
+              showQuickJumper: true,
+              showSizeChanger: true,
+              showTotal: (nextTotal) => `共 ${nextTotal} 条数据`,
+              onChange: onPageChange,
+            }}
+            loading={loading}
+            rowSelection={{
+              onChange: (_, rows) => setSelectedRows(rows),
+            }}
+          />
+        )
+      },
+      createAction: {
+        label: '新建',
+        icon: <PlusOutlined />,
+      },
+      renderAfterContent:
+        selectedRows.length > 0 ? (
+          <div
+            className="fixed right-0 bottom-0 left-0 z-[11] px-6 py-3 backdrop-blur-[6px] lg:left-56"
+            style={{
+              borderTop: `1px solid ${token.colorBorderSecondary}`,
+              background: token.colorBgElevated,
             }}
           >
-            <Button type="link" danger className="!p-0">
-              删除
-            </Button>
-          </Popconfirm>
-        </Space>
-      ),
-    },
-  ]
-
-  const visibleColumns = columns.filter(
-    (column) => typeof column.key === 'string' && selectedColumnKeys.includes(column.key)
-  )
-
-  const tableNode = (
-    <Table<RuleItem>
-      className="rule-list-table"
-      rowKey="key"
-      dataSource={tableData}
-      columns={visibleColumns}
-      size={tableSize}
-      pagination={tablePagination}
-      loading={loading}
-      rowSelection={{
-        onChange: (_, rows) => setSelectedRows(rows),
-      }}
-    />
+            <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                已选择 <span className="font-medium">{selectedRows.length}</span> 项，服务调用总量{' '}
+                <span className="font-medium">{selectedRows.reduce((sum, item) => sum + item.callNo, 0)}</span>
+              </div>
+              <Space>
+                <Button onClick={() => message.success('批量删除成功')}>批量删除</Button>
+                <Button type="primary" onClick={() => message.success('批量审批成功')}>
+                  批量审批
+                </Button>
+              </Space>
+            </div>
+          </div>
+        ) : null,
+    }),
+    [applyDeletedRules, deletedRuleKeys, filterFields, handleDeleteRule, selectedRows, token.colorBgElevated, token.colorBorderSecondary]
   )
 
   return (
-    <div className="space-y-4 pb-20">
-      <Typography.Title level={4} className="!mb-1">
-        查询表格
-      </Typography.Title>
+    <>
+      <StandardListPageRecipe spec={spec} />
 
-      <Card variant="borderless">
-        <TemplateListFilterForm<RuleSearchFormValues>
-          form={form}
-          fields={filterFields}
-          fieldColProps={searchColProps.formItem}
-          labelCol={searchColProps.labelItem}
-          wrapperCol={searchColProps.inputItem}
-          actionsColProps={searchColProps.actions}
-          rowGutter={[
-            { xs: 8, sm: 12, md: 16, lg: 16, xl: 16, xxl: 16 },
-            { xs: 8, sm: 10, md: 12, lg: 12, xl: 12, xxl: 12 },
-          ]}
-          onSubmit={(values) => {
-            handleSubmitFilters(values)
-          }}
-          onValuesChange={(values) => {
-            handleValuesChangeFilters(values)
-          }}
-          onReset={handleResetFilters}
-        />
-      </Card>
-
-      <Card
-        variant="borderless"
-        title="规则列表"
-        extra={
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => openFormPage('add')}>
-              新建
-            </Button>
-            <Button
-              icon={<ReloadOutlined />}
-              onClick={() => {
-                void loadRuleList({ showSuccess: true })
-              }}
-            />
-            <Dropdown
-              menu={{
-                selectedKeys: [tableSize],
-                items: densityItems,
-                onClick: ({ key }) => setTableSize(key as 'small' | 'middle' | 'large'),
-              }}
-              trigger={['click']}
-              placement="bottomRight"
-            >
-              <Button icon={<ColumnHeightOutlined />} />
-            </Dropdown>
-            <Popover
-              trigger="click"
-              placement="bottomRight"
-              content={
-                <Checkbox.Group
-                  value={selectedColumnKeys}
-                  onChange={(values) => setSelectedColumnKeys(values as string[])}
-                >
-                  <Space direction="vertical">
-                    <Checkbox value="name">规则名称</Checkbox>
-                    <Checkbox value="desc">描述</Checkbox>
-                    <Checkbox value="callNo">服务调用次数</Checkbox>
-                    <Checkbox value="status">状态</Checkbox>
-                    <Checkbox value="updatedAt">上次调度时间</Checkbox>
-                    <Checkbox value="action">操作</Checkbox>
-                  </Space>
-                </Checkbox.Group>
-              }
-            >
-              <Button icon={<SettingOutlined />} />
-            </Popover>
-          </div>
-        }
-      >
-        <TemplateListContent
-          showInitialLoading={showInitialLoading}
-          showError={showError}
-          showPartial={showPartial}
-          showEmpty={showEmpty}
-          errorMessage={error?.message}
-          partialMessage={listResponse?.partialMessage}
-          onRetry={() => {
-            void loadRuleList({ transformResponse: applyDeletedRules })
-          }}
-          onReloadPartial={() => {
-            void loadRuleList({ transformResponse: applyDeletedRules })
-          }}
-          onResetEmpty={handleResetFilters}
-          tableNode={tableNode}
-        />
-      </Card>
-
-      {selectedRows.length > 0 && (
-        <div
-          className="fixed right-0 bottom-0 left-0 z-[11] px-6 py-3 backdrop-blur-[6px] lg:left-56"
-          style={{
-            borderTop: `1px solid ${token.colorBorderSecondary}`,
-            background: token.colorBgElevated,
-          }}
-        >
-          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              已选择 <span className="font-medium">{selectedRows.length}</span> 项，服务调用总量{' '}
-              <span className="font-medium">
-                {selectedRows.reduce((sum, item) => sum + item.callNo, 0)}
-              </span>
-            </div>
-            <Space>
-              <Button onClick={() => message.success('批量删除成功')}>批量删除</Button>
-              <Button type="primary" onClick={() => message.success('批量审批成功')}>
-                批量审批
-              </Button>
-            </Space>
-          </div>
-        </div>
-      )}
-
-      <Drawer
-        width={560}
-        open={Boolean(drawerRow)}
-        onClose={() => setDrawerRow(null)}
-        title={drawerRow?.name}
-      >
-        {drawerRow && (
+      <Drawer width={560} open={Boolean(drawerRow)} onClose={() => setDrawerRow(null)} title={drawerRow?.name}>
+        {drawerRow ? (
           <div className="space-y-3">
             <Typography.Paragraph>
               <span className="font-medium">规则名称：</span>
@@ -541,8 +350,8 @@ const toFilters = (values: RuleSearchFormValues): RuleListFilters => ({
               {dayjs(drawerRow.updatedAt).format('YYYY-MM-DD HH:mm:ss')}
             </Typography.Paragraph>
           </div>
-        )}
+        ) : null}
       </Drawer>
-    </div>
+    </>
   )
 }
