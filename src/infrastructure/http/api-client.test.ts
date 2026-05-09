@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@rstest/core'
 import { AxiosError, AxiosHeaders, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
-import { normalizeApiError, type ApiErrorCode } from './api-client'
+import { normalizeApiError, resolveApiBaseUrl, type ApiErrorCode } from './api-client'
 
 type ErrorBody = {
   message?: string
@@ -99,5 +99,15 @@ describe('normalizeApiError', () => {
     expect(normalized.code).toBe('UNKNOWN_ERROR')
     expect(normalized.status).toBeUndefined()
     expect(normalized.message).toBe('请求失败，请稍后重试。')
+  })
+})
+
+describe('resolveApiBaseUrl', () => {
+  it('should use configured api base when provided', () => {
+    expect(resolveApiBaseUrl('https://api.example.com')).toBe('https://api.example.com')
+  })
+
+  it('should fallback to same-origin root when api base is missing', () => {
+    expect(resolveApiBaseUrl(undefined)).toBe('/')
   })
 })

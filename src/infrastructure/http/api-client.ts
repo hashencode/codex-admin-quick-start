@@ -13,6 +13,10 @@ export type ApiError = Error & {
   status?: number
 }
 
+export const resolveApiBaseUrl = (apiBase?: string): string => {
+  return apiBase || '/'
+}
+
 export const normalizeApiError = (error: unknown): ApiError => {
   if (axios.isAxiosError(error)) {
     const axiosError = error as AxiosError<{ message?: string; errorCode?: ApiErrorCode }>
@@ -64,8 +68,8 @@ export const normalizeApiError = (error: unknown): ApiError => {
 }
 
 export const apiClient = axios.create({
-  // In dev, requests stay same-origin and are forwarded by dev proxy to avoid CORS.
-  baseURL: '/',
+  // Prefer env-driven API base; fallback to same-origin.
+  baseURL: resolveApiBaseUrl(import.meta.env.PUBLIC_API_BASE),
   timeout: 5000,
 })
 
