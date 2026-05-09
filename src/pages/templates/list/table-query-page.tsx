@@ -264,26 +264,17 @@ export const TableQueryPage = () => {
           ),
         },
       ],
-      buildTableNode: ({ columns, dataSource, loading, tableSize, current, pageSize, total, onPageChange }) => {
+      buildTableNode: ({ columns, dataSource, loading, tableSize, current, pageSize, tableClassName, pagination }) => {
         paginationMetaRef.current = { current, pageSize }
 
         return (
           <Table<RuleItem>
-            className="rule-list-table"
+            className={tableClassName}
             rowKey="key"
             dataSource={dataSource}
             columns={columns}
             size={tableSize}
-            pagination={{
-              current,
-              pageSize,
-              total,
-              size: 'middle',
-              showQuickJumper: true,
-              showSizeChanger: true,
-              showTotal: (nextTotal) => `共 ${nextTotal} 条数据`,
-              onChange: onPageChange,
-            }}
+            pagination={pagination}
             loading={loading}
             rowSelection={{
               onChange: (_, rows) => setSelectedRows(rows),
