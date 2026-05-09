@@ -31,7 +31,7 @@ export default defineConfig(({ command }) => ({
   server: {
     proxy: {
       '/api': {
-        target: process.env.API_PROXY_TARGET ?? 'http://192.168.1.27:8080',
+        target: process.env.API_PROXY_TARGET,
         changeOrigin: true,
         secure: false,
       },
