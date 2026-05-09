@@ -1,7 +1,9 @@
+import React from 'react'
 import { ColumnHeightOutlined, ReloadOutlined, SettingOutlined } from '@ant-design/icons'
 import { Button, Dropdown, Popover, Tooltip } from 'antd'
 import type { MenuProps } from 'antd'
 import type { ReactNode } from 'react'
+void React
 
 type ListToolbarActionsProps = {
   tableSize: 'small' | 'middle' | 'large'

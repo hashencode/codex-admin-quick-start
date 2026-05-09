@@ -83,7 +83,7 @@ export const QueryStateBlock = ({
       <Alert
         type="warning"
         showIcon
-        message={title}
+        title={title}
         description={description}
         action={
           primaryActionLabel && onPrimaryAction ? (

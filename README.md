@@ -14,11 +14,18 @@ A reusable admin template built with React, TypeScript, Ant Design v6, Tailwind 
 ## Scripts (Bun)
 
 - `bun run dev` - start development server
+- `bun run dev:development` - start development server with `.env.development`
+- `bun run dev:test` - start development server with `.env.test`
+- `bun run dev:production` - start development server with `.env.production`
 - `bun run build` - typecheck and build production bundle
+- `bun run build:development` - build with `.env.development`
+- `bun run build:test` - build with `.env.test`
+- `bun run build:production` - build with `.env.production`
 - `bun run preview` - preview production build
-- `bun run lint` - run ESLint
+- `bun run preview:development` - preview with `.env.development`
+- `bun run preview:test` - preview with `.env.test`
+- `bun run preview:production` - preview with `.env.production`
 - `bun run test` - run unit tests
-- `bun run format` - format project with Prettier
 
 ## Structure
 

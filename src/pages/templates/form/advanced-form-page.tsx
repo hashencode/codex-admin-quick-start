@@ -127,7 +127,7 @@ export const AdvancedFormPage = () => {
                 name="url"
                 rules={[{ required: true, message: '请输入仓库域名' }]}
               >
-                <Input addonBefore="http://" addonAfter=".com" placeholder="请输入" />
+                <Input prefix="http://" suffix=".com" placeholder="请输入" />
               </Form.Item>
             </Col>
             <Col lg={10} md={24} xs={24}>

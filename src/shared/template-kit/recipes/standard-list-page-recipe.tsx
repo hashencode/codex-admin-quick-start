@@ -218,7 +218,7 @@ export const StandardListPageRecipe = <
                   value={selectedColumnKeys}
                   onChange={(values) => setSelectedColumnKeys(values as string[])}
                 >
-                  <Space direction="vertical">
+                  <Space orientation="vertical">
                     {columns
                       .filter((column) => typeof column.key === 'string')
                       .map((column) => (

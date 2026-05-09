@@ -445,13 +445,13 @@ const EditableFieldTable = ({
           style={{ width: 200 }}
           value={record.component || 'Input'}
           options={componentOptions}
-          showSearch
-          optionFilterProp="label"
-          filterOption={(input, option) =>
-            String(option?.label ?? '')
-              .toLowerCase()
-              .includes(input.toLowerCase())
-          }
+          showSearch={{
+            optionFilterProp: 'label',
+            filterOption: (input, option) =>
+              String(option?.label ?? '')
+                .toLowerCase()
+                .includes(input.toLowerCase()),
+          }}
           onChange={(value) => updateRow(record.id, { component: value })}
         />
       ),

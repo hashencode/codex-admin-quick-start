@@ -1,8 +1,10 @@
 import { Navigate, createBrowserRouter, useLocation } from 'react-router-dom'
+import { LoginPage } from '../pages/auth/login-page'
 import { PermissionGuard } from '../shared/components/permission-guard'
 import { RouteErrorBoundary } from '../shared/components/route-error-boundary'
 import { AppShell } from '../shared/layout/app-shell'
 import { lazyPage } from '../shared/components/lazy-page.tsx'
+import { RedirectIfAuthenticated, RequireAuth } from './auth-route-guards'
 import { templateRoutes, type TemplateRoute } from './routes.config'
 
 type RouteIssue = {
@@ -102,8 +104,20 @@ const invalidRouter = createBrowserRouter([
 
 const validRouter = createBrowserRouter([
   {
+    path: '/login',
+    element: (
+      <RedirectIfAuthenticated>
+        <LoginPage />
+      </RedirectIfAuthenticated>
+    ),
+  },
+  {
     path: '/',
-    element: <AppShell routes={templateRoutes} />,
+    element: (
+      <RequireAuth>
+        <AppShell routes={templateRoutes} />
+      </RequireAuth>
+    ),
     children: [
       {
         index: true,
@@ -121,7 +135,11 @@ const validRouter = createBrowserRouter([
   },
   {
     path: '/dev',
-    element: <AppShell routes={templateRoutes} />,
+    element: (
+      <RequireAuth>
+        <AppShell routes={templateRoutes} />
+      </RequireAuth>
+    ),
     children: [
       ...templateRoutes
         .filter((route) => route.path !== '*' && route.path.startsWith('/dev'))
@@ -138,7 +156,11 @@ const validRouter = createBrowserRouter([
   },
   {
     path: '/template',
-    element: <AppShell routes={templateRoutes} />,
+    element: (
+      <RequireAuth>
+        <AppShell routes={templateRoutes} />
+      </RequireAuth>
+    ),
     children: [
       ...templateRoutes
         .filter((route) => route.path !== '*' && route.path.startsWith('/template'))

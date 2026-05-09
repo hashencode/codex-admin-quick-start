@@ -37,7 +37,7 @@ export const ResultSuccessPage = () => {
           <Descriptions.Item label="生效时间">{resultSuccessProjectInfo.effectiveTime}</Descriptions.Item>
         </Descriptions>
 
-        <Steps progressDot current={1} items={processItems} />
+        <Steps type="dot" current={1} items={processItems} />
       </Result>
     </Card>
   )

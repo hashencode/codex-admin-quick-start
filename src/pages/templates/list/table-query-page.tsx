@@ -326,7 +326,7 @@ export const TableQueryPage = () => {
     <>
       <StandardListPageRecipe spec={spec} />
 
-      <Drawer width={560} open={Boolean(drawerRow)} onClose={() => setDrawerRow(null)} title={drawerRow?.name}>
+      <Drawer size={560} open={Boolean(drawerRow)} onClose={() => setDrawerRow(null)} title={drawerRow?.name}>
         {drawerRow ? (
           <div className="space-y-3">
             <Typography.Paragraph>

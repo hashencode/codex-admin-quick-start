@@ -131,7 +131,7 @@ export const StepFormPage = () => {
       if (current === 1) {
         return (
           <div className="space-y-4">
-            <Alert showIcon closable type="warning" message="确认转账后，资金将直接打入对方账户，无法退回。" />
+            <Alert showIcon closable type="warning" title="确认转账后，资金将直接打入对方账户，无法退回。" />
             <StepDescriptions values={stepData} bordered />
             <Divider className="!my-6" />
             <Form.Item

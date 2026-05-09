@@ -49,10 +49,12 @@ const renderListPageWithViewerRole = () =>
     <MemoryRouter>
       <AuthContext.Provider
         value={{
+          isAuthenticated: true,
           role: 'viewer',
           displayName: '访客',
           setRole: () => undefined,
           setDisplayName: () => undefined,
+          login: () => undefined,
           logout: () => undefined,
         }}
       >

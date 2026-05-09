@@ -156,7 +156,7 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
   const handleLogout = () => {
     logout()
     void message.success('已退出登录')
-    navigate('/')
+    navigate('/login')
   }
 
   const copyDisplayName = async () => {
