@@ -40,4 +40,33 @@ describe('useLatestRequest', () => {
       expect(response).toBe(42)
     })
   })
+
+  it('keeps run reference stable and uses latest request when request changes', async () => {
+    const firstRequest = async (_value: number) => _value
+
+    const { result, rerender } = renderHook(
+      ({ request }: { request: (value: number) => Promise<number> }) =>
+        useLatestRequest<number, [number], Error>({
+          request,
+        }),
+      {
+        initialProps: {
+          request: firstRequest,
+        },
+      }
+    )
+
+    const firstRun = result.current.run
+
+    rerender({
+      request: async (value: number) => value + 1,
+    })
+
+    expect(result.current.run).toBe(firstRun)
+
+    await act(async () => {
+      const response = await result.current.run(41)
+      expect(response).toBe(42)
+    })
+  })
 })

@@ -179,7 +179,14 @@ export const StandardListPageRecipe = <
         {spec.pageTitle}
       </Typography.Title>
 
-      <Card variant="borderless">
+      <Card
+        variant="borderless"
+        styles={{
+          body: {
+            paddingRight: 8,
+          },
+        }}
+      >
         <TemplateListFilterForm<TFilterValues>
           form={filterForm}
           fields={spec.filterFields}
