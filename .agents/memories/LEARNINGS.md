@@ -18,4 +18,5 @@
 - 2026-05-07: 枚举值域应单一来源，筛选项/表格展示/提交语义共用同一映射常量，防止多处漂移。
 - 2026-05-07: 列表工具栏与操作列采用统一规范（刷新/密度/列设置复用，操作列右侧固定、右对齐、宽度开发期固定）。
 - 2026-05-11: 列表页的列设置面板不应在页面内手写 `Checkbox.Group`；统一由 `ListToolbarActions` 渲染，页面仅传 `columnSettingOptions + selectedColumnKeys + onSelectedColumnKeysChange`。 #promote
+- 2026-05-11: 列表筛选下拉若存在超过10个字的选项，统一在模板层自动将 `popupMatchSelectWidth` 设为 `300`；不超10字保持默认，若页面显式传入则以页面配置为准。 #promote
 - 2026-05-07: 测试最小基线固定为 happy path + 至少一个失败/边界分支（参数错误、无权限、写操作失败）。 #promote
