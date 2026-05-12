@@ -2,7 +2,6 @@ import { PlusOutlined } from '@ant-design/icons'
 import {
   Button,
   Drawer,
-  Popconfirm,
   Space,
   Table,
   Tag,
@@ -14,6 +13,7 @@ import dayjs, { type Dayjs } from 'dayjs'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { normalizeApiError, type ApiError } from '../../../infrastructure/http/api-client'
 import { LIST_REFRESH_CHANNEL, LIST_REFRESH_EVENT } from '../../../shared/constants/list-refresh-channel'
+import { ListRowActions } from '../../../shared/components/list-row-actions'
 import {
   StandardListPageRecipe,
   type StandardListPageSpec,
@@ -29,8 +29,8 @@ import {
 
 void React
 
-// 操作列固定宽度：3 个按钮（查看/编辑/删除）按 4 字按钮口径估算 56*3=168，
-// 2 个间距按 13*2=26，额外余量 16，总计 210（不超过 220 上限）。
+// 操作列固定宽度：查看/编辑直接显示，删除收进“更多”后，按“查看 + 分隔 + 编辑 + 分隔 + 更多”计算，
+// 3 个按钮按 56*3=168，2 个分隔按 13*2=26，额外余量 16，总计 210。
 const ACTION_COLUMN_WIDTH = 210
 
 const statusMap: Record<RuleStatus, { text: string; color: string }> = {
@@ -238,33 +238,51 @@ export const TableQueryPage = () => {
           key: 'action',
           width: ACTION_COLUMN_WIDTH,
           render: (_, record) => (
-            <Space>
-              <Button type="link" className="!p-0" onClick={() => openFormPage('readonly', record.key)}>
-                查看
-              </Button>
-              <Button type="link" className="!p-0" onClick={() => openFormPage('modify', record.key)}>
-                编辑
-              </Button>
-              <Popconfirm
-                title="确认删除这条规则吗？"
-                description="删除后将从当前列表中移除。"
-                okText="确认删除"
-                cancelText="取消"
-                onConfirm={() => {
-                  void handleDeleteRule(record, async () => {
-                    await reload()
-                  })
-                }}
-              >
-                <Button type="link" danger className="!p-0">
-                  删除
-                </Button>
-              </Popconfirm>
-            </Space>
+            <ListRowActions
+              maxVisibleActions={2}
+              actions={[
+                {
+                  key: 'view',
+                  label: '查看',
+                  onClick: () => openFormPage('readonly', record.key),
+                },
+                {
+                  key: 'edit',
+                  label: '编辑',
+                  onClick: () => openFormPage('modify', record.key),
+                },
+                {
+                  key: 'delete',
+                  label: '删除',
+                  danger: true,
+                  confirm: {
+                    title: '确认删除这条规则吗？',
+                    description: '删除后将从当前列表中移除。',
+                    okText: '确认删除',
+                    cancelText: '取消',
+                  },
+                  onClick: () => {
+                    void handleDeleteRule(record, async () => {
+                      await reload()
+                    })
+                  },
+                },
+              ]}
+            />
           ),
         },
       ],
-      buildTableNode: ({ columns, dataSource, loading, tableSize, current, pageSize, tableClassName, pagination }) => {
+      buildTableNode: ({
+        columns,
+        dataSource,
+        loading,
+        tableSize,
+        current,
+        pageSize,
+        tableClassName,
+        pagination,
+        virtualScroll,
+      }) => {
         paginationMetaRef.current = { current, pageSize }
 
         return (
@@ -276,6 +294,8 @@ export const TableQueryPage = () => {
             size={tableSize}
             pagination={pagination}
             loading={loading}
+            virtual={virtualScroll.enabled}
+            scroll={virtualScroll.enabled ? virtualScroll.scroll : undefined}
             rowSelection={{
               onChange: (_, rows) => setSelectedRows(rows),
             }}
@@ -283,7 +303,7 @@ export const TableQueryPage = () => {
         )
       },
       createAction: {
-        label: '新建',
+        label: '新增规则',
         icon: <PlusOutlined />,
       },
       renderAfterContent:

@@ -13,8 +13,9 @@ export type StandardListPageSpec<
   TItem,
   TError,
 > = {
+  paginationMode?: 'remote' | 'local'
   pageTitle: string
-  cardTitle: string
+  cardTitle?: string
   tableId: string
   formRoute: string
   initialFilters: TRequestFilters
@@ -39,6 +40,17 @@ export type StandardListPageSpec<
     openFormPage: (mode: 'add' | 'modify' | 'readonly', resourceKey?: string) => void
     reload: () => Promise<void>
   }) => ColumnsType<TItem>
+  createAction?: {
+    label: string
+    icon?: ReactNode
+  }
+  toolbarExtra?: ReactNode
+  densityItems?: MenuProps['items']
+  renderBeforeFilter?: ReactNode
+  renderBetweenFilterAndContent?: ReactNode
+  renderAfterContent?: ReactNode
+  stateCopy?: ListStateCopyContract
+  pagination?: StandardPaginationConfig
   buildTableNode: (context: {
     columns: ColumnsType<TItem>
     dataSource: TItem[]
@@ -53,14 +65,12 @@ export type StandardListPageSpec<
     tableClassName: string
     pagination: TablePaginationConfig
     onPageChange: (nextCurrent: number, nextPageSize: number) => void
+    virtualScroll: {
+      enabled: boolean
+      scroll: {
+        x: number
+        y: number
+      }
+    }
   }) => ReactNode
-  createAction?: {
-    label: string
-    icon?: ReactNode
-  }
-  toolbarExtra?: ReactNode
-  densityItems?: MenuProps['items']
-  renderAfterContent?: ReactNode
-  stateCopy?: ListStateCopyContract
-  pagination?: StandardPaginationConfig
 }
