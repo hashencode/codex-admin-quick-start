@@ -4,7 +4,7 @@ import { describe, expect, it } from '@rstest/core'
 import type { ColumnsType } from 'antd/es/table'
 import { StandardListPageRecipe } from './standard-list-page-recipe'
 import type { StandardListPageSpec } from '../specs/standard-list-page-spec'
-import { VIRTUAL_SCROLL_PAGE_SIZE_THRESHOLD } from '../../hooks/use-standard-pagination'
+import { ALL_DATA_PAGE_SIZE, VIRTUAL_SCROLL_PAGE_SIZE_THRESHOLD } from '../../hooks/use-standard-pagination'
 
 void React
 
@@ -208,6 +208,54 @@ describe('StandardListPageRecipe', () => {
     expect(requestCalls[2]).toEqual({
       current: 1,
       size: 20,
+    })
+  })
+
+  it('keeps standard page-size options and disables page-size search after pagination is normalized', async () => {
+    let latestPagination: {
+      pageSizeOptions?: number[]
+      showSizeChanger?: unknown
+    } | null = null
+
+    const spec: StandardListPageSpec<FilterValues, RequestFilters, Response, { id: number; name: string }, Error> = {
+      pageTitle: '测试列表',
+      cardTitle: '测试数据',
+      tableId: 'recipe-test-list-page-size-options',
+      formRoute: '/test/form',
+      initialFilters: {},
+      toFilters: () => ({}),
+      request: async () => ({
+        data: [{ id: 1, name: 'demo' }],
+        current: 1,
+        size: 10,
+        total: 200,
+      }),
+      selectItems: (response) => response?.data ?? [],
+      filterFields: [],
+      buildColumns: () =>
+        [
+          {
+            key: 'name',
+            title: '名称',
+            dataIndex: 'name',
+          },
+        ] satisfies ColumnsType<{ id: number; name: string }>,
+      buildTableNode: ({ pagination }) => {
+        latestPagination = pagination
+        return <div>table</div>
+      },
+    }
+
+    render(<StandardListPageRecipe spec={spec} />)
+
+    await waitFor(() => {
+      expect(latestPagination).not.toBeNull()
+    })
+
+    expect(latestPagination?.pageSizeOptions).toEqual([10, 20, 50, 100, ALL_DATA_PAGE_SIZE])
+    expect(latestPagination?.showSizeChanger).toMatchObject({
+      showSearch: false,
+      optionLabelProp: 'label',
     })
   })
 

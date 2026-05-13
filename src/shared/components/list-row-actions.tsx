@@ -5,13 +5,14 @@ void React
 
 export type ListRowActionSpec = {
   key: string
-  label: string
+  label: React.ReactNode
   danger?: boolean
   disabled?: boolean
   visible?: boolean
   href?: string
   target?: string
   rel?: string
+  render?: React.ReactNode
   confirm?: {
     title: string
     description?: string
@@ -28,6 +29,10 @@ type ListRowActionsProps = {
 }
 
 const renderDirectAction = (action: ListRowActionSpec) => {
+  if (action.render) {
+    return <Fragment key={action.key}>{action.render}</Fragment>
+  }
+
   const button = (
     <Button
       key={action.key}
@@ -88,6 +93,15 @@ export const ListRowActions = ({
   const overflowContent = (
     <div className="flex min-w-[120px] flex-col">
       {overflowActions.map((action, index) => {
+        if (action.render) {
+          return (
+            <Fragment key={action.key}>
+              {action.render}
+              {index < overflowActions.length - 1 ? <Divider className="!my-1" /> : null}
+            </Fragment>
+          )
+        }
+
         const button = (
           <Button
             key={action.key}

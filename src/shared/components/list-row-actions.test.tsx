@@ -105,4 +105,29 @@ describe('ListRowActions', () => {
       expect(deleteCount).toBe(1)
     })
   })
+
+  it('supports custom rendered actions in direct and overflow areas', async () => {
+    const actions: ListRowActionSpec[] = [
+      {
+        key: 'custom-direct',
+        label: '自定义直出',
+        render: <button type="button">自定义直出</button>,
+      },
+      {
+        key: 'custom-overflow',
+        label: '自定义更多',
+        render: <button type="button">自定义更多</button>,
+      },
+    ]
+
+    render(<ListRowActions actions={actions} maxVisibleActions={1} />)
+
+    expect(screen.getByRole('button', { name: '自定义直出' })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: '更多' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: '自定义更多' })).toBeTruthy()
+    })
+  })
 })

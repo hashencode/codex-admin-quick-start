@@ -20,3 +20,7 @@
 - 2026-05-11: 列表页的列设置面板不应在页面内手写 `Checkbox.Group`；统一由 `ListToolbarActions` 渲染，页面仅传 `columnSettingOptions + selectedColumnKeys + onSelectedColumnKeysChange`。 #promote
 - 2026-05-11: 列表筛选下拉若存在超过10个字的选项，统一在模板层自动将 `popupMatchSelectWidth` 设为 `300`；不超10字保持默认，若页面显式传入则以页面配置为准。 #promote
 - 2026-05-07: 测试最小基线固定为 happy path + 至少一个失败/边界分支（参数错误、无权限、写操作失败）。 #promote
+- 2026-05-13: 标准列表页的行操作不能只假设为纯文本按钮；`ListRowActions` 需要支持自定义 `render`，以承载 `Upload`、弹层触发器、审核按钮等非纯链接型操作。 #promote
+- 2026-05-13: 列表页单测若存在异步筛选项初始化、副作用请求或 Antd 复杂组件渲染，首屏请求次数不要硬编码为固定值；统一记录 `initialRequestCount` 作为基线，再验证“筛选变更不自动请求、点击查询后才请求”。 #promote
+- 2026-05-13: `jsdom + antd + msw` 下的列表/表单慢测试在全量并行时容易触发 5 秒默认超时；涉及树、选择器、只读详情回填、列表首屏加载的用例，应显式放宽 `waitFor` 与测试级 timeout，避免把稳定逻辑误判为回归。 #promote
+- 2026-05-13: 模板页必须和业务页共用同一套 recipe 与共享契约；若只迁业务页、不迁模板页，后续新页面会被旧模板重新带回散装实现。 #promote

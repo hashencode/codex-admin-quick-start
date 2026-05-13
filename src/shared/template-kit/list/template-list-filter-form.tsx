@@ -21,7 +21,7 @@ import type {
 
 export const DEFAULT_TEMPLATE_LIST_FILTER_ROW_GUTTER: RowProps['gutter'] = [
   { xs: 8, sm: 12, md: 16, lg: 16, xl: 16, xxl: 16 },
-  { xs: 10, sm: 10, md: 10, lg: 10, xl: 10, xxl: 10 },
+  { xs: 8, sm: 10, md: 12, lg: 12, xl: 12, xxl: 12 },
 ]
 
 type FilterFieldName<TValues> = Extract<keyof TValues, string>
