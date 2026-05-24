@@ -173,6 +173,15 @@ export const TableQueryPage = () => {
     []
   )
 
+  const buildRequestFilters = useCallback(
+    ({ filters, current, pageSize }: { filters: RuleListFilters; current: number; pageSize: number }) => ({
+      ...filters,
+      current,
+      size: pageSize,
+    }),
+    []
+  )
+
   const spec = useMemo<StandardListPageSpec<RuleSearchFormValues, RuleListFilters, RuleListResponse, RuleItem, ApiError>>(
     () => ({
       pageTitle: '查询表格',
@@ -181,11 +190,7 @@ export const TableQueryPage = () => {
       formRoute: '/template/list/table/form',
       initialFilters: {},
       toFilters,
-      buildRequestFilters: ({ filters, current, pageSize }) => ({
-        ...filters,
-        current,
-        size: pageSize,
-      }),
+      buildRequestFilters,
       request: fetchRuleList,
       selectItems: (response) => response?.data ?? [],
       isPartial: (response) => Boolean(response?.partial),
@@ -330,7 +335,7 @@ export const TableQueryPage = () => {
           </div>
         ) : null,
     }),
-    [applyDeletedRules, deletedRuleKeys, filterFields, handleDeleteRule, selectedRows, token.colorBgElevated, token.colorBorderSecondary]
+    [applyDeletedRules, buildRequestFilters, deletedRuleKeys, filterFields, handleDeleteRule, selectedRows, token.colorBgElevated, token.colorBorderSecondary]
   )
 
   return (

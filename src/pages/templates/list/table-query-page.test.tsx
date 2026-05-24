@@ -166,4 +166,32 @@ describe('TableQueryPage', () => {
       expect(requestCount).toBe(2)
     })
   })
+
+  it('does not re-query when only row selection changes', async () => {
+    let requestCount = 0
+    server.use(
+      http.get('*/api/template/rules', () => {
+        requestCount += 1
+        return HttpResponse.json({
+          data: [{ key: '1', name: 'TradeCode A', desc: 'default', callNo: 1, status: 1, updatedAt: new Date().toISOString() }],
+          total: 1,
+          success: true,
+        })
+      })
+    )
+
+    render(<TableQueryPage />)
+
+    await waitFor(() => {
+      expect(requestCount).toBe(1)
+      expect(screen.getByText('TradeCode A')).toBeTruthy()
+    })
+
+    const checkboxes = screen.getAllByRole('checkbox')
+    fireEvent.click(checkboxes[1]!)
+
+    await waitFor(() => {
+      expect(requestCount).toBe(1)
+    })
+  })
 })

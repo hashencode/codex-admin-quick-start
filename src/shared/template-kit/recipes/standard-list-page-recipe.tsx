@@ -58,22 +58,24 @@ export const StandardListPageRecipe = <
     autoApplyOnValuesChange: false,
   })
 
+  const buildRequestFilters = spec.buildRequestFilters
+  const transformResponse = spec.transformResponse
+  const selectItems = spec.selectItems
+
   const requestFilters = useMemo(
     () => {
       if (paginationMode === 'local') {
         return filters
       }
 
-      return spec.buildRequestFilters?.({
+      return buildRequestFilters?.({
         filters,
         current,
         pageSize,
       }) ?? filters
     },
-    [current, filters, pageSize, paginationMode, spec]
+    [buildRequestFilters, current, filters, pageSize, paginationMode]
   )
-  const transformResponse = spec.transformResponse
-  const selectItems = spec.selectItems
 
   const handleTransformResponse = useCallback(
     (nextResponse: TResponse) => {
@@ -110,21 +112,25 @@ export const StandardListPageRecipe = <
     refreshChannel: spec.refreshChannel,
   })
 
-  const watchedFilterValues =
-    (Form.useWatch(
-      (values) => values as Partial<TFilterValues>,
-      filterForm
-    ) as Partial<TFilterValues> | undefined) ?? {}
+  const watchedFilterValues = Form.useWatch(
+    (values) => values as Partial<TFilterValues>,
+    filterForm
+  ) as Partial<TFilterValues> | undefined
 
   const visibleFieldCount = useMemo(
-    () =>
+    () => {
+      const currentFilterValues = watchedFilterValues ?? {}
+
+      return (
       spec.filterFields.filter((field) => {
         if (!field.visibleWhen) {
           return true
         }
 
-        return field.visibleWhen(watchedFilterValues)
-      }).length,
+        return field.visibleWhen(currentFilterValues)
+      }).length
+      )
+    },
     [spec.filterFields, watchedFilterValues]
   )
 

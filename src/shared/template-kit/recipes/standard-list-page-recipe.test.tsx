@@ -437,4 +437,78 @@ describe('StandardListPageRecipe', () => {
     expect(screen.getByTestId('local-page-items').textContent?.split(',')).toEqual(['item-11', 'item-12'])
     expect(requestCalls).toHaveLength(1)
   })
+
+  it('does not re-request when only selection-related spec state changes', async () => {
+    const requestCalls: RequestFilters[] = []
+
+    const SelectionProbe = () => {
+      const [selectedCount, setSelectedCount] = React.useState(0)
+      const buildRequestFilters = React.useCallback(
+        ({ filters, current, pageSize }: { filters: RequestFilters; current: number; pageSize: number }) => ({
+          ...filters,
+          current,
+          size: pageSize,
+        }),
+        []
+      )
+      const request = React.useCallback(async (filters: RequestFilters) => {
+        requestCalls.push(filters)
+        return {
+          data: [{ id: 1, name: 'demo' }],
+          current: filters.current ?? 1,
+          size: filters.size ?? 10,
+          total: 1,
+        }
+      }, [])
+
+      const spec: StandardListPageSpec<FilterValues, RequestFilters, Response, { id: number; name: string }, Error> = {
+        pageTitle: '测试列表',
+        cardTitle: '测试数据',
+        tableId: 'recipe-test-list-selection',
+        formRoute: '/test/form',
+        initialFilters: {},
+        toFilters: (values) => ({
+          name: values.name?.trim() || undefined,
+        }),
+        buildRequestFilters,
+        request,
+        selectItems: (response) => response?.data ?? [],
+        filterFields: [],
+        toolbarExtra: selectedCount > 0 ? <span>已选 {selectedCount} 项</span> : null,
+        buildColumns: () =>
+          [
+            {
+              key: 'name',
+              title: '名称',
+              dataIndex: 'name',
+            },
+          ] satisfies ColumnsType<{ id: number; name: string }>,
+        buildTableNode: ({ dataSource }) => (
+          <div>
+            <div>{dataSource[0]?.name ?? 'empty'}</div>
+            <button type="button" onClick={() => setSelectedCount(1)}>
+              select-row
+            </button>
+          </div>
+        ),
+      }
+
+      return <StandardListPageRecipe spec={spec} />
+    }
+
+    render(<SelectionProbe />)
+
+    await waitFor(() => {
+      expect(requestCalls).toHaveLength(1)
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'select-row' }))
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 30))
+    })
+
+    expect(requestCalls).toHaveLength(1)
+    expect(screen.getByText('已选 1 项')).toBeTruthy()
+  })
 })
