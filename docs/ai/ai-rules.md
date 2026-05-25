@@ -19,17 +19,23 @@
 - 路由、菜单、权限都走已有 route contract。
 - 新页面先复用 `src/pages/templates/*` 与 `src/shared/template-kit/*`。
 - 若需求是“从其他项目迁移页面”，优先阅读 `docs/ai/form-migration-rules.md` 或 `docs/ai/list-migration-rules.md`，先做旧新对照清单，再决定是否接入 recipe。
+- 标准列表筛选模板必须优先支持字段：`input`、`select`、`date`、`date-range`；可搜索下拉优先通过 `selectProps.showSearch/filterOption/onSearch` 表达。
+- 普通筛选项（如 `Input / Select / DatePicker / RangePicker`）禁止使用 `custom` 实现；`custom` 仅用于真正的业务特例字段。
 - 页面先按模块拆解（筛选区/内容区/反馈区/权限区），再选组件。
 - 标准查询列表页分页必须复用 `src/shared/hooks/use-standard-pagination.ts`，禁止页面内散装实现分页状态。
 - 有异步请求必须处理 `loading / empty / error / partial`。
+- 列表查询默认行为为：筛选项变更不自动触发请求，请求仅在点击“查询”后发送，`重置` 除外。
 - 表单模式必须遵守 `add / modify / readonly`（见 `src/routes/form-route-contract.ts`）。
 - 表单类型必须按 `docs/ai/page-recipes.yaml#formTemplateDecisionMatrix` 判别，禁止拍脑袋选型。
 - 默认不新建详情页，优先复用表单 `readonly` 模式；独立详情页需满足特例条件。
+- 基础 CRUD 表单默认保留必填标识，禁止在基础 recipe 中默认设置 `requiredMark={false}`。
 - 所有 API 返回结构必须显式定义 TypeScript 类型。
 - 任何新增行为都要补对应测试（最少覆盖 happy path + 1 个失败路径）。
 - 新建任意测试文件前，必须先读取 `docs/testing-standards.md`，并按其中分层、命名和最小覆盖清单执行。
 - 尽量少写死样式值（颜色、背景、边框、阴影）；优先使用主题 token、组件变量或语义 class，以适配 `light/dark/system`。
 - 操作列宽度禁止运行时动态推算，必须在开发阶段按“可同时出现”的按钮组合一次性计算后写成固定值，并在代码注释说明计算过程。
+- 使用“更多”聚合操作时，操作列宽度必须按聚合后的可见动作集合重新计算。
+- 同域列表的主标识列和时间列应尽量统一宽度；若项目包含订单列表，订单号列宽默认统一为 `300`。
 - 列表中的危险操作必须使用 `Popconfirm` 去实现二次确认。
 - 动态表单中“上移/下移/删除/编号”操作必须复用统一组件 `sort-action-group`，禁止页面内重复散装实现。
 - 复杂字段（如 `Cascader/Tree/Upload/SearchSelect`）默认同构复用，禁止无依据降级为 `Input/普通Select`。
@@ -54,6 +60,7 @@
 - `partial` 必须有告警语义和“重载完整数据”动作。
 - Query 状态文案必须页面语义化，禁止跨页面复制同一句文案。
 - 默认详情展示复用表单 `readonly`；仅当信息结构与编辑结构显著不同时才允许独立详情页。
+- 列表筛选区禁止因散装自定义字段导致桌面端换行或错位；模板字段应保证同行布局稳定。
 - 主题必须支持 `light / dark / system`，并使用同一主题上下文。
 - 新增样式优先使用 Ant Design token 或语义化 CSS 变量；避免硬编码颜色、背景、边框、阴影。
 - 若出现临时硬编码样式，必须在 `TODOS.md` 记录迁移任务。
@@ -64,6 +71,7 @@
 
 ## 5.1 操作列固定宽度规则（强制）
 1. 固定计算口径：
+- 2 个汉字 = 28px（14px/字）
 - 4 个汉字 = 56px（14px/字）
 - 按钮间距默认 13px（需计入）
 - 额外余量默认 +16px（非特殊场景不扩大）
@@ -77,6 +85,7 @@
 3. 代码要求：
 - 宽度写成常量（如 `ACTION_COLUMN_WIDTH`），禁止运行时动态推算
 - 常量上方必须有注释，明确计算过程与各项像素来源
+- 注释中的计算过程必须与常量值一致
 - 若存在“更多”下拉聚合，聚合后必须重新按上述口径计算固定宽度
 
 ## 6. File Placement Convention
@@ -94,6 +103,10 @@ AI 在输出实现方案时，必须包含：
 5. 将新增或修改的文件列表
 6. 测试计划（至少 2 条）
 7. 风险点（权限、参数、空态、错误态、主题适配）
+8. 是否使用标准筛选模板字段，若没有，原因是什么
+9. 是否复用 `readonly` 表单作为详情展示
+10. 操作列宽度按哪组可见动作计算
+11. 是否覆盖参数非法、权限分支、查询交互三个关键风险点
 
 ## 8. Rejection Rules
 如果 AI 方案出现以下任一项，视为不合格并重做：
@@ -103,3 +116,8 @@ AI 在输出实现方案时，必须包含：
 - 页面只实现 happy path，没有异常/空态
 - 表单类型选择没有给出判别依据
 - 出现大量硬编码样式且未考虑深色模式
+- 普通筛选项使用 `custom` 实现
+- 日期范围使用 `custom + RangePicker`
+- 基础 CRUD 表单默认关闭必填标识
+- 操作列宽度没有固定常量或没有注释说明计算过程
+- 只做类型通过，没有验证关键跳转链路
