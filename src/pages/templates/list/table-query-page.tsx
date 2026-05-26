@@ -1,18 +1,12 @@
 import { PlusOutlined } from '@ant-design/icons'
-import {
-  Button,
-  Drawer,
-  Space,
-  Table,
-  Tag,
-  Typography,
-  message,
-  theme,
-} from 'antd'
+import { Button, Drawer, Space, Table, Tag, Typography, message } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { normalizeApiError, type ApiError } from '../../../infrastructure/http/api-client'
-import { LIST_REFRESH_CHANNEL, LIST_REFRESH_EVENT } from '../../../shared/constants/list-refresh-channel'
+import {
+  LIST_REFRESH_CHANNEL,
+  LIST_REFRESH_EVENT,
+} from '../../../shared/constants/list-refresh-channel'
 import { ListRowActions } from '../../../shared/components/list-row-actions'
 import {
   StandardListPageRecipe,
@@ -75,7 +69,10 @@ const waitWithAbort = (durationMs: number, signal: AbortSignal) =>
     )
   })
 
-const loadStatusDetailOptions = async (values: Partial<RuleSearchFormValues>, signal: AbortSignal) => {
+const loadStatusDetailOptions = async (
+  values: Partial<RuleSearchFormValues>,
+  signal: AbortSignal
+) => {
   await waitWithAbort(180, signal)
 
   const keyword = values.name?.trim().toLowerCase()
@@ -94,7 +91,6 @@ const toFilters = (values: RuleSearchFormValues): RuleListFilters => ({
 })
 
 export const TableQueryPage = () => {
-  const { token } = theme.useToken()
   const [selectedRows, setSelectedRows] = useState<RuleItem[]>([])
   const [drawerRow, setDrawerRow] = useState<RuleItem | null>(null)
   const [deletedRuleKeys, setDeletedRuleKeys] = useState<string[]>([])
@@ -160,8 +156,13 @@ export const TableQueryPage = () => {
         selectProps: {
           placeholder: '异步加载标签（演示）',
         },
-        optionsLoader: async ({ values, signal }: { values: Partial<RuleSearchFormValues>; signal: AbortSignal }) =>
-          loadStatusDetailOptions(values, signal),
+        optionsLoader: async ({
+          values,
+          signal,
+        }: {
+          values: Partial<RuleSearchFormValues>
+          signal: AbortSignal
+        }) => loadStatusDetailOptions(values, signal),
       },
       {
         type: 'date',
@@ -174,7 +175,15 @@ export const TableQueryPage = () => {
   )
 
   const buildRequestFilters = useCallback(
-    ({ filters, current, pageSize }: { filters: RuleListFilters; current: number; pageSize: number }) => ({
+    ({
+      filters,
+      current,
+      pageSize,
+    }: {
+      filters: RuleListFilters
+      current: number
+      pageSize: number
+    }) => ({
       ...filters,
       current,
       size: pageSize,
@@ -182,7 +191,15 @@ export const TableQueryPage = () => {
     []
   )
 
-  const spec = useMemo<StandardListPageSpec<RuleSearchFormValues, RuleListFilters, RuleListResponse, RuleItem, ApiError>>(
+  const spec = useMemo<
+    StandardListPageSpec<
+      RuleSearchFormValues,
+      RuleListFilters,
+      RuleListResponse,
+      RuleItem,
+      ApiError
+    >
+  >(
     () => ({
       pageTitle: '查询表格',
       cardTitle: '规则列表',
@@ -230,7 +247,9 @@ export const TableQueryPage = () => {
           key: 'status',
           title: '状态',
           dataIndex: 'status',
-          render: (value: RuleStatus) => <Tag color={statusMap[value].color}>{statusMap[value].text}</Tag>,
+          render: (value: RuleStatus) => (
+            <Tag color={statusMap[value].color}>{statusMap[value].text}</Tag>
+          ),
         },
         {
           key: 'updatedAt',
@@ -311,38 +330,36 @@ export const TableQueryPage = () => {
         label: '新增规则',
         icon: <PlusOutlined />,
       },
-      renderAfterContent:
-        selectedRows.length > 0 ? (
-          <div
-            className="fixed right-0 bottom-0 left-0 z-[11] px-6 py-3 backdrop-blur-[6px] lg:left-56"
-            style={{
-              borderTop: `1px solid ${token.colorBorderSecondary}`,
-              background: token.colorBgElevated,
-            }}
-          >
-            <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-              <div>
-                已选择 <span className="font-medium">{selectedRows.length}</span> 项，服务调用总量{' '}
-                <span className="font-medium">{selectedRows.reduce((sum, item) => sum + item.callNo, 0)}</span>
-              </div>
-              <Space>
-                <Button onClick={() => message.success('批量删除成功')}>批量删除</Button>
-                <Button type="primary" onClick={() => message.success('批量审批成功')}>
-                  批量审批
-                </Button>
-              </Space>
-            </div>
-          </div>
-        ) : null,
     }),
-    [applyDeletedRules, buildRequestFilters, deletedRuleKeys, filterFields, handleDeleteRule, selectedRows, token.colorBgElevated, token.colorBorderSecondary]
+    [applyDeletedRules, buildRequestFilters, deletedRuleKeys, filterFields, handleDeleteRule]
   )
+
+  const cardTitleOverride =
+    selectedRows.length > 0 ? (
+      <div className="flex flex-wrap items-center gap-3">
+        <Typography.Text>已选 {selectedRows.length} 项</Typography.Text>
+        <Typography.Text type="secondary">
+          服务调用总量 {selectedRows.reduce((sum, item) => sum + item.callNo, 0)}
+        </Typography.Text>
+        <Space>
+          <Button onClick={() => message.success('批量删除成功')}>批量删除</Button>
+          <Button type="primary" onClick={() => message.success('批量审批成功')}>
+            批量审批
+          </Button>
+        </Space>
+      </div>
+    ) : undefined
 
   return (
     <>
-      <StandardListPageRecipe spec={spec} />
+      <StandardListPageRecipe spec={spec} cardTitleOverride={cardTitleOverride} />
 
-      <Drawer size={560} open={Boolean(drawerRow)} onClose={() => setDrawerRow(null)} title={drawerRow?.name}>
+      <Drawer
+        size={560}
+        open={Boolean(drawerRow)}
+        onClose={() => setDrawerRow(null)}
+        title={drawerRow?.name}
+      >
         {drawerRow ? (
           <div className="space-y-3">
             <Typography.Paragraph>

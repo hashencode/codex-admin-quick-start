@@ -44,10 +44,12 @@ describe('list-toolbar-actions', () => {
       { key: 'action', title: () => '操作', render: () => null },
     ]
 
-    expect(buildListToolbarColumnSettingOptions(columns)).toEqual<ListToolbarColumnSettingOption[]>([
-      { key: 'id', label: 'ID' },
-      { key: 'action', label: 'action' },
-    ])
+    expect(buildListToolbarColumnSettingOptions(columns)).toEqual<ListToolbarColumnSettingOption[]>(
+      [
+        { key: 'id', label: 'ID' },
+        { key: 'action', label: 'action' },
+      ]
+    )
   })
 
   it('renders built-in column setting panel and reports selection changes', async () => {
@@ -80,5 +82,37 @@ describe('list-toolbar-actions', () => {
     await waitFor(() => {
       expect(recordedKeys.length).toBeGreaterThan(0)
     })
+  })
+
+  it('renders reset order action when custom order can be cleared', async () => {
+    let clearCallCount = 0
+
+    render(
+      <ListToolbarActions
+        tableSize="small"
+        onTableSizeChange={() => undefined}
+        onReload={() => undefined}
+        onClearColumnSort={() => {
+          clearCallCount += 1
+        }}
+        clearColumnSortDisabled={false}
+        columnSettingOptions={[
+          { key: 'id', label: 'ID' },
+          { key: 'name', label: '名称' },
+        ]}
+        selectedColumnKeys={['id', 'name']}
+        onSelectedColumnKeysChange={() => undefined}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: '列设置' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: '重置列排序' })).toBeTruthy()
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: '重置列排序' }))
+
+    expect(clearCallCount).toBe(1)
   })
 })

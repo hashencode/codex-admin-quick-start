@@ -4,6 +4,7 @@ import { describe, expect, it, beforeAll, afterAll, afterEach } from '@rstest/co
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { templateHandlers } from '../../../infrastructure/msw/handlers/template-handlers'
+import { ThemeProvider } from '../../../shared/contexts/theme-context'
 import { TableQueryPage } from './table-query-page'
 
 void React
@@ -52,6 +53,14 @@ if (!window.BroadcastChannel) {
 
 const server = setupServer(...templateHandlers)
 
+const renderPage = () => {
+  return render(
+    <ThemeProvider>
+      <TableQueryPage />
+    </ThemeProvider>
+  )
+}
+
 beforeAll(() => {
   server.listen({ onUnhandledRequest: 'error' })
 })
@@ -66,7 +75,7 @@ afterAll(() => {
 
 describe('TableQueryPage', () => {
   it('loads list data from template handlers', async () => {
-    render(<TableQueryPage />)
+    renderPage()
 
     await waitFor(() => {
       expect(screen.getByText('TradeCode 0')).toBeTruthy()
@@ -86,7 +95,7 @@ describe('TableQueryPage', () => {
       return null
     }) as typeof window.open
 
-    render(<TableQueryPage />)
+    renderPage()
 
     await waitFor(() => {
       expect(screen.getByText('TradeCode 0')).toBeTruthy()
@@ -107,7 +116,7 @@ describe('TableQueryPage', () => {
       )
     )
 
-    render(<TableQueryPage />)
+    renderPage()
 
     await waitFor(() => {
       expect(screen.getByText('规则列表加载失败')).toBeTruthy()
@@ -119,14 +128,23 @@ describe('TableQueryPage', () => {
     server.use(
       http.get('*/api/template/rules', () =>
         HttpResponse.json({
-          data: [{ key: '1', name: 'TradeCode X', desc: 'partial', callNo: 1, status: 1, updatedAt: new Date().toISOString() }],
+          data: [
+            {
+              key: '1',
+              name: 'TradeCode X',
+              desc: 'partial',
+              callNo: 1,
+              status: 1,
+              updatedAt: new Date().toISOString(),
+            },
+          ],
           partial: true,
           partialMessage: '仅部分返回',
         })
       )
     )
 
-    render(<TableQueryPage />)
+    renderPage()
 
     await waitFor(() => {
       expect(screen.getByText('当前仅返回部分数据')).toBeTruthy()
@@ -141,14 +159,23 @@ describe('TableQueryPage', () => {
       http.get('*/api/template/rules', () => {
         requestCount += 1
         return HttpResponse.json({
-          data: [{ key: '1', name: 'TradeCode A', desc: 'default', callNo: 1, status: 1, updatedAt: new Date().toISOString() }],
+          data: [
+            {
+              key: '1',
+              name: 'TradeCode A',
+              desc: 'default',
+              callNo: 1,
+              status: 1,
+              updatedAt: new Date().toISOString(),
+            },
+          ],
           total: 1,
           success: true,
         })
       })
     )
 
-    render(<TableQueryPage />)
+    renderPage()
 
     await waitFor(() => {
       expect(requestCount).toBe(1)
@@ -173,14 +200,23 @@ describe('TableQueryPage', () => {
       http.get('*/api/template/rules', () => {
         requestCount += 1
         return HttpResponse.json({
-          data: [{ key: '1', name: 'TradeCode A', desc: 'default', callNo: 1, status: 1, updatedAt: new Date().toISOString() }],
+          data: [
+            {
+              key: '1',
+              name: 'TradeCode A',
+              desc: 'default',
+              callNo: 1,
+              status: 1,
+              updatedAt: new Date().toISOString(),
+            },
+          ],
           total: 1,
           success: true,
         })
       })
     )
 
-    render(<TableQueryPage />)
+    renderPage()
 
     await waitFor(() => {
       expect(requestCount).toBe(1)

@@ -12,3 +12,4 @@
 - 2026-04-30（auth-route-guard测试）：组件在测试中报 `React is not defined` -> 文件使用 JSX 但未导入 React，且当前测试链路仍依赖旧 JSX 运行时兼容 -> 在组件文件补 `import React from 'react'`（并 `void React`）后恢复。
 - 2026-05-06: 在本项目运行单测应使用 `bun run test <files>`（走 rstest/jsdom），直接 `bun test <file>` 会落到 bun 默认环境导致 `window is not defined`。
 - 2026-05-24：运行 `bunx eslint` 时若报 `Cannot find package 'eslint-plugin-unused-imports'` -> 当前环境缺少该 ESLint 依赖，无法直接做 lint 校验 -> 先跑定向测试确认功能回归，后续补装依赖后再执行 ESLint。
+- 2026-05-26：`bun run dev:development` 启动时报 `Failed to start dev server` / `[HPM] Missing "target" option` -> `rsbuild.config.ts` 无条件读取 `process.env.API_PROXY_TARGET`，但 `.env.development` 未提供该变量 -> 在 `.env.development` 补 `API_PROXY_TARGET`，或在代理配置缺失时显式兜底/跳过代理。 #promote

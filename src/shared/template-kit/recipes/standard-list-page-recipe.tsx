@@ -1,12 +1,22 @@
 import { Button, Card, Form, Typography } from 'antd'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { buildListToolbarColumnSettingOptions, ListToolbarActions } from '../../components/list-toolbar-actions'
+import {
+  buildListToolbarColumnSettingOptions,
+  ListToolbarActions,
+} from '../../components/list-toolbar-actions'
+import { useTheme } from '../../contexts/theme-context'
 import { useListViewPreferences } from '../../hooks/use-list-view-preferences'
-import { VIRTUAL_SCROLL_PAGE_SIZE_THRESHOLD, useStandardPagination } from '../../hooks/use-standard-pagination'
+import {
+  VIRTUAL_SCROLL_PAGE_SIZE_THRESHOLD,
+  useStandardPagination,
+} from '../../hooks/use-standard-pagination'
 import { useCrudFormNavigation } from '../hooks'
 import type { StandardListPageSpec } from '../specs/standard-list-page-spec'
 import { buildSearchGridProps } from '../list/build-search-grid-props'
-import { buildStandardListPagination, STANDARD_LIST_TABLE_CLASS_NAME } from '../list/standard-list-pagination'
+import {
+  buildStandardListPagination,
+  STANDARD_LIST_TABLE_CLASS_NAME,
+} from '../list/standard-list-pagination'
 import { TemplateListContent } from '../list/template-list-content'
 import { TemplateListFilterForm } from '../list/template-list-filter-form'
 import { useTemplateListController } from '../list/use-template-list-controller'
@@ -33,10 +43,13 @@ export const StandardListPageRecipe = <
   TError = unknown,
 >({
   spec,
+  cardTitleOverride,
 }: {
   spec: StandardListPageSpec<TFilterValues, TRequestFilters, TResponse, TItem, TError>
+  cardTitleOverride?: React.ReactNode
 }) => {
   const [filterForm] = Form.useForm<TFilterValues>()
+  const { searchCompactLayout } = useTheme()
   const { openFormPage } = useCrudFormNavigation(spec.formRoute)
   const [total, setTotal] = useState(0)
   const paginationMode = spec.paginationMode ?? 'remote'
@@ -62,20 +75,19 @@ export const StandardListPageRecipe = <
   const transformResponse = spec.transformResponse
   const selectItems = spec.selectItems
 
-  const requestFilters = useMemo(
-    () => {
-      if (paginationMode === 'local') {
-        return filters
-      }
+  const requestFilters = useMemo(() => {
+    if (paginationMode === 'local') {
+      return filters
+    }
 
-      return buildRequestFilters?.({
+    return (
+      buildRequestFilters?.({
         filters,
         current,
         pageSize,
       }) ?? filters
-    },
-    [buildRequestFilters, current, filters, pageSize, paginationMode]
-  )
+    )
+  }, [buildRequestFilters, current, filters, pageSize, paginationMode])
 
   const handleTransformResponse = useCallback(
     (nextResponse: TResponse) => {
@@ -90,49 +102,36 @@ export const StandardListPageRecipe = <
     [paginationMode, selectItems, transformResponse]
   )
 
-  const {
-    response,
-    loading,
-    error,
-    showInitialLoading,
-    showError,
-    showEmpty,
-    showPartial,
-    load,
-  } = useTemplateListController<TRequestFilters, TResponse, TItem, TError>({
-    filters: requestFilters,
-    request: spec.request,
-    selectItems,
-    isPartial: spec.isPartial,
-    mapError: spec.mapError,
-    onError: (requestError, appliedFilters) => {
-      spec.onError?.(requestError, appliedFilters)
-    },
-    transformResponse: handleTransformResponse,
-    refreshChannel: spec.refreshChannel,
-  })
+  const { response, loading, error, showInitialLoading, showError, showEmpty, showPartial, load } =
+    useTemplateListController<TRequestFilters, TResponse, TItem, TError>({
+      filters: requestFilters,
+      request: spec.request,
+      selectItems,
+      isPartial: spec.isPartial,
+      mapError: spec.mapError,
+      onError: (requestError, appliedFilters) => {
+        spec.onError?.(requestError, appliedFilters)
+      },
+      transformResponse: handleTransformResponse,
+      refreshChannel: spec.refreshChannel,
+    })
 
   const watchedFilterValues = Form.useWatch(
     (values) => values as Partial<TFilterValues>,
     filterForm
   ) as Partial<TFilterValues> | undefined
 
-  const visibleFieldCount = useMemo(
-    () => {
-      const currentFilterValues = watchedFilterValues ?? {}
+  const visibleFieldCount = useMemo(() => {
+    const currentFilterValues = watchedFilterValues ?? {}
 
-      return (
-      spec.filterFields.filter((field) => {
-        if (!field.visibleWhen) {
-          return true
-        }
+    return spec.filterFields.filter((field) => {
+      if (!field.visibleWhen) {
+        return true
+      }
 
-        return field.visibleWhen(currentFilterValues)
-      }).length
-      )
-    },
-    [spec.filterFields, watchedFilterValues]
-  )
+      return field.visibleWhen(currentFilterValues)
+    }).length
+  }, [spec.filterFields, watchedFilterValues])
 
   const searchColProps = useMemo(() => buildSearchGridProps(visibleFieldCount), [visibleFieldCount])
 
@@ -152,19 +151,59 @@ export const StandardListPageRecipe = <
   )
 
   const defaultColumnKeys = useMemo(
-    () => columns.filter((column) => typeof column.key === 'string').map((column) => String(column.key)),
+    () =>
+      columns
+        .filter((column) => typeof column.key === 'string')
+        .map((column) => String(column.key)),
     [columns]
   )
 
-  const { tableSize, selectedColumnKeys, setTableSize, setSelectedColumnKeys } = useListViewPreferences({
+  const {
+    tableSize,
+    selectedColumnKeys,
+    columnOrder,
+    hasCustomColumnOrder,
+    setTableSize,
+    setSelectedColumnKeys,
+    setColumnOrder,
+    clearColumnOrder,
+  } = useListViewPreferences({
     tableId: spec.tableId,
     defaultColumnKeys,
     defaultDensity: 'middle',
   })
 
+  const orderedColumns = useMemo(() => {
+    if (columnOrder.length === 0) {
+      return columns
+    }
+
+    const columnMap = new Map(
+      columns
+        .filter(
+          (column): column is (typeof columns)[number] & { key: string } =>
+            typeof column.key === 'string'
+        )
+        .map((column) => [String(column.key), column])
+    )
+    const orderedVisibleColumns = columnOrder
+      .map((key) => columnMap.get(key))
+      .filter((column) => Boolean(column))
+    const orderedVisibleKeySet = new Set(orderedVisibleColumns.map((column) => String(column.key)))
+    const untouchedColumns = columns.filter(
+      (column) => typeof column.key !== 'string' || !orderedVisibleKeySet.has(String(column.key))
+    )
+
+    return [...orderedVisibleColumns, ...untouchedColumns]
+  }, [columnOrder, columns])
+
   const visibleColumns = useMemo(
-    () => columns.filter((column) => typeof column.key !== 'string' || selectedColumnKeys.includes(String(column.key))),
-    [columns, selectedColumnKeys]
+    () =>
+      orderedColumns.filter(
+        (column) =>
+          typeof column.key !== 'string' || selectedColumnKeys.includes(String(column.key))
+      ),
+    [orderedColumns, selectedColumnKeys]
   )
 
   const virtualScroll = useMemo(
@@ -183,13 +222,20 @@ export const StandardListPageRecipe = <
     resetPage()
   }
 
-  const resolvedCardTitle = spec.cardTitle && spec.cardTitle !== spec.pageTitle ? spec.cardTitle : undefined
+  const resolvedCardTitleSource = cardTitleOverride ?? spec.cardTitle
+  const resolvedCardTitle =
+    resolvedCardTitleSource && resolvedCardTitleSource !== spec.pageTitle
+      ? resolvedCardTitleSource
+      : undefined
   const responseItems = selectItems(response)
   const dataSource =
     paginationMode === 'local'
       ? responseItems.slice((current - 1) * pageSize, current * pageSize)
       : responseItems
-  const responseTotal = paginationMode === 'local' ? responseItems.length : (response as { total?: number } | null)?.total ?? 0
+  const responseTotal =
+    paginationMode === 'local'
+      ? responseItems.length
+      : ((response as { total?: number } | null)?.total ?? 0)
 
   const tableNode = spec.buildTableNode({
     columns: visibleColumns,
@@ -233,6 +279,7 @@ export const StandardListPageRecipe = <
             labelCol={searchColProps.labelItem}
             wrapperCol={searchColProps.inputItem}
             actionsColProps={searchColProps.actions}
+            compactLayout={searchCompactLayout}
             onSubmit={(values) => {
               onSubmitFilters(values)
               resetPage()
@@ -250,7 +297,11 @@ export const StandardListPageRecipe = <
         extra={
           <div className="flex flex-wrap items-center justify-end gap-2">
             {spec.createAction ? (
-              <Button type="primary" icon={spec.createAction.icon} onClick={() => openFormPage('add')}>
+              <Button
+                type="primary"
+                icon={spec.createAction.icon}
+                onClick={() => openFormPage('add')}
+              >
                 {spec.createAction.label}
               </Button>
             ) : null}
@@ -259,12 +310,15 @@ export const StandardListPageRecipe = <
               tableSize={tableSize}
               densityItems={spec.densityItems}
               onTableSizeChange={setTableSize}
+              onClearColumnSort={clearColumnOrder}
+              clearColumnSortDisabled={!hasCustomColumnOrder}
               onReload={() => {
                 void load({ showSuccess: true })
               }}
-              columnSettingOptions={buildListToolbarColumnSettingOptions(columns)}
+              columnSettingOptions={buildListToolbarColumnSettingOptions(orderedColumns)}
               selectedColumnKeys={selectedColumnKeys}
               onSelectedColumnKeysChange={setSelectedColumnKeys}
+              onColumnSettingOrderChange={setColumnOrder}
             />
           </div>
         }

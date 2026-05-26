@@ -2,9 +2,13 @@ import React from 'react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from '@rstest/core'
 import type { ColumnsType } from 'antd/es/table'
+import { ThemeProvider } from '../../contexts/theme-context'
 import { StandardListPageRecipe } from './standard-list-page-recipe'
 import type { StandardListPageSpec } from '../specs/standard-list-page-spec'
-import { ALL_DATA_PAGE_SIZE, VIRTUAL_SCROLL_PAGE_SIZE_THRESHOLD } from '../../hooks/use-standard-pagination'
+import {
+  ALL_DATA_PAGE_SIZE,
+  VIRTUAL_SCROLL_PAGE_SIZE_THRESHOLD,
+} from '../../hooks/use-standard-pagination'
 
 void React
 
@@ -59,10 +63,20 @@ type VirtualScrollSnapshot = {
   }
 }
 
+const renderWithTheme = (node: React.ReactNode) => {
+  return render(<ThemeProvider>{node}</ThemeProvider>)
+}
+
 describe('StandardListPageRecipe', () => {
   it('does not auto request on filter value change and only queries on submit', async () => {
     const requestCalls: RequestFilters[] = []
-    const spec: StandardListPageSpec<FilterValues, RequestFilters, Response, { id: number; name: string }, Error> = {
+    const spec: StandardListPageSpec<
+      FilterValues,
+      RequestFilters,
+      Response,
+      { id: number; name: string },
+      Error
+    > = {
       pageTitle: '测试列表',
       cardTitle: '测试数据',
       tableId: 'recipe-test-list',
@@ -104,10 +118,12 @@ describe('StandardListPageRecipe', () => {
             dataIndex: 'name',
           },
         ] satisfies ColumnsType<{ id: number; name: string }>,
-      buildTableNode: ({ dataSource }) => <div data-testid="table-node">{dataSource[0]?.name ?? 'empty'}</div>,
+      buildTableNode: ({ dataSource }) => (
+        <div data-testid="table-node">{dataSource[0]?.name ?? 'empty'}</div>
+      ),
     }
 
-    render(<StandardListPageRecipe spec={spec} />)
+    renderWithTheme(<StandardListPageRecipe spec={spec} />)
 
     await waitFor(() => {
       expect(requestCalls).toHaveLength(1)
@@ -139,7 +155,13 @@ describe('StandardListPageRecipe', () => {
 
   it('resets to first page when page size changes', async () => {
     const requestCalls: RequestFilters[] = []
-    const spec: StandardListPageSpec<FilterValues, RequestFilters, Response, { id: number; name: string }, Error> = {
+    const spec: StandardListPageSpec<
+      FilterValues,
+      RequestFilters,
+      Response,
+      { id: number; name: string },
+      Error
+    > = {
       pageTitle: '测试列表',
       cardTitle: '测试数据',
       tableId: 'recipe-test-list-page-size',
@@ -184,7 +206,7 @@ describe('StandardListPageRecipe', () => {
       ),
     }
 
-    render(<StandardListPageRecipe spec={spec} />)
+    renderWithTheme(<StandardListPageRecipe spec={spec} />)
 
     await waitFor(() => {
       expect(requestCalls).toHaveLength(1)
@@ -217,7 +239,13 @@ describe('StandardListPageRecipe', () => {
       showSizeChanger?: unknown
     } | null = null
 
-    const spec: StandardListPageSpec<FilterValues, RequestFilters, Response, { id: number; name: string }, Error> = {
+    const spec: StandardListPageSpec<
+      FilterValues,
+      RequestFilters,
+      Response,
+      { id: number; name: string },
+      Error
+    > = {
       pageTitle: '测试列表',
       cardTitle: '测试数据',
       tableId: 'recipe-test-list-page-size-options',
@@ -246,7 +274,7 @@ describe('StandardListPageRecipe', () => {
       },
     }
 
-    render(<StandardListPageRecipe spec={spec} />)
+    renderWithTheme(<StandardListPageRecipe spec={spec} />)
 
     await waitFor(() => {
       expect(latestPagination).not.toBeNull()
@@ -261,7 +289,13 @@ describe('StandardListPageRecipe', () => {
 
   it('should enable virtual scroll with fixed height when page size reaches threshold', async () => {
     let latestVirtualScroll: VirtualScrollSnapshot | null = null
-    const spec: StandardListPageSpec<FilterValues, RequestFilters, Response, { id: number; name: string }, Error> = {
+    const spec: StandardListPageSpec<
+      FilterValues,
+      RequestFilters,
+      Response,
+      { id: number; name: string },
+      Error
+    > = {
       pageTitle: '测试列表',
       cardTitle: '测试数据',
       tableId: 'recipe-test-list-virtual-scroll',
@@ -296,7 +330,10 @@ describe('StandardListPageRecipe', () => {
         latestVirtualScroll = virtualScroll
         return (
           <div>
-            <button type="button" onClick={() => onPageChange(2, VIRTUAL_SCROLL_PAGE_SIZE_THRESHOLD)}>
+            <button
+              type="button"
+              onClick={() => onPageChange(2, VIRTUAL_SCROLL_PAGE_SIZE_THRESHOLD)}
+            >
               enable-virtual-scroll
             </button>
           </div>
@@ -304,7 +341,7 @@ describe('StandardListPageRecipe', () => {
       },
     }
 
-    render(<StandardListPageRecipe spec={spec} />)
+    renderWithTheme(<StandardListPageRecipe spec={spec} />)
 
     await waitFor(() => {
       expect(latestVirtualScroll).not.toBeNull()
@@ -332,7 +369,13 @@ describe('StandardListPageRecipe', () => {
   })
 
   it('does not render the filter card when there are no filter fields', async () => {
-    const spec: StandardListPageSpec<FilterValues, RequestFilters, Response, { id: number; name: string }, Error> = {
+    const spec: StandardListPageSpec<
+      FilterValues,
+      RequestFilters,
+      Response,
+      { id: number; name: string },
+      Error
+    > = {
       pageTitle: '测试列表',
       cardTitle: '测试列表',
       tableId: 'recipe-test-list-without-filters',
@@ -358,7 +401,7 @@ describe('StandardListPageRecipe', () => {
       buildTableNode: ({ dataSource }) => <div>{dataSource[0]?.name ?? 'empty'}</div>,
     }
 
-    const { container } = render(<StandardListPageRecipe spec={spec} />)
+    const { container } = renderWithTheme(<StandardListPageRecipe spec={spec} />)
 
     await waitFor(() => {
       expect(screen.getByText('demo')).toBeTruthy()
@@ -372,7 +415,13 @@ describe('StandardListPageRecipe', () => {
 
   it('supports local pagination mode without sending page parameters to request', async () => {
     const requestCalls: RequestFilters[] = []
-    const spec: StandardListPageSpec<FilterValues, RequestFilters, Response, { id: number; name: string }, Error> = {
+    const spec: StandardListPageSpec<
+      FilterValues,
+      RequestFilters,
+      Response,
+      { id: number; name: string },
+      Error
+    > = {
       paginationMode: 'local',
       pageTitle: '测试列表',
       cardTitle: '测试数据',
@@ -419,7 +468,7 @@ describe('StandardListPageRecipe', () => {
       ),
     }
 
-    render(<StandardListPageRecipe spec={spec} />)
+    renderWithTheme(<StandardListPageRecipe spec={spec} />)
 
     await waitFor(() => {
       expect(requestCalls).toHaveLength(1)
@@ -434,7 +483,10 @@ describe('StandardListPageRecipe', () => {
     await waitFor(() => {
       expect(screen.getByTestId('local-page-items').textContent).toContain('item-11')
     })
-    expect(screen.getByTestId('local-page-items').textContent?.split(',')).toEqual(['item-11', 'item-12'])
+    expect(screen.getByTestId('local-page-items').textContent?.split(',')).toEqual([
+      'item-11',
+      'item-12',
+    ])
     expect(requestCalls).toHaveLength(1)
   })
 
@@ -444,7 +496,15 @@ describe('StandardListPageRecipe', () => {
     const SelectionProbe = () => {
       const [selectedCount, setSelectedCount] = React.useState(0)
       const buildRequestFilters = React.useCallback(
-        ({ filters, current, pageSize }: { filters: RequestFilters; current: number; pageSize: number }) => ({
+        ({
+          filters,
+          current,
+          pageSize,
+        }: {
+          filters: RequestFilters
+          current: number
+          pageSize: number
+        }) => ({
           ...filters,
           current,
           size: pageSize,
@@ -461,7 +521,13 @@ describe('StandardListPageRecipe', () => {
         }
       }, [])
 
-      const spec: StandardListPageSpec<FilterValues, RequestFilters, Response, { id: number; name: string }, Error> = {
+      const spec: StandardListPageSpec<
+        FilterValues,
+        RequestFilters,
+        Response,
+        { id: number; name: string },
+        Error
+      > = {
         pageTitle: '测试列表',
         cardTitle: '测试数据',
         tableId: 'recipe-test-list-selection',
@@ -474,7 +540,6 @@ describe('StandardListPageRecipe', () => {
         request,
         selectItems: (response) => response?.data ?? [],
         filterFields: [],
-        toolbarExtra: selectedCount > 0 ? <span>已选 {selectedCount} 项</span> : null,
         buildColumns: () =>
           [
             {
@@ -493,10 +558,15 @@ describe('StandardListPageRecipe', () => {
         ),
       }
 
-      return <StandardListPageRecipe spec={spec} />
+      return (
+        <StandardListPageRecipe
+          spec={spec}
+          cardTitleOverride={selectedCount > 0 ? <span>已选 {selectedCount} 项</span> : undefined}
+        />
+      )
     }
 
-    render(<SelectionProbe />)
+    renderWithTheme(<SelectionProbe />)
 
     await waitFor(() => {
       expect(requestCalls).toHaveLength(1)
@@ -509,6 +579,6 @@ describe('StandardListPageRecipe', () => {
     })
 
     expect(requestCalls).toHaveLength(1)
-    expect(screen.getByText('已选 1 项')).toBeTruthy()
+    expect(screen.getAllByText('已选 1 项')).toHaveLength(1)
   })
 })

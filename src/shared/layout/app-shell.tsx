@@ -5,11 +5,22 @@ import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   MoonOutlined,
+  SearchOutlined,
   SnippetsOutlined,
   SmileOutlined,
   SunOutlined,
 } from '@ant-design/icons'
-import { Avatar, Breadcrumb, Dropdown, Layout, Menu, Switch, message, theme, Typography } from 'antd'
+import {
+  Avatar,
+  Breadcrumb,
+  Dropdown,
+  Layout,
+  Menu,
+  Switch,
+  message,
+  theme,
+  Typography,
+} from 'antd'
 import type { MenuProps } from 'antd'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -52,7 +63,7 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
   const navigate = useNavigate()
   const location = useLocation()
   const { role, displayName, logout } = useAuth()
-  const { mode, resolvedTheme, setMode } = useTheme()
+  const { mode, resolvedTheme, searchCompactLayout, setMode, setSearchCompactLayout } = useTheme()
   const { token } = theme.useToken()
 
   const [collapsed, setCollapsed] = useState(false)
@@ -103,7 +114,13 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
       }
 
       const group = shouldUseDevGroup ? 'Dev' : getMenuGroup(route)
-      const groupIcon = shouldUseDevGroup ? <CodeOutlined /> : group === 'Template' ? <SnippetsOutlined /> : route.icon
+      const groupIcon = shouldUseDevGroup ? (
+        <CodeOutlined />
+      ) : group === 'Template' ? (
+        <SnippetsOutlined />
+      ) : (
+        route.icon
+      )
       let current = groups.get(group)
       if (!current) {
         current = { icon: groupIcon, children: [] }
@@ -139,17 +156,16 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
   const fullDisplayName = useMemo(() => normalizeDisplayName(displayName), [displayName])
   const avatarText = useMemo(() => getDisplayNameAvatarText(fullDisplayName), [fullDisplayName])
 
-  const selectedKey = location.pathname === '/' ? 'home' : selectedRoute?.key ?? 'home'
-  const activeGroupKey =
-    selectedRoute
-      ? showDevMenuGroup &&
-          selectedRoute.menuVisibility === 'dev-only' &&
-          selectedRoute.menuGroup === undefined
-        ? 'group-Dev'
-        : !isStandaloneMenuItem(selectedRoute)
-          ? `group-${getMenuGroup(selectedRoute)}`
-          : undefined
-      : undefined
+  const selectedKey = location.pathname === '/' ? 'home' : (selectedRoute?.key ?? 'home')
+  const activeGroupKey = selectedRoute
+    ? showDevMenuGroup &&
+      selectedRoute.menuVisibility === 'dev-only' &&
+      selectedRoute.menuGroup === undefined
+      ? 'group-Dev'
+      : !isStandaloneMenuItem(selectedRoute)
+        ? `group-${getMenuGroup(selectedRoute)}`
+        : undefined
+    : undefined
   const breadcrumbItems = routes.find((route) => route.path === location.pathname)?.breadcrumb ?? []
   const shouldShowBreadcrumb = breadcrumbItems.length > 0
 
@@ -229,6 +245,12 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
     },
     { type: 'divider' },
     {
+      key: 'search-compact-layout',
+      icon: <SearchOutlined />,
+      label: renderThemeItemLabel('搜索紧凑布局', searchCompactLayout),
+    },
+    { type: 'divider' },
+    {
       key: 'logout',
       icon: <LogoutOutlined />,
       label: '退出登录',
@@ -249,7 +271,16 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
     if (key === 'theme-light' || key === 'theme-dark' || key === 'theme-system') {
       const nextMode = key.replace('theme-', '') as 'light' | 'dark' | 'system'
       setMode(nextMode)
-      void message.success(`已切换到${nextMode === 'system' ? '跟随系统' : nextMode === 'dark' ? '深色模式' : '浅色模式'}`)
+      void message.success(
+        `已切换到${nextMode === 'system' ? '跟随系统' : nextMode === 'dark' ? '深色模式' : '浅色模式'}`
+      )
+      return
+    }
+
+    if (key === 'search-compact-layout') {
+      const nextEnabled = !searchCompactLayout
+      setSearchCompactLayout(nextEnabled)
+      void message.success(nextEnabled ? '已开启搜索紧凑布局' : '已关闭搜索紧凑布局')
     }
   }
 
@@ -308,7 +339,10 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
               onChange={(checked) => void handleMswSwitchChange(checked)}
             />
           )}
-          <Dropdown menu={{ items: userMenuItems, onClick: handleUserMenuClick }} placement="bottomRight">
+          <Dropdown
+            menu={{ items: userMenuItems, onClick: handleUserMenuClick }}
+            placement="bottomRight"
+          >
             <div className="flex cursor-pointer items-center gap-2">
               <Avatar size={36}>{avatarText}</Avatar>
             </div>
@@ -316,7 +350,10 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
         </div>
       </Header>
 
-      <Layout className="min-h-0 flex-1 overflow-hidden" style={{ background: token.colorBgLayout }}>
+      <Layout
+        className="min-h-0 flex-1 overflow-hidden"
+        style={{ background: token.colorBgLayout }}
+      >
         <Sider
           width={224}
           collapsible
@@ -331,7 +368,7 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
           onBreakpoint={(broken) => setCollapsed(broken)}
         >
           <Menu
-            key={`menu-${collapsed ? 'collapsed' : activeGroupKey ?? 'default'}`}
+            key={`menu-${collapsed ? 'collapsed' : (activeGroupKey ?? 'default')}`}
             className="min-h-0 flex-1 overflow-auto !border-e-0 pt-2.5 [&_.ant-menu-item-group-title]:!hidden"
             style={{ background: token.colorBgContainer }}
             theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
