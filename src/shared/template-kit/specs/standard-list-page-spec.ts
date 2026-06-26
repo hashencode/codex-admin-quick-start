@@ -5,6 +5,7 @@ import type { ColumnsType } from 'antd/es/table'
 import type { ListStateCopyContract } from '../contracts/page-state-contract'
 import type { TemplateListFilterField } from '../list/template-list-filter-form'
 import type { StandardPaginationConfig } from '../../hooks/use-standard-pagination'
+import type { PermissionKey } from '../../../infrastructure/auth/permissions'
 
 export type StandardListPageSpec<
   TFilterValues extends Record<string, unknown>,
@@ -15,6 +16,7 @@ export type StandardListPageSpec<
 > = {
   paginationMode?: 'remote' | 'local'
   pageTitle: string
+  pageTitleHidden?: boolean
   cardTitle?: string
   tableId: string
   formRoute: string
@@ -39,12 +41,14 @@ export type StandardListPageSpec<
   buildColumns: (helpers: {
     openFormPage: (mode: 'add' | 'modify' | 'readonly', resourceKey?: string) => void
     reload: () => Promise<void>
+    resolveActionColumnWidth: (baseWidth: number, maxWidth?: number) => number
   }) => ColumnsType<TItem>
   createAction?: {
     label: string
     icon?: ReactNode
+    permission?: PermissionKey
   }
-  toolbarExtra?: ReactNode
+  toolbarExtra?: ReactNode | ((helpers: { reload: () => Promise<void> }) => ReactNode)
   densityItems?: MenuProps['items']
   renderBeforeFilter?: ReactNode
   renderBetweenFilterAndContent?: ReactNode
@@ -59,6 +63,7 @@ export type StandardListPageSpec<
     selectedColumnKeys: string[]
     setTableSize: (size: 'large' | 'middle' | 'small') => void
     setSelectedColumnKeys: (keys: string[]) => void
+    onColumnSettingOrderChange?: (keys: string[]) => void
     current: number
     pageSize: number
     total: number

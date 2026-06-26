@@ -1,0 +1,74 @@
+# Legacy Page Migration Error Patterns
+
+本文记录迁移时高频出错点，用于方案评审和 PR 自检。
+
+## 1. 查询触发漂移
+
+症状：筛选项一变化就请求，或重置后分页/筛选状态不同步。
+
+处理：
+- 标准列表接入 `useTemplateListController`
+- 筛选变更只更新本地 filter state
+- 查询按钮提交后才触发请求，重置走 `resetAll`
+
+## 2. 请求竞态
+
+症状：快速切换筛选或刷新时，旧请求覆盖新请求。
+
+处理：
+- 使用模板请求控制器或 `useLatestRequest`
+- 只让最后一次请求写入页面状态
+- refresh/reload 需要明确 loading 与错误归属
+
+## 3. 重置不完整
+
+症状：表单字段已重置，但树、搜索关键字、分页、临时缓存仍保留旧值。
+
+处理：
+- 表单页使用 `useDynamicFormReset` 或显式 `resetAll`
+- 列表页重置需覆盖 filter、pagination、selection、临时状态
+- 每个复杂局部状态都要进入迁移对照清单
+
+## 4. 权限分层混乱
+
+症状：页面可进但按钮误显，或只读模式仍能触发写操作。
+
+处理：
+- 页面级权限使用 `PermissionKey`
+- 按钮级权限在 action spec 或页面逻辑中单独表达
+- `readonly` 必须 UI 禁用且行为硬阻断
+
+## 5. 操作列宽错误
+
+症状：行操作换行、表格横向跳动、更多菜单后列宽仍按全部按钮计算。
+
+处理：
+- 按 `docs/ai/list-column-width-rules.md` 计算固定列宽
+- 有“更多”聚合时，只按直出的按钮集合计算
+- recipe 内使用 `resolveActionColumnWidth` 适配表格密度
+
+## 6. 路由前缀丢失
+
+症状：从列表跳转表单后左侧菜单高亮丢失。
+
+处理：
+- 编辑/查看/新增路径使用“列表路径前缀 + 子路径”
+- `navigate`、`window.open`、表单导航 helper 的目标路径保持同前缀
+
+## 7. 复杂字段降级
+
+症状：来源页是远程搜索或树选择，新页被简化成普通输入，导致回填或提交语义变化。
+
+处理：
+- 远程搜索优先使用 `RemoteSearchSelect`
+- 树或级联选择优先使用 Ant Design 原生组件和结构化 adapter
+- 无法等价迁移时，标注 `business override`，不要沉淀为 starter 通用组件
+
+## 8. 验证只覆盖 happy path
+
+症状：类型通过但错误态、空态、权限态没有验证。
+
+处理：
+- 每个迁移页至少覆盖 happy path + 失败或边界路径
+- 涉及权限时至少点测有权限与受限账号
+- 涉及路由参数时必须覆盖非法参数态

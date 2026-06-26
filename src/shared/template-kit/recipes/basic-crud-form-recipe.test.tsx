@@ -117,7 +117,7 @@ describe('BasicCrudFormRecipe', () => {
     expect(screen.getByPlaceholderText('请输入名称')).toBeTruthy()
   })
 
-  it('calls resetAll from the unified reset action', () => {
+  it('calls resetAll from the unified reset action', async () => {
     let resetCount = 0
 
     const Demo = () => {
@@ -139,6 +139,7 @@ describe('BasicCrudFormRecipe', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: /重\s*置/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /确\s*认/ }))
     expect(resetCount).toBe(1)
   })
 })

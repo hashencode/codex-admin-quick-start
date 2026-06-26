@@ -1,4 +1,4 @@
-import { ArrowLeftOutlined } from '@ant-design/icons'
+import { ArrowLeft } from 'lucide-react'
 import { Space, Typography } from 'antd'
 import React from 'react'
 
@@ -12,9 +12,10 @@ type FormPageHeaderProps = {
 export const FormPageHeader = ({ title, onBack }: FormPageHeaderProps) => {
   return (
     <div className="flex items-center gap-2">
-      <ArrowLeftOutlined
+      <ArrowLeft
         className="ax-breadcrumb__back-icon"
-        style={{ fontSize: 24 }}
+        size={24}
+        strokeWidth={2}
         onClick={onBack}
         aria-label="返回"
       />

@@ -1,7 +1,9 @@
 import React from 'react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from '@rstest/core'
+import type { TablePaginationConfig } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
+import { AuthProvider } from '../../../infrastructure/auth/auth-context'
 import { ThemeProvider } from '../../contexts/theme-context'
 import { StandardListPageRecipe } from './standard-list-page-recipe'
 import type { StandardListPageSpec } from '../specs/standard-list-page-spec'
@@ -64,7 +66,11 @@ type VirtualScrollSnapshot = {
 }
 
 const renderWithTheme = (node: React.ReactNode) => {
-  return render(<ThemeProvider>{node}</ThemeProvider>)
+  return render(
+    <AuthProvider>
+      <ThemeProvider>{node}</ThemeProvider>
+    </AuthProvider>
+  )
 }
 
 describe('StandardListPageRecipe', () => {
@@ -234,10 +240,7 @@ describe('StandardListPageRecipe', () => {
   })
 
   it('keeps standard page-size options and disables page-size search after pagination is normalized', async () => {
-    let latestPagination: {
-      pageSizeOptions?: number[]
-      showSizeChanger?: unknown
-    } | null = null
+    const latestPaginationRef: { current: TablePaginationConfig | null } = { current: null }
 
     const spec: StandardListPageSpec<
       FilterValues,
@@ -269,7 +272,7 @@ describe('StandardListPageRecipe', () => {
           },
         ] satisfies ColumnsType<{ id: number; name: string }>,
       buildTableNode: ({ pagination }) => {
-        latestPagination = pagination
+        latestPaginationRef.current = pagination
         return <div>table</div>
       },
     }
@@ -277,9 +280,10 @@ describe('StandardListPageRecipe', () => {
     renderWithTheme(<StandardListPageRecipe spec={spec} />)
 
     await waitFor(() => {
-      expect(latestPagination).not.toBeNull()
+      expect(latestPaginationRef.current).not.toBeNull()
     })
 
+    const latestPagination = latestPaginationRef.current
     expect(latestPagination?.pageSizeOptions).toEqual([10, 20, 50, 100, ALL_DATA_PAGE_SIZE])
     expect(latestPagination?.showSizeChanger).toMatchObject({
       showSearch: false,

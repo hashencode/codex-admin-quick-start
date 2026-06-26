@@ -263,7 +263,6 @@ export const TableQueryPage = () => {
           width: ACTION_COLUMN_WIDTH,
           render: (_, record) => (
             <ListRowActions
-              maxVisibleActions={2}
               actions={[
                 {
                   key: 'view',
@@ -331,7 +330,7 @@ export const TableQueryPage = () => {
         icon: <PlusOutlined />,
       },
     }),
-    [applyDeletedRules, buildRequestFilters, deletedRuleKeys, filterFields, handleDeleteRule]
+    [applyDeletedRules, buildRequestFilters, filterFields, handleDeleteRule]
   )
 
   const cardTitleOverride =

@@ -1,14 +1,14 @@
-import { Button, Card, Form, Space, theme } from 'antd'
+import { Card, Form } from 'antd'
 import React from 'react'
 import { PageHeaderWithBack } from '../../components/form-page-header'
+import { FormSubmitToolbar } from '../../components/form-submit-toolbar'
+import { resolveFormContentWidthClassName } from '../form/form-content-width'
 import type { BasicCrudFormSpec } from '../specs/basic-crud-form-spec'
 import { TemplateFormStateGate } from '../form/template-form-state-gate'
 
 void React
 
 export const BasicCrudFormRecipe = <TValues extends object>({ spec }: { spec: BasicCrudFormSpec<TValues> }) => {
-  const { token } = theme.useToken()
-
   return (
     <TemplateFormStateGate
       parsedMode={spec.parsedMode}
@@ -25,9 +25,8 @@ export const BasicCrudFormRecipe = <TValues extends object>({ spec }: { spec: Ba
           <Form<TValues>
             form={spec.form}
             layout="vertical"
-            requiredMark={false}
             initialValues={spec.initialValues}
-            className={`mx-auto mt-2 ${spec.maxWidthClassName ?? 'max-w-[620px]'}`}
+            className={`mx-auto mt-2 ${resolveFormContentWidthClassName(spec)}`}
             disabled={spec.isReadonly || spec.saveLoading}
             onFinish={spec.onSubmit}
           >
@@ -48,22 +47,11 @@ export const BasicCrudFormRecipe = <TValues extends object>({ spec }: { spec: Ba
             {spec.renderAfterForm ?? null}
 
             {spec.modeView?.showActions ? (
-              <div
-                className="fixed right-0 bottom-0 left-0 z-[11] flex justify-center px-6 py-3 backdrop-blur-[6px] lg:left-56"
-                style={{
-                  borderTop: `1px solid ${token.colorBorderSecondary}`,
-                  background: token.colorBgElevated,
-                }}
-              >
-                <Space>
-                  <Button type="primary" htmlType="submit" loading={spec.saveLoading}>
-                    保存
-                  </Button>
-                  <Button htmlType="button" onClick={spec.onResetAll}>
-                    重置
-                  </Button>
-                </Space>
-              </div>
+              <FormSubmitToolbar
+                submitHtmlType="submit"
+                submitLoading={spec.saveLoading}
+                onReset={spec.onResetAll}
+              />
             ) : null}
           </Form>
         </Card>

@@ -8,10 +8,11 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { ColumnHeightOutlined, ReloadOutlined, SettingOutlined } from '@ant-design/icons'
+import { ColumnHeightOutlined, ReloadOutlined } from '@ant-design/icons'
 import { Button, Checkbox, Dropdown, Tooltip, theme } from 'antd'
 import type { MenuProps } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
+import { Columns3Cog } from 'lucide-react'
 import React, { type ReactNode, useId } from 'react'
 
 void React
@@ -49,6 +50,7 @@ type ListToolbarActionsProps = {
   onTableSizeChange: (size: 'small' | 'middle' | 'large') => void
   onClearColumnSort?: () => void
   clearColumnSortDisabled?: boolean
+  reloadLoading?: boolean
   onReload: () => void
   columnSettingOptions: ListToolbarColumnSettingOption[]
   selectedColumnKeys: string[]
@@ -109,6 +111,7 @@ export const ListToolbarActions = ({
   onTableSizeChange,
   onClearColumnSort,
   clearColumnSortDisabled = true,
+  reloadLoading = false,
   onReload,
   columnSettingOptions,
   selectedColumnKeys,
@@ -155,7 +158,7 @@ export const ListToolbarActions = ({
   return (
     <div className="inline-flex items-center gap-2">
       <Tooltip title="刷新">
-        <Button icon={<ReloadOutlined />} aria-label="刷新" onClick={onReload} />
+        <Button icon={<ReloadOutlined />} aria-label="刷新" loading={reloadLoading} onClick={onReload} />
       </Tooltip>
       <Dropdown
         menu={{
@@ -219,7 +222,7 @@ export const ListToolbarActions = ({
         )}
       >
         <Tooltip title="列设置">
-          <Button icon={<SettingOutlined />} aria-label="列设置" />
+          <Button icon={<Columns3Cog size={16} strokeWidth={1.8} />} aria-label="列设置" />
         </Tooltip>
       </Dropdown>
     </div>

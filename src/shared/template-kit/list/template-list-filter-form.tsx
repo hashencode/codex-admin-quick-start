@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Button, Col, DatePicker, Form, Input, Row, Select } from 'antd'
+import { Button, Col, DatePicker, Divider, Form, Input, Row, Select, TreeSelect } from 'antd'
 import type {
   ColProps,
   DatePickerProps,
@@ -9,14 +9,8 @@ import type {
   InputProps,
   RowProps,
   SelectProps,
+  TreeSelectProps,
 } from 'antd'
-
-export const DEFAULT_TEMPLATE_LIST_FILTER_ROW_GUTTER: RowProps['gutter'] = [
-  { xs: 8, sm: 12, md: 16, lg: 16, xl: 16, xxl: 16 },
-  { xs: 8, sm: 10, md: 12, lg: 12, xl: 12, xxl: 12 },
-]
-
-const COMPACT_INPUT_WIDTH = '220px'
 
 type FilterFieldName<TValues> = Extract<keyof TValues, string>
 
@@ -27,6 +21,7 @@ export type TemplateListFilterOption = {
 
 const POPUP_WIDTH_TRIGGER_TEXT_LENGTH = 10
 const POPUP_WIDTH_FOR_LONG_OPTION = 300
+const COMPACT_INPUT_WIDTH = '220px'
 
 const getOptionLabelTextLength = (label: React.ReactNode): number => {
   if (typeof label === 'string') {
@@ -77,6 +72,13 @@ type TemplateListDateField<TValues extends Record<string, unknown>> =
     datePickerProps?: DatePickerProps
   }
 
+type TemplateListDateRangeField<TValues extends Record<string, unknown>> =
+  TemplateListFilterFieldBase<TValues> & {
+    type: 'date-range'
+    name: FilterFieldName<TValues>
+    datePickerProps?: React.ComponentProps<typeof DatePicker.RangePicker>
+  }
+
 type TemplateListSelectField<TValues extends Record<string, unknown>> =
   TemplateListFilterFieldBase<TValues> & {
     type: 'select'
@@ -91,16 +93,30 @@ type TemplateListSelectField<TValues extends Record<string, unknown>> =
     onLoadError?: (error: unknown) => void
   }
 
+type TemplateListTreeSelectField<TValues extends Record<string, unknown>> =
+  TemplateListFilterFieldBase<TValues> & {
+    type: 'tree-select'
+    name: FilterFieldName<TValues>
+    treeSelectProps?: TreeSelectProps
+  }
+
 type TemplateListCustomField<TValues extends Record<string, unknown>> =
   TemplateListFilterFieldBase<TValues> & {
     type: 'custom'
-    render: (context: { values: Partial<TValues>; form: FormInstance<TValues> }) => React.ReactNode
+    render: (context: {
+      values: Partial<TValues>
+      form: FormInstance<TValues>
+      labelCol?: ColProps
+      wrapperCol?: ColProps
+    }) => React.ReactNode
   }
 
 export type TemplateListFilterField<TValues extends Record<string, unknown>> =
   | TemplateListInputField<TValues>
   | TemplateListDateField<TValues>
+  | TemplateListDateRangeField<TValues>
   | TemplateListSelectField<TValues>
+  | TemplateListTreeSelectField<TValues>
   | TemplateListCustomField<TValues>
 
 type TemplateListFilterFormProps<TValues extends Record<string, unknown>> = {
@@ -118,7 +134,16 @@ type TemplateListFilterFormProps<TValues extends Record<string, unknown>> = {
   compactLayout?: boolean
   submitText?: string
   resetText?: string
+  submitLoading?: boolean
+  extraActions?: React.ReactNode
+  extraActionsPlacement?: 'after-primary-actions' | 'before-primary-actions'
+  extraActionsDivider?: boolean
 }
+
+export const DEFAULT_TEMPLATE_LIST_FILTER_ROW_GUTTER: RowProps['gutter'] = [
+  { xs: 8, sm: 12, md: 16, lg: 16, xl: 16, xxl: 16 },
+  { xs: 8, sm: 10, md: 12, lg: 12, xl: 12, xxl: 12 },
+]
 
 const buildFieldContainer = (
   compactLayout: boolean,
@@ -147,6 +172,90 @@ const buildFormItemLayout = (
   }
 }
 
+const TemplateListFilterFieldNode = <TValues extends Record<string, unknown>>({
+  field,
+  form,
+  values,
+  defaultColProps,
+  labelCol,
+  wrapperCol,
+  compactLayout,
+}: {
+  field: TemplateListFilterField<TValues>
+  form: FormInstance<TValues>
+  values: Partial<TValues>
+  defaultColProps: ColProps
+  labelCol?: ColProps
+  wrapperCol?: ColProps
+  compactLayout: boolean
+}) => {
+  const visible = field.visibleWhen ? field.visibleWhen(values) : true
+
+  const colProps = field.colProps ?? defaultColProps
+  if (!visible) {
+    return null
+  }
+
+  if (field.type === 'custom') {
+    return buildFieldContainer(
+      compactLayout,
+      colProps,
+      field.render({ values, form, labelCol, wrapperCol })
+    )
+  }
+
+  const disabled = field.disabledWhen ? field.disabledWhen(values) : false
+
+  if (field.type === 'select') {
+    return (
+      <TemplateListSelectFilterFieldNode
+        field={field}
+        values={values}
+        disabled={disabled}
+        colProps={colProps}
+        labelCol={labelCol}
+        wrapperCol={wrapperCol}
+        compactLayout={compactLayout}
+      />
+    )
+  }
+
+  const layout = buildFormItemLayout(compactLayout, labelCol, wrapperCol)
+
+  return buildFieldContainer(
+    compactLayout,
+    colProps,
+    <Form.Item<TValues>
+      label={field.label}
+      name={field.name as never}
+      className="!mb-0 !mr-0"
+      labelAlign={compactLayout ? 'left' : 'right'}
+      {...layout}
+      {...field.formItemProps}
+    >
+      {field.type === 'input' ? (
+        <Input allowClear className="!w-full" disabled={disabled} {...field.inputProps} />
+      ) : field.type === 'tree-select' ? (
+        <TreeSelect
+          allowClear
+          className="!w-full"
+          disabled={disabled}
+          {...field.treeSelectProps}
+        />
+      ) : field.type === 'date-range' ? (
+        <DatePicker.RangePicker
+          allowClear
+          className="!w-full"
+          disabled={disabled}
+          {...field.datePickerProps}
+        />
+      ) : (
+        <DatePicker allowClear className="!w-full" disabled={disabled} {...field.datePickerProps} />
+      )}
+    </Form.Item>
+  )
+}
+
 const TemplateListSelectFilterFieldNode = <TValues extends Record<string, unknown>>({
   field,
   values,
@@ -167,6 +276,7 @@ const TemplateListSelectFilterFieldNode = <TValues extends Record<string, unknow
   const [dynamicOptions, setDynamicOptions] = useState<TemplateListFilterOption[]>([])
   const optionsLoader = field.optionsLoader
   const onLoadError = field.onLoadError
+  const selectProps = field.selectProps
   const dependencyValues = useMemo(() => {
     if (!field.dependsOn || field.dependsOn.length === 0) {
       return {} as Partial<TValues>
@@ -221,8 +331,21 @@ const TemplateListSelectFilterFieldNode = <TValues extends Record<string, unknow
   const options = field.optionsLoader ? dynamicOptions : (field.options ?? [])
   const popupMatchSelectWidth = resolveSelectPopupMatchWidthByOptions(
     options,
-    field.selectProps?.popupMatchSelectWidth
+    selectProps?.popupMatchSelectWidth
   )
+  const mergedSelectProps = useMemo(() => {
+    if (selectProps?.filterOption !== false || typeof selectProps.onSearch !== 'function') {
+      return selectProps
+    }
+
+    return {
+      ...selectProps,
+      onClear: (...args: Parameters<NonNullable<SelectProps['onClear']>>) => {
+        selectProps.onSearch?.('')
+        selectProps.onClear?.(...args)
+      },
+    } satisfies SelectProps
+  }, [selectProps])
   const layout = buildFormItemLayout(compactLayout, labelCol, wrapperCol)
 
   return buildFieldContainer(
@@ -242,74 +365,8 @@ const TemplateListSelectFilterFieldNode = <TValues extends Record<string, unknow
         disabled={disabled}
         options={options}
         popupMatchSelectWidth={popupMatchSelectWidth}
-        {...field.selectProps}
+        {...mergedSelectProps}
       />
-    </Form.Item>
-  )
-}
-
-const TemplateListFilterFieldNode = <TValues extends Record<string, unknown>>({
-  field,
-  form,
-  values,
-  defaultColProps,
-  labelCol,
-  wrapperCol,
-  compactLayout,
-}: {
-  field: TemplateListFilterField<TValues>
-  form: FormInstance<TValues>
-  values: Partial<TValues>
-  defaultColProps: ColProps
-  labelCol?: ColProps
-  wrapperCol?: ColProps
-  compactLayout: boolean
-}) => {
-  const visible = field.visibleWhen ? field.visibleWhen(values) : true
-
-  const colProps = field.colProps ?? defaultColProps
-  if (!visible) {
-    return null
-  }
-
-  if (field.type === 'custom') {
-    return buildFieldContainer(compactLayout, colProps, field.render({ values, form }))
-  }
-
-  const disabled = field.disabledWhen ? field.disabledWhen(values) : false
-
-  if (field.type === 'select') {
-    return (
-      <TemplateListSelectFilterFieldNode
-        field={field}
-        values={values}
-        disabled={disabled}
-        colProps={colProps}
-        labelCol={labelCol}
-        wrapperCol={wrapperCol}
-        compactLayout={compactLayout}
-      />
-    )
-  }
-
-  const layout = buildFormItemLayout(compactLayout, labelCol, wrapperCol)
-
-  return buildFieldContainer(
-    compactLayout,
-    colProps,
-    <Form.Item<TValues>
-      label={field.label}
-      name={field.name as never}
-      className="!mb-0 !mr-0"
-      labelAlign={compactLayout ? 'left' : 'right'}
-      {...layout}
-      {...field.formItemProps}
-    >
-      {field.type === 'input' ? (
-        <Input allowClear className="!w-full" disabled={disabled} {...field.inputProps} />
-      ) : (
-        <DatePicker className="!w-full" disabled={disabled} {...field.datePickerProps} />
-      )}
     </Form.Item>
   )
 }
@@ -329,16 +386,47 @@ export const TemplateListFilterForm = <TValues extends Record<string, unknown>>(
   compactLayout = false,
   submitText = '查询',
   resetText = '重置',
+  submitLoading = false,
+  extraActions,
+  extraActionsPlacement = 'after-primary-actions',
+  extraActionsDivider = false,
 }: TemplateListFilterFormProps<TValues>) => {
   const values =
     (Form.useWatch((currentValues) => currentValues as Partial<TValues>, form) as
       | Partial<TValues>
       | undefined) ?? {}
+  const resolvedExtraActions = extraActions ? <div className="shrink-0">{extraActions}</div> : null
+  const resolvedPrimaryActions = (
+    <>
+      <Button className="shrink-0" htmlType="button" onClick={onReset}>
+        {resetText}
+      </Button>
+      <Button className="shrink-0" type="primary" htmlType="submit" loading={submitLoading}>
+        {submitText}
+      </Button>
+    </>
+  )
+  const resolvedActions = resolvedExtraActions ? (
+    extraActionsPlacement === 'before-primary-actions' ? (
+      <>
+        {resolvedExtraActions}
+        {extraActionsDivider ? <Divider orientation="vertical" className="!mx-0 !h-5" /> : null}
+        {resolvedPrimaryActions}
+      </>
+    ) : (
+      <>
+        {resolvedPrimaryActions}
+        {resolvedExtraActions}
+      </>
+    )
+  ) : (
+    resolvedPrimaryActions
+  )
 
   return (
     <Form<TValues>
       form={form}
-      layout={compactLayout ? 'horizontal' : 'inline'}
+      layout="inline"
       className="w-full"
       {...formProps}
       onFinish={onSubmit}
@@ -346,61 +434,36 @@ export const TemplateListFilterForm = <TValues extends Record<string, unknown>>(
         onValuesChange?.(allValues as TValues)
       }}
     >
-      {compactLayout ? (
-        <div className="flex w-full flex-wrap items-start gap-x-4 gap-y-3">
-          {fields.map((field, index) => (
-            <TemplateListFilterFieldNode
-              key={field.key ?? `template-list-filter-field-${index}`}
-              field={field}
-              form={form}
-              values={values}
-              defaultColProps={fieldColProps}
-              labelCol={labelCol}
-              wrapperCol={wrapperCol}
-              compactLayout
-            />
-          ))}
+      <Row
+        className={compactLayout ? 'w-full gap-x-4 gap-y-3' : 'w-full'}
+        gutter={compactLayout ? undefined : rowGutter}
+      >
+        {fields.map((field, index) => (
+          <TemplateListFilterFieldNode
+            key={field.key ?? `template-list-filter-field-${index}`}
+            field={field}
+            form={form}
+            values={values}
+            defaultColProps={fieldColProps}
+            labelCol={labelCol}
+            wrapperCol={wrapperCol}
+            compactLayout={compactLayout}
+          />
+        ))}
+        {compactLayout ? (
           <div className="ml-auto shrink-0">
             <Form.Item className="!mb-0 !mr-0">
-              <div className="flex justify-end gap-2">
-                <Button htmlType="button" onClick={onReset}>
-                  {resetText}
-                </Button>
-                <Button type="primary" htmlType="submit">
-                  {submitText}
-                </Button>
-              </div>
+              <div className="flex justify-end gap-2">{resolvedActions}</div>
             </Form.Item>
           </div>
-        </div>
-      ) : (
-        <Row className="w-full" gutter={rowGutter}>
-          {fields.map((field, index) => (
-            <TemplateListFilterFieldNode
-              key={field.key ?? `template-list-filter-field-${index}`}
-              field={field}
-              form={form}
-              values={values}
-              defaultColProps={fieldColProps}
-              labelCol={labelCol}
-              wrapperCol={wrapperCol}
-              compactLayout={false}
-            />
-          ))}
+        ) : (
           <Col {...actionsColProps}>
             <Form.Item className="!mb-0 !mr-0">
-              <div className="flex justify-end gap-2">
-                <Button htmlType="button" onClick={onReset}>
-                  {resetText}
-                </Button>
-                <Button type="primary" htmlType="submit">
-                  {submitText}
-                </Button>
-              </div>
+              <div className="flex justify-end gap-2">{resolvedActions}</div>
             </Form.Item>
           </Col>
-        </Row>
-      )}
+        )}
+      </Row>
     </Form>
   )
 }

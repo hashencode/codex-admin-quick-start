@@ -45,6 +45,9 @@ recipes:
       - src/pages/templates/list/api.ts
     optionalPieces:
       - src/shared/components/query-state-block.tsx
+      - src/shared/components/list-toolbar-actions.tsx
+      - src/shared/components/list-search-settings-dropdown.tsx
+      - src/shared/hooks/use-list-auto-refresh.ts
     buildSteps:
       - 先确认是否满足 docs/ai/page-guardrail-recipes.md 的标准列表页接入条件
       - 页面通过 StandardListPageSpec 接入 StandardListPageRecipe，禁止直接散装拼装 controller 与状态区
@@ -53,6 +56,28 @@ recipes:
       - 用控制器串联 filter + table + pagination
       - 处理 partial/empty/error 展示
       - 补测试（控制器 + 页面渲染）
+
+  - id: modal-list-standard
+    name: 弹窗内轻量列表
+    appliesTo:
+      - 弹窗选择列表
+      - 弹窗内分页查询结果
+      - 不需要独立路由的辅助列表
+    routePattern: none
+    chooseTemplate: src/shared/template-kit/recipes/modal-list-page-recipe.tsx
+    requiredPieces:
+      - src/shared/template-kit/specs/standard-list-page-spec.ts
+      - src/shared/template-kit/recipes/modal-list-page-recipe.tsx
+      - src/shared/template-kit/list/use-template-list-controller.ts
+      - src/shared/template-kit/list/template-list-filter-form.tsx
+      - src/shared/template-kit/list/template-list-content.tsx
+      - src/shared/hooks/use-standard-pagination.ts
+    buildSteps:
+      - 先确认列表不需要整页路由、菜单高亮和页面级标题
+      - 通过 StandardListPageSpec 接入 ModalListPageRecipe
+      - 保持筛选、分页、空态、错误态与标准列表一致
+      - 仅保留弹窗场景必要操作，复杂状态机标记为 business override
+      - 补测试（筛选提交、分页、空态或错误态）
 
   - id: form-three-mode
     name: 三态表单页（add/modify/readonly）
@@ -144,6 +169,8 @@ recipes:
 decisionTree:
   - if: "需求关键词包含 列表/筛选/分页"
     thenRecipe: list-query-standard
+  - if: "需求关键词包含 弹窗列表/选择列表/弹窗分页"
+    thenRecipe: modal-list-standard
   - if: "需求关键词包含 新建/编辑/详情同构"
     thenRecipe: form-three-mode
   - if: "需求关键词包含 分步/多阶段/步骤条"

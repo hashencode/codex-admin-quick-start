@@ -6,9 +6,15 @@ type UseLatestRequestOptions<TData, TArgs extends unknown[], TError> = {
   onError?: (error: TError, args: TArgs) => void
 }
 
+type UseLatestRequestRunResult<TData, TError> =
+  | { status: 'success'; data: TData }
+  | { status: 'error'; error: TError }
+  | { status: 'ignored' }
+
 type UseLatestRequestResult<TData, TArgs extends unknown[], TError> = {
   loading: boolean
   error: TError | null
+  runWithResult: (...args: TArgs) => Promise<UseLatestRequestRunResult<TData, TError>>
   run: (...args: TArgs) => Promise<TData | undefined>
   clearError: () => void
 }
@@ -41,8 +47,8 @@ export const useLatestRequest = <TData, TArgs extends unknown[] = [], TError = u
     setError(null)
   }, [])
 
-  const run = useCallback(
-    async (...args: TArgs): Promise<TData | undefined> => {
+  const runWithResult = useCallback(
+    async (...args: TArgs): Promise<UseLatestRequestRunResult<TData, TError>> => {
       const requestId = requestIdRef.current + 1
       requestIdRef.current = requestId
       setLoading(true)
@@ -51,12 +57,16 @@ export const useLatestRequest = <TData, TArgs extends unknown[] = [], TError = u
       try {
         const response = await requestRef.current(...args)
         if (requestId !== requestIdRef.current) {
-          return undefined
+          return { status: 'ignored' }
         }
-        return response
+
+        return {
+          status: 'success',
+          data: response,
+        }
       } catch (requestError) {
         if (requestId !== requestIdRef.current) {
-          return undefined
+          return { status: 'ignored' }
         }
 
         const normalizedError = mapErrorRef.current
@@ -64,7 +74,10 @@ export const useLatestRequest = <TData, TArgs extends unknown[] = [], TError = u
           : (requestError as TError)
         setError(normalizedError)
         onErrorRef.current?.(normalizedError, args)
-        return undefined
+        return {
+          status: 'error',
+          error: normalizedError,
+        }
       } finally {
         if (requestId === requestIdRef.current) {
           setLoading(false)
@@ -74,9 +87,22 @@ export const useLatestRequest = <TData, TArgs extends unknown[] = [], TError = u
     []
   )
 
+  const run = useCallback(
+    async (...args: TArgs): Promise<TData | undefined> => {
+      const result = await runWithResult(...args)
+      if (result.status !== 'success') {
+        return undefined
+      }
+
+      return result.data
+    },
+    [runWithResult]
+  )
+
   return {
     loading,
     error,
+    runWithResult,
     run,
     clearError,
   }

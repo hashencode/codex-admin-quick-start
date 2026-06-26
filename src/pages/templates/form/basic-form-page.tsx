@@ -264,7 +264,6 @@ export const BasicFormPage = () => {
       resetFormValues,
       saveLoading,
       submitFormValues,
-      isReadonly,
       token.colorPrimary,
       token.colorTextTertiary,
     ]

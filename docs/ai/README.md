@@ -15,9 +15,15 @@
 
 ## 列表 / 表单迁移规则
 
+- [legacy-page-migration-workflow.md](./legacy-page-migration-workflow.md)
+  - 从其他后台迁移页面时的执行顺序与取舍规则
 - [list-migration-rules.md](./list-migration-rules.md)
 - [form-migration-rules.md](./form-migration-rules.md)
 - [list-action-guidelines.md](./list-action-guidelines.md)
+- [list-column-width-rules.md](./list-column-width-rules.md)
+  - 列表操作列固定宽度计算规则
+- [legacy-page-migration-error-patterns.md](./legacy-page-migration-error-patterns.md)
+  - 迁移高频错误模式与修复方向
 
 ## 旧页迁移资产
 
@@ -31,7 +37,8 @@
 ## 推荐使用顺序
 
 1. 先读 [ai-rules.md](./ai-rules.md)
-2. 做旧页迁移时，先看 [legacy-page-migration-checklist.md](./legacy-page-migration-checklist.md)
-3. 提 PR 前，用 [legacy-page-migration-pr-self-check.md](./legacy-page-migration-pr-self-check.md)
-4. reviewer 快速扫，用 [legacy-page-migration-pr-self-check-lite.md](./legacy-page-migration-pr-self-check-lite.md)
-
+2. 做旧页迁移时，先看 [legacy-page-migration-workflow.md](./legacy-page-migration-workflow.md)
+3. 按页面类型阅读 [list-migration-rules.md](./list-migration-rules.md) 或 [form-migration-rules.md](./form-migration-rules.md)
+4. 落地前用 [legacy-page-migration-checklist.md](./legacy-page-migration-checklist.md)
+5. 提 PR 前，用 [legacy-page-migration-pr-self-check.md](./legacy-page-migration-pr-self-check.md)
+6. reviewer 快速扫，用 [legacy-page-migration-pr-self-check-lite.md](./legacy-page-migration-pr-self-check-lite.md)

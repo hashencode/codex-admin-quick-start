@@ -22,7 +22,7 @@ import {
   Typography,
 } from 'antd'
 import type { MenuProps } from 'antd'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../infrastructure/auth/use-auth'
 import { hasPermission } from '../../infrastructure/auth/permissions'
@@ -35,6 +35,8 @@ import { useTheme } from '../contexts/theme-context'
 import { getDisplayNameAvatarText, normalizeDisplayName } from '../utils/display-name'
 
 const { Header, Content, Sider } = Layout
+const APP_SHELL_SIDER_WIDTH = 224
+const APP_SHELL_COLLAPSED_WIDTH = 80
 
 type RouteContract = {
   key: string
@@ -168,6 +170,13 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
     : undefined
   const breadcrumbItems = routes.find((route) => route.path === location.pathname)?.breadcrumb ?? []
   const shouldShowBreadcrumb = breadcrumbItems.length > 0
+  const appShellStyle = useMemo<CSSProperties & Record<'--app-shell-sider-offset', string>>(
+    () => ({
+      background: token.colorBgLayout,
+      '--app-shell-sider-offset': `${collapsed ? APP_SHELL_COLLAPSED_WIDTH : APP_SHELL_SIDER_WIDTH}px`,
+    }),
+    [collapsed, token.colorBgLayout]
+  )
 
   const handleLogout = () => {
     logout()
@@ -309,7 +318,7 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
   }
 
   return (
-    <Layout className="h-screen overflow-hidden" style={{ background: token.colorBgLayout }}>
+    <Layout className="h-screen overflow-hidden" style={appShellStyle}>
       <Header
         className="flex h-14 items-center justify-between gap-3 px-5 pl-4 shadow-none"
         style={{
@@ -355,7 +364,7 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
         style={{ background: token.colorBgLayout }}
       >
         <Sider
-          width={224}
+          width={APP_SHELL_SIDER_WIDTH}
           collapsible
           collapsed={collapsed}
           trigger={null}

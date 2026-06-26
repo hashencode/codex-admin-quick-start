@@ -1,6 +1,7 @@
 import { message } from 'antd'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
+import { useListAutoRefresh } from '../../hooks/use-list-auto-refresh'
 import { useLatestRequest } from '../hooks/use-latest-request'
 import { useListRefreshChannel } from '../hooks/use-list-refresh-channel'
 import { useQueryViewState } from '../hooks/use-query-view-state'
@@ -19,6 +20,7 @@ type UseTemplateListControllerOptions<TFilter, TResponse, TItem, TError> = {
   onError?: (error: TError, filters: TFilter) => void
   transformResponse?: (response: TResponse) => TResponse
   refreshChannel?: RefreshChannelConfig
+  enableAutoRefresh?: boolean
 }
 
 type UseTemplateListControllerResult<TResponse, TItem, TError> = {
@@ -34,6 +36,7 @@ type UseTemplateListControllerResult<TResponse, TItem, TError> = {
   load: (options?: {
     showSuccess?: boolean
     transformResponse?: (response: TResponse) => TResponse
+    minimumLoadingMs?: number
   }) => Promise<void>
 }
 
@@ -46,6 +49,7 @@ export const useTemplateListController = <TFilter, TResponse, TItem, TError = un
   onError,
   transformResponse,
   refreshChannel,
+  enableAutoRefresh = true,
 }: UseTemplateListControllerOptions<
   TFilter,
   TResponse,
@@ -53,11 +57,13 @@ export const useTemplateListController = <TFilter, TResponse, TItem, TError = un
   TError
 >): UseTemplateListControllerResult<TResponse, TItem, TError> => {
   const [response, setResponse] = useState<TResponse | null>(null)
+  const [extendedLoading, setExtendedLoading] = useState(false)
   const transformResponseRef = useRef(transformResponse)
+  const activeLoadIdRef = useRef(0)
   const {
     loading,
     error,
-    run: runRequest,
+    runWithResult: runRequest,
   } = useLatestRequest<TResponse, [TFilter], TError>({
     request,
     mapError,
@@ -74,9 +80,46 @@ export const useTemplateListController = <TFilter, TResponse, TItem, TError = un
     async (options?: {
       showSuccess?: boolean
       transformResponse?: (response: TResponse) => TResponse
+      minimumLoadingMs?: number
     }) => {
-      const nextResponse = await runRequest(filters)
-      if (!nextResponse) {
+      const loadId = activeLoadIdRef.current + 1
+      activeLoadIdRef.current = loadId
+      const minimumLoadingMs = options?.minimumLoadingMs ?? 0
+      const shouldExtendLoading = minimumLoadingMs > 0
+      const requestStartedAt = Date.now()
+
+      if (shouldExtendLoading) {
+        setExtendedLoading(true)
+      }
+
+      const settleExtendedLoading = async () => {
+        if (!shouldExtendLoading) {
+          return
+        }
+
+        const elapsed = Date.now() - requestStartedAt
+        const remaining = minimumLoadingMs - elapsed
+        if (remaining > 0) {
+          await new Promise((resolve) => {
+            setTimeout(resolve, remaining)
+          })
+        }
+
+        if (activeLoadIdRef.current === loadId) {
+          setExtendedLoading(false)
+        }
+      }
+
+      const requestResult = await runRequest(filters)
+      if (requestResult.status !== 'success') {
+        await settleExtendedLoading()
+        return
+      }
+
+      const nextResponse = requestResult.data
+      if (nextResponse == null) {
+        setResponse(null)
+        await settleExtendedLoading()
         return
       }
 
@@ -85,6 +128,7 @@ export const useTemplateListController = <TFilter, TResponse, TItem, TError = un
         transformResponseRef.current?.(nextResponse) ??
         nextResponse
       setResponse(applied)
+      await settleExtendedLoading()
 
       if (options?.showSuccess) {
         void message.success('刷新成功')
@@ -103,9 +147,18 @@ export const useTemplateListController = <TFilter, TResponse, TItem, TError = un
       : undefined,
   })
 
+  useListAutoRefresh({
+    onRefresh: enableAutoRefresh
+      ? () => {
+          void load()
+        }
+      : undefined,
+  })
+
   const data = selectItems(response)
+  const visibleLoading = loading || extendedLoading
   const { showInitialLoading, showError, showEmpty, showPartial } = useQueryViewState({
-    loading,
+    loading: visibleLoading,
     hasData: Boolean(response),
     isEmpty: data.length === 0,
     hasError: Boolean(error),
@@ -116,7 +169,7 @@ export const useTemplateListController = <TFilter, TResponse, TItem, TError = un
     response,
     setResponse,
     data,
-    loading,
+    loading: visibleLoading,
     error,
     showInitialLoading,
     showError,

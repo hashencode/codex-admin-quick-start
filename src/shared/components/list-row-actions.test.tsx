@@ -45,17 +45,24 @@ describe('ListRowActions', () => {
     expect(container.querySelectorAll('.ant-divider-vertical').length).toBe(1)
   })
 
-  it('moves overflow actions into more popover', async () => {
+  it('moves overflow actions into more menu', async () => {
     const actions: ListRowActionSpec[] = [
       { key: 'view', label: '查看', onClick: () => undefined },
       { key: 'edit', label: '修改', onClick: () => undefined },
+      { key: 'copy', label: '复制', onClick: () => undefined },
+      { key: 'disable', label: '禁用', onClick: () => undefined },
       { key: 'delete', label: '删除', onClick: () => undefined },
     ]
 
-    render(<ListRowActions actions={actions} maxVisibleActions={2} />)
+    render(<ListRowActions actions={actions} />)
 
-    fireEvent.click(screen.getByRole('button', { name: '更多' }))
-    expect(await screen.findByRole('button', { name: '删除' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '查看' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '修改' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '复制' })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: '更多操作' }))
+    expect(await screen.findByText('禁用')).toBeTruthy()
+    expect(await screen.findByText('删除')).toBeTruthy()
   })
 
   it('renders link actions with href metadata', () => {
@@ -114,17 +121,32 @@ describe('ListRowActions', () => {
         render: <button type="button">自定义直出</button>,
       },
       {
+        key: 'view',
+        label: '查看',
+        onClick: () => undefined,
+      },
+      {
+        key: 'edit',
+        label: '编辑',
+        onClick: () => undefined,
+      },
+      {
+        key: 'disable',
+        label: '禁用',
+        onClick: () => undefined,
+      },
+      {
         key: 'custom-overflow',
         label: '自定义更多',
         render: <button type="button">自定义更多</button>,
       },
     ]
 
-    render(<ListRowActions actions={actions} maxVisibleActions={1} />)
+    render(<ListRowActions actions={actions} />)
 
     expect(screen.getByRole('button', { name: '自定义直出' })).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: '更多' }))
+    fireEvent.click(screen.getByRole('button', { name: '更多操作' }))
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: '自定义更多' })).toBeTruthy()

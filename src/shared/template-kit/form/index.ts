@@ -1,6 +1,12 @@
 export { useTemplateFormController } from './use-template-form-controller'
+export { useDynamicFormReset } from './use-dynamic-form-reset'
 export { TemplateFormStateGate } from './template-form-state-gate'
+export {
+  FORM_CARD_BODY_WIDTH_CLASS_NAME,
+  FORM_CONTENT_WIDTH_CLASS_NAME,
+  resolveFormContentWidthClassName,
+} from './form-content-width'
 export { BasicCrudFormRecipe } from '../recipes/basic-crud-form-recipe'
 export { StepFormRecipe } from '../recipes/step-form-recipe'
-export type { BasicCrudFormSpec } from '../specs/basic-crud-form-spec'
+export type { BasicCrudFormSpec, FormContentWidthPreset } from '../specs/basic-crud-form-spec'
 export type { StepFormSpec } from '../specs/step-form-spec'

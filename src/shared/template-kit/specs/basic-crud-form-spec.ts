@@ -5,6 +5,8 @@ import type { FormModeViewModel, ParsedFormMode } from '../../../routes/form-rou
 import type { FormStateCopyContract } from '../contracts/page-state-contract'
 import type { ResetAllHandler } from '../contracts/reset-all-contract'
 
+export type FormContentWidthPreset = 'compact' | 'wide' | 'full'
+
 export type BasicCrudFormSpec<TValues extends object> = {
   parsedMode: ParsedFormMode
   modeView: FormModeViewModel | null
@@ -16,6 +18,7 @@ export type BasicCrudFormSpec<TValues extends object> = {
   form: FormInstance<TValues>
   initialValues: Partial<TValues>
   title: string
+  contentWidthPreset?: FormContentWidthPreset
   maxWidthClassName?: string
   stateCopy: FormStateCopyContract
   onBackToList: () => void

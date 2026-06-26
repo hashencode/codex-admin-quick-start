@@ -13,6 +13,7 @@ void React
 
 export const THEME_STORAGE_KEY = 'admin-theme-mode'
 export const SEARCH_COMPACT_LAYOUT_STORAGE_KEY = 'admin-search-compact-layout'
+export const LIST_AUTO_REFRESH_STORAGE_KEY = 'admin-list-auto-refresh-enabled'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 type ResolvedTheme = 'light' | 'dark'
@@ -21,8 +22,10 @@ type ThemeContextValue = {
   mode: ThemeMode
   resolvedTheme: ResolvedTheme
   searchCompactLayout: boolean
+  listAutoRefreshEnabled: boolean
   setMode: (mode: ThemeMode) => void
   setSearchCompactLayout: (enabled: boolean) => void
+  setListAutoRefreshEnabled: (enabled: boolean) => void
   toggleTheme: () => void
 }
 
@@ -33,8 +36,10 @@ const DEFAULT_THEME_CONTEXT_VALUE: ThemeContextValue = {
   mode: FALLBACK_MODE,
   resolvedTheme: 'light',
   searchCompactLayout: false,
+  listAutoRefreshEnabled: false,
   setMode: noop,
   setSearchCompactLayout: noop,
+  setListAutoRefreshEnabled: noop,
   toggleTheme: noop,
 }
 
@@ -76,11 +81,26 @@ const getStoredSearchCompactLayout = (): boolean => {
   }
 }
 
+const getStoredListAutoRefreshEnabled = (): boolean => {
+  if (typeof window === 'undefined') {
+    return false
+  }
+
+  try {
+    return window.localStorage.getItem(LIST_AUTO_REFRESH_STORAGE_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
 export const ThemeProvider = ({ children }: PropsWithChildren) => {
   const [mode, setMode] = useState<ThemeMode>(getStoredMode)
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme)
   const [searchCompactLayout, setSearchCompactLayout] = useState<boolean>(
     getStoredSearchCompactLayout
+  )
+  const [listAutoRefreshEnabled, setListAutoRefreshEnabled] = useState<boolean>(
+    getStoredListAutoRefreshEnabled
   )
 
   const resolvedTheme = mode === 'system' ? systemTheme : mode
@@ -121,6 +141,14 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
     }
   }, [searchCompactLayout])
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LIST_AUTO_REFRESH_STORAGE_KEY, String(listAutoRefreshEnabled))
+    } catch {
+      // Ignore storage failures and keep runtime UI preference state available.
+    }
+  }, [listAutoRefreshEnabled])
+
   const toggleTheme = useCallback(() => {
     setMode((currentMode) => {
       const currentResolved = currentMode === 'system' ? getSystemTheme() : currentMode
@@ -133,11 +161,13 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
       mode,
       resolvedTheme,
       searchCompactLayout,
+      listAutoRefreshEnabled,
       setMode,
       setSearchCompactLayout,
+      setListAutoRefreshEnabled,
       toggleTheme,
     }),
-    [mode, resolvedTheme, searchCompactLayout, toggleTheme]
+    [listAutoRefreshEnabled, mode, resolvedTheme, searchCompactLayout, toggleTheme]
   )
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>

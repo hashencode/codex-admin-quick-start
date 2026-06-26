@@ -7,7 +7,8 @@ export const buildStandardListPagination = (
 ): TablePaginationConfig => ({
   ...pagination,
   size: 'middle',
-  showQuickJumper: true,
-  showTotal: (total) => `共 ${total} 条数据`,
+  showQuickJumper: pagination.showQuickJumper ?? true,
+  showSizeChanger: pagination.showSizeChanger ?? true,
+  showTotal: (nextTotal) => `共 ${nextTotal} 条数据`,
   placement: ['bottomEnd'],
 })

@@ -1,5 +1,5 @@
 version: 1
-updatedAt: "2026-04-16"
+updatedAt: "2026-06-26"
 project: codex-admin-quick-start
 
 pageModules:
@@ -68,6 +68,41 @@ componentCatalog:
       - 表单页面
       - 详情页
 
+  - name: ListToolbarActions
+    source: src/shared/components/list-toolbar-actions.tsx
+    type: list-toolbar
+    responsibilities:
+      - 渲染刷新、密度、列设置等列表右侧工具
+      - 统一列设置入口与列顺序重置入口
+    useWhen:
+      - 标准列表页需要刷新、密度切换或列设置
+      - 页面通过 StandardListPageRecipe 接入工具栏
+    avoidWhen:
+      - 页面没有表格列配置
+      - 业务需要完全不同的工具区状态机
+
+  - name: ListRowActions
+    source: src/shared/components/list-row-actions.tsx
+    type: list-row-actions
+    responsibilities:
+      - 渲染表格行操作
+      - 统一危险操作确认和更多菜单聚合
+    useWhen:
+      - 表格行需要查看、编辑、删除等文本动作
+      - 操作数量可能超过直出宽度预算
+    avoidWhen:
+      - 行内操作是复杂表单或批量选择状态机
+
+  - name: ListSearchSettingsDropdown
+    source: src/shared/components/list-search-settings-dropdown.tsx
+    type: list-settings
+    responsibilities:
+      - 暴露列表搜索区紧凑布局偏好
+    useWhen:
+      - 标准列表页允许用户切换筛选区显示密度
+    avoidWhen:
+      - 无筛选区或筛选区完全自定义
+
   - name: useTemplateListController
     source: src/shared/template-kit/list/use-template-list-controller.ts
     type: list-controller-hook
@@ -78,6 +113,17 @@ componentCatalog:
     avoidWhen:
       - 页面有强定制状态机且与模板控制器冲突
 
+  - name: useListAutoRefresh
+    source: src/shared/hooks/use-list-auto-refresh.ts
+    type: list-refresh-hook
+    responsibilities:
+      - 根据全局列表偏好触发自动刷新
+      - 在 controller 内接入显式 reload
+    useWhen:
+      - 标准列表需要统一自动刷新策略
+    avoidWhen:
+      - 页面请求不可重复执行或刷新有副作用
+
   - name: useTemplateListFilters
     source: src/shared/template-kit/list/use-template-list-filters.ts
     type: list-filter-hook
@@ -87,6 +133,51 @@ componentCatalog:
       - 过滤条件需要复用
     avoidWhen:
       - 仅单次请求，无参数状态维护
+
+  - name: RemoteSearchSelect
+    source: src/shared/components/remote-search-select.tsx
+    type: form-field
+    responsibilities:
+      - 支持远程搜索、分页加载、默认选项回填
+      - 选项值支持 string 或 number
+    useWhen:
+      - 字段需要按关键字远程检索候选项
+      - 表单回填值不是一次性静态 options 能覆盖
+    avoidWhen:
+      - 选项全集很小且可静态内置
+      - 字段包含来源项目特定媒体、预览或上传流程
+
+  - name: PageHeaderWithBack
+    source: src/shared/components/form-page-header.tsx
+    type: page-header
+    responsibilities:
+      - 统一二级及更深层级页面标题和返回入口
+    useWhen:
+      - 表单页、详情页或深层页面需要返回上级列表
+    avoidWhen:
+      - 一级列表落地页
+
+  - name: FixedPageToolbar
+    source: src/shared/components/fixed-page-toolbar.tsx
+    type: layout-toolbar
+    responsibilities:
+      - 按 AppShell 侧栏宽度对齐页面底部固定操作区
+    useWhen:
+      - 页面需要固定在视口底部的操作条
+      - 操作条必须适配侧栏展开/收起
+    avoidWhen:
+      - 只需要局部卡片内按钮
+
+  - name: FormSubmitToolbar
+    source: src/shared/components/form-submit-toolbar.tsx
+    type: form-toolbar
+    responsibilities:
+      - 渲染基础表单的底部固定提交/重置操作条
+    useWhen:
+      - add/modify 表单需要固定底部操作区
+    avoidWhen:
+      - readonly 模式
+      - 页面已有复杂业务提交状态机
 
   - name: TemplateFormStateGate
     source: src/shared/template-kit/form/template-form-state-gate.tsx

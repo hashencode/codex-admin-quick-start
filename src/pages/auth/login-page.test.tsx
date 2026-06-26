@@ -64,8 +64,8 @@ describe('LoginPage', () => {
     renderPage()
 
     fireEvent.click(screen.getByRole('tab', { name: '账号密码登录' }))
-    fireEvent.change(screen.getByPlaceholderText('用户名: admin or user'), { target: { value: 'alice' } })
-    fireEvent.change(screen.getByPlaceholderText('密码: ant.design'), { target: { value: '12345678' } })
+    fireEvent.change(screen.getByPlaceholderText('用户名'), { target: { value: 'alice' } })
+    fireEvent.change(screen.getByPlaceholderText('密码'), { target: { value: '12345678' } })
     fireEvent.click(screen.getByRole('button', { name: '登 录' }))
 
     await waitFor(() => {
@@ -77,6 +77,7 @@ describe('LoginPage', () => {
   it('shows required validation errors in phone mode when form is empty', async () => {
     renderPage()
 
+    fireEvent.click(screen.getByRole('tab', { name: '手机号登录' }))
     fireEvent.click(screen.getByRole('button', { name: '登 录' }))
 
     await waitFor(() => {
@@ -88,12 +89,14 @@ describe('LoginPage', () => {
   it('updates captcha button text after requesting code with valid phone', async () => {
     renderPage()
 
+    fireEvent.click(screen.getByRole('tab', { name: '手机号登录' }))
     fireEvent.change(screen.getByPlaceholderText('手机号'), { target: { value: '13800138000' } })
     fireEvent.click(screen.getByRole('button', { name: '获取验证码' }))
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /获取验证码/ }).textContent).toContain('获取验证码')
-      expect(screen.getByRole('button', { name: /获取验证码/ })).toBeDisabled()
+      const captchaButton = screen.getByRole('button', { name: /获取验证码/ })
+      expect(captchaButton.textContent).toContain('获取验证码')
+      expect((captchaButton as HTMLButtonElement).disabled).toBe(true)
     })
   })
 })

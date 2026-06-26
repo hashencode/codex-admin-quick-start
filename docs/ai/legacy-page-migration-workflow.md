@@ -1,0 +1,72 @@
+# Legacy Page Migration Workflow
+
+适用范围：把其他后台系统的页面迁移到本 starter 时使用。目标是迁移可复用经验与稳定行为，不迁移来源项目的业务资产。
+
+## 1. Authority Order
+
+迁移前按顺序读取：
+
+1. `docs/ai/README.md`
+2. `docs/ai/ai-rules.md`
+3. `docs/ai/page-recipes.yaml`
+4. `docs/ai/component-catalog.yaml`
+5. `docs/testing-standards.md`
+6. 当前页面类型对应的专项规则：
+   - 列表页：`docs/ai/list-migration-rules.md`
+   - 表单页：`docs/ai/form-migration-rules.md`
+
+如果规则冲突，以更具体的页面类型规则为准；若页面规则与源码事实冲突，以源码事实为准，并在方案中说明取舍。
+
+## 2. Source Audit
+
+开始编码前先产出迁移对照清单：
+
+- 来源路由、目标路由、菜单入口
+- API 入参、响应结构、成功判定口径、错误码
+- 页面权限、按钮权限、只读/可写分支
+- 筛选字段、表格列、行操作、批量操作
+- 表单字段、校验、回填、提交组装、重置范围
+- `loading / empty / error / partial` 等状态
+- 需要保留的旧行为，以及不迁移的来源项目特例
+
+没有完成对照清单时，不进入实现。
+
+## 3. Fit Decision
+
+优先选择已有 recipe：
+
+- 标准查询列表：`StandardListPageRecipe`
+- 弹窗内列表或轻量选择列表：`ModalListPageRecipe`
+- 三态基础表单：`BasicCrudFormRecipe`
+- 分步表单：`StepFormRecipe`
+
+默认不迁移来源项目的：
+
+- 品牌、菜单树、业务路由命名
+- 业务 API 路径和业务枚举常量
+- 强业务页面、强业务 mock、强业务权限 key
+- 单一业务域的重字段组件和媒体能力
+
+只有当能力满足“跨业务域可复用、错误模式稳定、starter 本身需要”三项条件，才允许沉淀到 `src/shared/*`。
+
+## 4. Implementation Order
+
+1. 先补类型与 API adapter，明确 request/response contract。
+2. 再接入 route 与 permission，占位后再写页面。
+3. 列表页先接 controller/filter/content/pagination，再接行操作和工具栏。
+4. 表单页先接 mode/id 校验和 state gate，再接字段、回填、提交、重置。
+5. 最后处理文案、列宽、主题、测试和手工点测。
+
+不要为了迁移速度绕过 recipe；如果 recipe 不适合，明确标注为 `business override` 并说明原因。
+
+## 5. Verification
+
+最小验证：
+
+- `bunx tsc -b`
+- 页面或 hook 的 happy path 测试
+- 至少 1 条失败或边界测试
+- 关键跳转链路手工点测
+- 权限分支检查：有页面权限、无按钮权限、只读模式
+
+迁移完成标准是“行为清单通过”，不是“页面能打开”。

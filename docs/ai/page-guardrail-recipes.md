@@ -7,6 +7,7 @@
 
 第一期先收敛三类页面：
 - 标准查询列表页
+- 弹窗内轻量列表
 - 基础三态表单页（`add / modify / readonly`）
 - 分步表单页
 
@@ -15,6 +16,7 @@
 - 技术基线：`src/shared/template-kit/*`
 - 当前 recipe：
   - `StandardListPageRecipe`
+  - `ModalListPageRecipe`
   - `BasicCrudFormRecipe`
   - `StepFormRecipe`
 
@@ -65,7 +67,21 @@
 - `feedback`：统一参数错误态、详情错误态、提交成功/失败反馈、只读阻断
 - `permission`：`read / write` 与 `add / modify / readonly` 模式映射
 
-### 3.3 `StepFormRecipe`
+### 3.3 `ModalListPageRecipe`
+适用于：
+- 弹窗内承载的轻量列表
+- 需要标准筛选、分页、表格状态，但不需要整页标题/路由壳子的列表
+
+必须固化的模块：
+- `filter`：复用标准筛选字段和查询/重置行为
+- `content`：统一表格、分页、空态、错误态
+- `density`：固定按 modal 场景的紧凑表格密度处理
+
+不适用于：
+- 需要独立路由、页面权限和主工具栏的完整列表页
+- 复杂选择器或跨多步状态机的业务弹窗
+
+### 3.4 `StepFormRecipe`
 适用于：
 - 自然分为 2-5 个阶段的分步表单页
 - 后续步骤依赖前一步数据确认
@@ -75,7 +91,7 @@
 - `feedback`：统一步骤切换与完成态承载区
 - `flow`：仅收敛步骤骨架，不隐式接管业务状态机
 
-### 3.4 高级表单页（当前不进入第一期 recipe）
+### 3.5 高级表单页（当前不进入第一期 recipe）
 适用于：
 - 动态字段块较多
 - 页面同时包含多卡片业务区、跨区错误汇总、动态表格编辑或复杂联动
@@ -176,6 +192,12 @@
 - [ ] `empty / error / partial` 都有统一出口
 - [ ] 新增/编辑/查看跳转保持同前缀路由
 - [ ] 重置走统一 `resetAll`
+
+### 7.1.1 弹窗内轻量列表
+- [ ] 已确认列表不需要独立路由和整页布局
+- [ ] 业务页通过 `ModalListPageRecipe` 接入
+- [ ] 筛选、分页、空态、错误态与整页列表保持一致
+- [ ] 操作列宽度按弹窗内直出动作集合计算
 
 ### 7.2 基础表单页
 - [ ] 已确认页面属于 `basic` 表单，而不是 `step / advanced`
