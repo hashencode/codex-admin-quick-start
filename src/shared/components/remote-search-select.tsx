@@ -82,6 +82,8 @@ export const RemoteSearchSelect = <
   const [loading, setLoading] = useState(false)
   const currentPage = useRef(DEFAULT_PAGE)
   const currentKeyword = useRef('')
+  const activeRequestId = useRef(0)
+  const mounted = useRef(true)
 
   const mergeOptions = useCallback(
     (nextOptions: RemoteSearchSelectOption<TRaw>[], replace = false) => {
@@ -92,12 +94,20 @@ export const RemoteSearchSelect = <
 
   const loadPage = useCallback(
     async (keyword: string, current = DEFAULT_PAGE, replace = false) => {
+      const requestId = activeRequestId.current + 1
+      activeRequestId.current = requestId
       setLoading(true)
       try {
         const nextOptions = await fetchOptions(keyword, current)
+        if (!mounted.current || activeRequestId.current !== requestId) {
+          return
+        }
+
         mergeOptions(nextOptions, replace)
       } finally {
-        setLoading(false)
+        if (mounted.current && activeRequestId.current === requestId) {
+          setLoading(false)
+        }
       }
     },
     [fetchOptions, mergeOptions]
@@ -128,6 +138,8 @@ export const RemoteSearchSelect = <
 
   useEffect(() => {
     return () => {
+      mounted.current = false
+      activeRequestId.current += 1
       handleSearch.cancel()
     }
   }, [handleSearch])

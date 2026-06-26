@@ -494,6 +494,81 @@ describe('StandardListPageRecipe', () => {
     expect(requestCalls).toHaveLength(1)
   })
 
+  it('re-requests local pagination data when submitting unchanged filters', async () => {
+    const requestCalls: RequestFilters[] = []
+    const stableFilters: RequestFilters = {}
+    const spec: StandardListPageSpec<
+      FilterValues,
+      RequestFilters,
+      Response,
+      { id: number; name: string },
+      Error
+    > = {
+      paginationMode: 'local',
+      pageTitle: '测试列表',
+      cardTitle: '测试数据',
+      tableId: 'recipe-test-list-local-repeat-submit',
+      formRoute: '/test/form',
+      initialFilters: stableFilters,
+      toFilters: () => stableFilters,
+      request: async (filters) => {
+        requestCalls.push(filters)
+        return {
+          data: [{ id: requestCalls.length, name: `demo-${requestCalls.length}` }],
+          current: 1,
+          size: 10,
+          total: 1,
+        }
+      },
+      selectItems: (response) => response?.data ?? [],
+      filterFields: [
+        {
+          type: 'input',
+          name: 'name',
+          label: '名称',
+          inputProps: {
+            placeholder: '请输入名称',
+          },
+        },
+      ],
+      buildColumns: () =>
+        [
+          {
+            key: 'name',
+            title: '名称',
+            dataIndex: 'name',
+          },
+        ] satisfies ColumnsType<{ id: number; name: string }>,
+      buildTableNode: ({ dataSource }) => (
+        <div data-testid="local-repeat-submit-table">{dataSource[0]?.name ?? 'empty'}</div>
+      ),
+    }
+
+    renderWithTheme(<StandardListPageRecipe spec={spec} />)
+
+    await waitFor(() => {
+      expect(requestCalls).toHaveLength(1)
+      expect(screen.getByTestId('local-repeat-submit-table').textContent).toBe('demo-1')
+    })
+
+    fireEvent.change(screen.getByPlaceholderText('请输入名称'), {
+      target: { value: 'ignored' },
+    })
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 30))
+    })
+    expect(requestCalls).toHaveLength(1)
+
+    fireEvent.click(screen.getByRole('button', { name: /查\s*询/ }))
+
+    await waitFor(() => {
+      expect(requestCalls).toHaveLength(2)
+      expect(screen.getByTestId('local-repeat-submit-table').textContent).toBe('demo-2')
+    })
+    expect(requestCalls).toEqual([stableFilters, stableFilters])
+  })
+
   it('does not re-request when only selection-related spec state changes', async () => {
     const requestCalls: RequestFilters[] = []
 

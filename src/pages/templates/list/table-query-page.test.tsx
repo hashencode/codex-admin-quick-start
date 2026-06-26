@@ -190,7 +190,9 @@ describe('TableQueryPage', () => {
       expect(requestCount).toBe(1)
     })
 
-    fireEvent.click(screen.getByRole('button', { name: /查\s*询/ }))
+    const form = document.querySelector('form')
+    expect(form).toBeTruthy()
+    fireEvent.submit(form as HTMLFormElement)
 
     await waitFor(() => {
       expect(requestCount).toBe(2)

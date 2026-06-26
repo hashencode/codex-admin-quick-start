@@ -122,9 +122,6 @@ export const StandardListPageRecipe = <
   const selectItems = spec.selectItems
 
   const requestFilters = useMemo(() => {
-    // Intentionally invalidate filters on explicit submit/reset even when values are unchanged.
-    void requestVersion
-
     if (paginationMode === 'local') {
       return filters
     }
@@ -141,7 +138,7 @@ export const StandardListPageRecipe = <
         size: pageSize,
       } as TRequestFilters)
     )
-  }, [buildRequestFilters, current, filters, pageSize, paginationMode, requestVersion])
+  }, [buildRequestFilters, current, filters, pageSize, paginationMode])
 
   const handleTransformResponse = useCallback(
     (nextResponse: TResponse) => {
@@ -172,7 +169,7 @@ export const StandardListPageRecipe = <
     const minimumLoadingMs = pendingLoadMinimumMsRef.current
     pendingLoadMinimumMsRef.current = 0
     void load({ minimumLoadingMs })
-  }, [load])
+  }, [load, requestVersion])
 
   const watchedFilterValues = Form.useWatch(
     (values) => values as Partial<TFilterValues>,

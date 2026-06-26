@@ -55,9 +55,6 @@ export const ModalListPageRecipe = <
   const selectItems = spec.selectItems
 
   const requestFilters = useMemo(() => {
-    // Intentionally invalidate filters on explicit submit/reset even when values are unchanged.
-    void requestVersion
-
     if (paginationMode === 'local') {
       return filters
     }
@@ -74,7 +71,7 @@ export const ModalListPageRecipe = <
         size: pageSize,
       } as TRequestFilters)
     )
-  }, [buildRequestFilters, current, filters, pageSize, paginationMode, requestVersion])
+  }, [buildRequestFilters, current, filters, pageSize, paginationMode])
 
   const handleTransformResponse = useCallback(
     (nextResponse: TResponse) => {
@@ -104,7 +101,7 @@ export const ModalListPageRecipe = <
 
   useEffect(() => {
     void load()
-  }, [load])
+  }, [load, requestVersion])
 
   const watchedFilterValues = Form.useWatch(
     (values) => values as Partial<TFilterValues>,
