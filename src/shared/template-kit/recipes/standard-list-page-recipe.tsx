@@ -312,6 +312,7 @@ export const StandardListPageRecipe = <
     columns: visibleColumns,
     dataSource,
     loading,
+    reload,
     tableSize,
     current,
     pageSize,

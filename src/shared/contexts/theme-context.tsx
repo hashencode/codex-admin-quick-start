@@ -14,8 +14,10 @@ void React
 export const THEME_STORAGE_KEY = 'admin-theme-mode'
 export const SEARCH_COMPACT_LAYOUT_STORAGE_KEY = 'admin-search-compact-layout'
 export const LIST_AUTO_REFRESH_STORAGE_KEY = 'admin-list-auto-refresh-enabled'
+export const FORM_CONTENT_ALIGN_STORAGE_KEY = 'admin-form-content-align'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
+export type FormContentAlign = 'left' | 'center' | 'right'
 type ResolvedTheme = 'light' | 'dark'
 
 type ThemeContextValue = {
@@ -23,23 +25,29 @@ type ThemeContextValue = {
   resolvedTheme: ResolvedTheme
   searchCompactLayout: boolean
   listAutoRefreshEnabled: boolean
+  formContentAlign: FormContentAlign
   setMode: (mode: ThemeMode) => void
   setSearchCompactLayout: (enabled: boolean) => void
   setListAutoRefreshEnabled: (enabled: boolean) => void
+  setFormContentAlign: (align: FormContentAlign) => void
   toggleTheme: () => void
 }
 
 const FALLBACK_MODE: ThemeMode = 'system'
 const VALID_MODES: ThemeMode[] = ['light', 'dark', 'system']
+const FALLBACK_FORM_CONTENT_ALIGN: FormContentAlign = 'center'
+const VALID_FORM_CONTENT_ALIGNS: FormContentAlign[] = ['left', 'center', 'right']
 const noop = () => undefined
 const DEFAULT_THEME_CONTEXT_VALUE: ThemeContextValue = {
   mode: FALLBACK_MODE,
   resolvedTheme: 'light',
   searchCompactLayout: false,
   listAutoRefreshEnabled: false,
+  formContentAlign: FALLBACK_FORM_CONTENT_ALIGN,
   setMode: noop,
   setSearchCompactLayout: noop,
   setListAutoRefreshEnabled: noop,
+  setFormContentAlign: noop,
   toggleTheme: noop,
 }
 
@@ -47,6 +55,9 @@ const ThemeContext = createContext<ThemeContextValue>(DEFAULT_THEME_CONTEXT_VALU
 
 const isThemeMode = (value: string | null): value is ThemeMode =>
   value !== null && VALID_MODES.includes(value as ThemeMode)
+
+const isFormContentAlign = (value: string | null): value is FormContentAlign =>
+  value !== null && VALID_FORM_CONTENT_ALIGNS.includes(value as FormContentAlign)
 
 const getSystemTheme = (): ResolvedTheme => {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -81,6 +92,19 @@ const getStoredSearchCompactLayout = (): boolean => {
   }
 }
 
+const getStoredFormContentAlign = (): FormContentAlign => {
+  if (typeof window === 'undefined') {
+    return FALLBACK_FORM_CONTENT_ALIGN
+  }
+
+  try {
+    const storedAlign = window.localStorage.getItem(FORM_CONTENT_ALIGN_STORAGE_KEY)
+    return isFormContentAlign(storedAlign) ? storedAlign : FALLBACK_FORM_CONTENT_ALIGN
+  } catch {
+    return FALLBACK_FORM_CONTENT_ALIGN
+  }
+}
+
 const getStoredListAutoRefreshEnabled = (): boolean => {
   if (typeof window === 'undefined') {
     return false
@@ -101,6 +125,9 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
   )
   const [listAutoRefreshEnabled, setListAutoRefreshEnabled] = useState<boolean>(
     getStoredListAutoRefreshEnabled
+  )
+  const [formContentAlign, setFormContentAlign] = useState<FormContentAlign>(
+    getStoredFormContentAlign
   )
 
   const resolvedTheme = mode === 'system' ? systemTheme : mode
@@ -126,6 +153,10 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
   }, [resolvedTheme])
 
   useEffect(() => {
+    document.documentElement.setAttribute('data-form-content-align', formContentAlign)
+  }, [formContentAlign])
+
+  useEffect(() => {
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, mode)
     } catch {
@@ -140,6 +171,14 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
       // Ignore storage failures and keep runtime UI preference state available.
     }
   }, [searchCompactLayout])
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(FORM_CONTENT_ALIGN_STORAGE_KEY, formContentAlign)
+    } catch {
+      // Ignore storage failures and keep runtime UI preference state available.
+    }
+  }, [formContentAlign])
 
   useEffect(() => {
     try {
@@ -162,12 +201,21 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
       resolvedTheme,
       searchCompactLayout,
       listAutoRefreshEnabled,
+      formContentAlign,
       setMode,
       setSearchCompactLayout,
       setListAutoRefreshEnabled,
+      setFormContentAlign,
       toggleTheme,
     }),
-    [listAutoRefreshEnabled, mode, resolvedTheme, searchCompactLayout, toggleTheme]
+    [
+      formContentAlign,
+      listAutoRefreshEnabled,
+      mode,
+      resolvedTheme,
+      searchCompactLayout,
+      toggleTheme,
+    ]
   )
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>

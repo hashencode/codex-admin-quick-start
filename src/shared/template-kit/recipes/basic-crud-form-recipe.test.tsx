@@ -67,6 +67,23 @@ const createBaseSpec = (form: ReturnType<typeof Form.useForm<DemoValues>>[0]): B
 })
 
 describe('BasicCrudFormRecipe', () => {
+  it('uses compact content width and shared alignment class by default', () => {
+    const Demo = () => {
+      const [form] = Form.useForm<DemoValues>()
+
+      return <BasicCrudFormRecipe spec={createBaseSpec(form)} />
+    }
+
+    const { container } = render(
+      <MemoryRouter>
+        <Demo />
+      </MemoryRouter>
+    )
+
+    expect(container.querySelector('form')?.className).toContain('max-w-[800px]')
+    expect(container.querySelector('form')?.className).toContain('admin-form-content-align')
+  })
+
   it('shows route param error when parsed mode is invalid', async () => {
     const Demo = () => {
       const [form] = Form.useForm<DemoValues>()

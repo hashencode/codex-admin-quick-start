@@ -96,6 +96,7 @@ recipes:
     buildSteps:
       - 先确认是否满足 docs/ai/page-guardrail-recipes.md 的基础表单接入条件
       - 页面通过 BasicCrudFormSpec 接入 BasicCrudFormRecipe，禁止页面内重复手写固定底部操作条与基础错误态
+      - 自定义内容容器或 Card body 手动控制宽度时，必须复用 FORM_CONTENT_ALIGN_CLASS_NAME / FORM_CARD_BODY_WIDTH_CLASS_NAME，禁止手写 mx-auto 或左右 margin 覆盖表单对齐偏好
       - 解析 mode/resourceKey，非法参数直接展示错误态
       - add 模式走 create，modify 模式走 fetch + update，readonly 禁用提交
       - 提交成功后统一反馈并可跳转结果页

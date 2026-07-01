@@ -54,6 +54,65 @@ type Response = {
 const renderWithTheme = (node: React.ReactNode) => render(<ThemeProvider>{node}</ThemeProvider>)
 
 describe('ModalListPageRecipe', () => {
+  it('passes reload helper to custom table nodes', async () => {
+    const requestCalls: RequestFilters[] = []
+    const spec: StandardListPageSpec<
+      FilterValues,
+      RequestFilters,
+      Response,
+      { id: number; name: string },
+      Error
+    > = {
+      pageTitle: '弹窗列表',
+      cardTitle: '弹窗列表',
+      tableId: 'modal-list-recipe-table-node-reload',
+      formRoute: '',
+      initialFilters: {},
+      toFilters: () => ({}),
+      request: async (filters) => {
+        requestCalls.push(filters)
+        return {
+          data: [{ id: requestCalls.length, name: `modal-${requestCalls.length}` }],
+          current: 1,
+          size: 10,
+          total: 1,
+        }
+      },
+      selectItems: (response) => response?.data ?? [],
+      filterFields: [],
+      buildColumns: () =>
+        [
+          {
+            key: 'name',
+            title: '名称',
+            dataIndex: 'name',
+          },
+        ] satisfies ColumnsType<{ id: number; name: string }>,
+      buildTableNode: ({ dataSource, reload }) => (
+        <div>
+          <div data-testid="modal-table-node-reload">{dataSource[0]?.name ?? 'empty'}</div>
+          <button type="button" onClick={() => void reload()}>
+            reload-modal-table
+          </button>
+        </div>
+      ),
+    }
+
+    renderWithTheme(<ModalListPageRecipe spec={spec} />)
+
+    await waitFor(() => {
+      expect(requestCalls).toHaveLength(1)
+      expect(screen.getByTestId('modal-table-node-reload').textContent).toBe('modal-1')
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'reload-modal-table' }))
+
+    await waitFor(() => {
+      expect(requestCalls).toHaveLength(2)
+      expect(screen.getByTestId('modal-table-node-reload').textContent).toBe('modal-2')
+    })
+  })
+
   it('re-requests local pagination data when submitting unchanged filters', async () => {
     const requestCalls: RequestFilters[] = []
     const stableFilters: RequestFilters = {}

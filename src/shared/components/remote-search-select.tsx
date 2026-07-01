@@ -137,6 +137,8 @@ export const RemoteSearchSelect = <
   )
 
   useEffect(() => {
+    mounted.current = true
+
     return () => {
       mounted.current = false
       activeRequestId.current += 1

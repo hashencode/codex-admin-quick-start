@@ -3,6 +3,7 @@ export { useDynamicFormReset } from './use-dynamic-form-reset'
 export { TemplateFormStateGate } from './template-form-state-gate'
 export {
   FORM_CARD_BODY_WIDTH_CLASS_NAME,
+  FORM_CONTENT_ALIGN_CLASS_NAME,
   FORM_CONTENT_WIDTH_CLASS_NAME,
   resolveFormContentWidthClassName,
 } from './form-content-width'

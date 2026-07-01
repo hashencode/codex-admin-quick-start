@@ -67,6 +67,10 @@
 - `feedback`：统一参数错误态、详情错误态、提交成功/失败反馈、只读阻断
 - `permission`：`read / write` 与 `add / modify / readonly` 模式映射
 
+内容宽度：
+- 默认不传 `contentWidthPreset`，等同 `compact` 窄栏单列基线，最大宽度 800px。
+- 多 Card 表单页保持外层 Card 全宽；若手动控制 Card body 或内容容器宽度，必须复用 `FORM_CONTENT_ALIGN_CLASS_NAME` / `FORM_CARD_BODY_WIDTH_CLASS_NAME`，不得手写 `mx-auto` 或左右 margin 覆盖用户的表单对齐偏好。
+
 ### 3.3 `ModalListPageRecipe`
 适用于：
 - 弹窗内承载的轻量列表
@@ -172,6 +176,13 @@
 
 禁止 recipe 隐式新增请求源。
 
+### 5.5 标题来源 contract
+页面主标题只保留一个来源：
+- 一级列表页、工作台页、业务 override 页：默认由 route `title` 或外层壳子承载。
+- 二级、表单、详情、子列表页：通过 `PageHeaderWithBack` 承载标题与返回动作。
+
+禁止在页面内容区再手写与 route/title 同义的 `Typography.Title`，也不要给首个主 `Card` 设置同义标题造成双主标题。`Card title` 只用于表达内容分区，例如“基本信息”“列表明细”。
+
 ## 6. 晋升规则
 只有满足以下条件，能力才允许从业务特例晋升到 recipe 或后续 field block：
 - 至少出现 3 次
@@ -188,6 +199,7 @@
 ### 7.1 标准列表页
 - [ ] 已确认页面属于标准查询列表页，而不是特例工作台/复杂聚合页
 - [ ] 业务页通过 `StandardListPageSpec` 接入
+- [ ] 页面内容区未重复渲染与 route `title` 同义的主标题或主 `Card title`
 - [ ] 查询只在点击“查询”后触发
 - [ ] `empty / error / partial` 都有统一出口
 - [ ] 新增/编辑/查看跳转保持同前缀路由
@@ -202,6 +214,7 @@
 ### 7.2 基础表单页
 - [ ] 已确认页面属于 `basic` 表单，而不是 `step / advanced`
 - [ ] 业务页通过 `BasicCrudFormSpec` 接入
+- [ ] 已使用 `PageHeaderWithBack` 承载页头，主 `Card title` 未重复页头文案
 - [ ] `mode/id` 参数错误有首层可见错误态
 - [ ] `readonly` 模式禁用提交且行为硬阻断
 - [ ] 底部固定操作条只在可编辑模式展示

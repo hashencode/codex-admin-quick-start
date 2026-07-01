@@ -59,6 +59,7 @@ export type StandardListPageSpec<
     columns: ColumnsType<TItem>
     dataSource: TItem[]
     loading: boolean
+    reload: () => Promise<void>
     tableSize: 'large' | 'middle' | 'small'
     selectedColumnKeys: string[]
     setTableSize: (size: 'large' | 'middle' | 'small') => void

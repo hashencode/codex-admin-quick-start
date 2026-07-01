@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it } from '@rstest/core'
 import { useTemplateListController } from './use-template-list-controller'
 
@@ -163,5 +163,43 @@ describe('useTemplateListController', () => {
     })
 
     expect(result.current.load).toBe(firstLoad)
+  })
+
+  it('clears extended loading when a normal load supersedes minimum loading', async () => {
+    let requestCallCount = 0
+    const request = async (): Promise<Response> => {
+      requestCallCount += 1
+      return { data: [{ key: String(requestCallCount), name: `row-${requestCallCount}` }] }
+    }
+
+    const { result } = renderHook(() =>
+      useTemplateListController<Filters, Response, Item, ListError>({
+        filters: {},
+        request,
+        selectItems: (response) => response?.data ?? [],
+      })
+    )
+
+    let firstLoadPromise: Promise<void> | undefined
+    act(() => {
+      firstLoadPromise = result.current.load({ minimumLoadingMs: 100 })
+    })
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(true)
+    })
+
+    await act(async () => {
+      await result.current.load()
+    })
+
+    expect(result.current.loading).toBe(false)
+    expect(result.current.data).toEqual([{ key: '2', name: 'row-2' }])
+
+    await act(async () => {
+      await firstLoadPromise
+    })
+
+    expect(result.current.loading).toBe(false)
   })
 })

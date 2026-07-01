@@ -152,6 +152,7 @@ componentCatalog:
     type: page-header
     responsibilities:
       - 统一二级及更深层级页面标题和返回入口
+      - 避免表单/详情页在内容区重复实现返回头部
     useWhen:
       - 表单页、详情页或深层页面需要返回上级列表
     avoidWhen:
@@ -234,6 +235,7 @@ componentCatalog:
     type: layout
     responsibilities:
       - 后台整体导航与内容容器
+      - 承载主题、搜索紧凑布局、表单内容对齐等全局展示偏好入口
     useWhen:
       - 新增后台路由页面
     avoidWhen:

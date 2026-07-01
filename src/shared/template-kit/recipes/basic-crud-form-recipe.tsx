@@ -2,7 +2,10 @@ import { Card, Form } from 'antd'
 import React from 'react'
 import { PageHeaderWithBack } from '../../components/form-page-header'
 import { FormSubmitToolbar } from '../../components/form-submit-toolbar'
-import { resolveFormContentWidthClassName } from '../form/form-content-width'
+import {
+  FORM_CONTENT_ALIGN_CLASS_NAME,
+  resolveFormContentWidthClassName,
+} from '../form/form-content-width'
 import type { BasicCrudFormSpec } from '../specs/basic-crud-form-spec'
 import { TemplateFormStateGate } from '../form/template-form-state-gate'
 
@@ -26,7 +29,7 @@ export const BasicCrudFormRecipe = <TValues extends object>({ spec }: { spec: Ba
             form={spec.form}
             layout="vertical"
             initialValues={spec.initialValues}
-            className={`mx-auto mt-2 ${resolveFormContentWidthClassName(spec)}`}
+            className={`${FORM_CONTENT_ALIGN_CLASS_NAME} mt-2 ${resolveFormContentWidthClassName(spec)}`}
             disabled={spec.isReadonly || spec.saveLoading}
             onFinish={spec.onSubmit}
           >

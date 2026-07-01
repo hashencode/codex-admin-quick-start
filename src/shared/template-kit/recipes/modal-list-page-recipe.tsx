@@ -120,17 +120,19 @@ export const ModalListPageRecipe = <
     }).length
   }, [spec.filterFields, watchedFilterValues])
 
+  const reload = useCallback(async () => {
+    await load()
+  }, [load])
+
   const columns = useMemo(
     () =>
       spec.buildColumns({
         openFormPage: () => undefined,
-        reload: async () => {
-          await load()
-        },
+        reload,
         resolveActionColumnWidth: (baseWidth, maxWidth) =>
           resolveActionColumnWidth(baseWidth, FIXED_MODAL_TABLE_SIZE, maxWidth),
       }),
-    [load, spec]
+    [reload, spec]
   )
 
   const toolbarExtra = useMemo(() => {
@@ -139,11 +141,9 @@ export const ModalListPageRecipe = <
     }
 
     return spec.toolbarExtra({
-      reload: async () => {
-        await load()
-      },
+      reload,
     })
-  }, [load, spec])
+  }, [reload, spec])
 
   const searchColProps = useMemo(() => buildSearchGridProps(visibleFieldCount), [visibleFieldCount])
   const tablePagination = useMemo(() => buildStandardListPagination(pagination), [pagination])
@@ -170,6 +170,7 @@ export const ModalListPageRecipe = <
     columns,
     dataSource,
     loading,
+    reload,
     tableSize: FIXED_MODAL_TABLE_SIZE as FixedModalTableSize,
     current,
     pageSize,

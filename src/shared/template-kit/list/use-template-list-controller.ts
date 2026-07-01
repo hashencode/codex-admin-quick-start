@@ -90,6 +90,8 @@ export const useTemplateListController = <TFilter, TResponse, TItem, TError = un
 
       if (shouldExtendLoading) {
         setExtendedLoading(true)
+      } else {
+        setExtendedLoading(false)
       }
 
       const settleExtendedLoading = async () => {
@@ -136,6 +138,12 @@ export const useTemplateListController = <TFilter, TResponse, TItem, TError = un
     },
     [filters, runRequest]
   )
+
+  useEffect(() => {
+    return () => {
+      activeLoadIdRef.current += 1
+    }
+  }, [])
 
   useListRefreshChannel({
     channelName: refreshChannel?.channelName ?? '',

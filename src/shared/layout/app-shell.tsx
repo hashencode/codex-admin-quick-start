@@ -1,11 +1,9 @@
 import {
+  AlignLeftOutlined,
   CodeOutlined,
-  DesktopOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
-  MoonOutlined,
-  SearchOutlined,
   SnippetsOutlined,
   SmileOutlined,
   SunOutlined,
@@ -22,7 +20,7 @@ import {
   Typography,
 } from 'antd'
 import type { MenuProps } from 'antd'
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import React, { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../infrastructure/auth/use-auth'
 import { hasPermission } from '../../infrastructure/auth/permissions'
@@ -31,12 +29,24 @@ import {
   isMswGlobalToggleAvailable,
   setStoredMswEnabled,
 } from '../../infrastructure/msw/config'
-import { useTheme } from '../contexts/theme-context'
+import { useTheme, type FormContentAlign, type ThemeMode } from '../contexts/theme-context'
 import { getDisplayNameAvatarText, normalizeDisplayName } from '../utils/display-name'
 
 const { Header, Content, Sider } = Layout
+void React
+
 const APP_SHELL_SIDER_WIDTH = 224
 const APP_SHELL_COLLAPSED_WIDTH = 80
+const THEME_MODE_LABEL: Record<ThemeMode, string> = {
+  light: '浅色模式',
+  dark: '深色模式',
+  system: '跟随系统',
+}
+const FORM_CONTENT_ALIGN_LABEL: Record<FormContentAlign, string> = {
+  left: '左对齐',
+  center: '居中对齐',
+  right: '右对齐',
+}
 
 type RouteContract = {
   key: string
@@ -65,7 +75,13 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
   const navigate = useNavigate()
   const location = useLocation()
   const { role, displayName, logout } = useAuth()
-  const { mode, resolvedTheme, searchCompactLayout, setMode, setSearchCompactLayout } = useTheme()
+  const {
+    formContentAlign,
+    mode,
+    resolvedTheme,
+    setFormContentAlign,
+    setMode,
+  } = useTheme()
   const { token } = theme.useToken()
 
   const [collapsed, setCollapsed] = useState(false)
@@ -214,7 +230,7 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
     }
   }
 
-  const renderThemeItemLabel = (label: string, active: boolean) => (
+  const renderPreferenceItemLabel = (label: string, active: boolean) => (
     <span className="inline-flex min-w-[150px] items-center justify-between gap-3">
       <span>{label}</span>
       <span
@@ -238,25 +254,26 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
     },
     { type: 'divider' },
     {
-      key: 'theme-light',
+      key: 'theme-mode',
       icon: <SunOutlined />,
-      label: renderThemeItemLabel('浅色模式', mode === 'light'),
+      label: '色彩模式',
+      children: (Object.entries(THEME_MODE_LABEL) as Array<[ThemeMode, string]>).map(
+        ([themeMode, label]) => ({
+          key: `theme-${themeMode}`,
+          label: renderPreferenceItemLabel(label, mode === themeMode),
+        })
+      ),
     },
     {
-      key: 'theme-dark',
-      icon: <MoonOutlined />,
-      label: renderThemeItemLabel('深色模式', mode === 'dark'),
-    },
-    {
-      key: 'theme-system',
-      icon: <DesktopOutlined />,
-      label: renderThemeItemLabel('跟随系统', mode === 'system'),
-    },
-    { type: 'divider' },
-    {
-      key: 'search-compact-layout',
-      icon: <SearchOutlined />,
-      label: renderThemeItemLabel('搜索紧凑布局', searchCompactLayout),
+      key: 'form-content-align',
+      icon: <AlignLeftOutlined />,
+      label: '表单对齐',
+      children: (Object.entries(FORM_CONTENT_ALIGN_LABEL) as Array<[FormContentAlign, string]>).map(
+        ([align, label]) => ({
+          key: `form-align-${align}`,
+          label: renderPreferenceItemLabel(label, formContentAlign === align),
+        })
+      ),
     },
     { type: 'divider' },
     {
@@ -278,18 +295,16 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
     }
 
     if (key === 'theme-light' || key === 'theme-dark' || key === 'theme-system') {
-      const nextMode = key.replace('theme-', '') as 'light' | 'dark' | 'system'
+      const nextMode = key.replace('theme-', '') as ThemeMode
       setMode(nextMode)
-      void message.success(
-        `已切换到${nextMode === 'system' ? '跟随系统' : nextMode === 'dark' ? '深色模式' : '浅色模式'}`
-      )
+      void message.success(`已切换到${THEME_MODE_LABEL[nextMode]}`)
       return
     }
 
-    if (key === 'search-compact-layout') {
-      const nextEnabled = !searchCompactLayout
-      setSearchCompactLayout(nextEnabled)
-      void message.success(nextEnabled ? '已开启搜索紧凑布局' : '已关闭搜索紧凑布局')
+    if (key === 'form-align-left' || key === 'form-align-center' || key === 'form-align-right') {
+      const nextAlign = key.replace('form-align-', '') as FormContentAlign
+      setFormContentAlign(nextAlign)
+      void message.success(`表单已切换为${FORM_CONTENT_ALIGN_LABEL[nextAlign]}`)
     }
   }
 
@@ -349,11 +364,15 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
             />
           )}
           <Dropdown
-            menu={{ items: userMenuItems, onClick: handleUserMenuClick }}
+            menu={{ items: userMenuItems, onClick: handleUserMenuClick, expandIcon: null }}
             placement="bottomRight"
+            trigger={['click']}
           >
-            <div className="flex cursor-pointer items-center gap-2">
+            <div className="flex max-w-[220px] cursor-pointer items-center gap-2">
               <Avatar size={36}>{avatarText}</Avatar>
+              <Typography.Text className="min-w-0" ellipsis style={{ color: token.colorText }}>
+                {fullDisplayName}
+              </Typography.Text>
             </div>
           </Dropdown>
         </div>

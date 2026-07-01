@@ -417,6 +417,65 @@ describe('StandardListPageRecipe', () => {
     expect(screen.getAllByText('测试列表')).toHaveLength(1)
   })
 
+  it('passes reload helper to custom table nodes', async () => {
+    const requestCalls: RequestFilters[] = []
+    const spec: StandardListPageSpec<
+      FilterValues,
+      RequestFilters,
+      Response,
+      { id: number; name: string },
+      Error
+    > = {
+      pageTitle: '测试列表',
+      cardTitle: '测试数据',
+      tableId: 'recipe-test-list-table-node-reload',
+      formRoute: '/test/form',
+      initialFilters: {},
+      toFilters: () => ({}),
+      request: async (filters) => {
+        requestCalls.push(filters)
+        return {
+          data: [{ id: requestCalls.length, name: `demo-${requestCalls.length}` }],
+          current: 1,
+          size: 10,
+          total: 1,
+        }
+      },
+      selectItems: (response) => response?.data ?? [],
+      filterFields: [],
+      buildColumns: () =>
+        [
+          {
+            key: 'name',
+            title: '名称',
+            dataIndex: 'name',
+          },
+        ] satisfies ColumnsType<{ id: number; name: string }>,
+      buildTableNode: ({ dataSource, reload }) => (
+        <div>
+          <div data-testid="table-node-reload">{dataSource[0]?.name ?? 'empty'}</div>
+          <button type="button" onClick={() => void reload()}>
+            reload-from-table
+          </button>
+        </div>
+      ),
+    }
+
+    renderWithTheme(<StandardListPageRecipe spec={spec} />)
+
+    await waitFor(() => {
+      expect(requestCalls).toHaveLength(1)
+      expect(screen.getByTestId('table-node-reload').textContent).toBe('demo-1')
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'reload-from-table' }))
+
+    await waitFor(() => {
+      expect(requestCalls).toHaveLength(2)
+      expect(screen.getByTestId('table-node-reload').textContent).toBe('demo-2')
+    })
+  })
+
   it('supports local pagination mode without sending page parameters to request', async () => {
     const requestCalls: RequestFilters[] = []
     const spec: StandardListPageSpec<

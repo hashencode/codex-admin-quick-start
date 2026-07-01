@@ -149,4 +149,31 @@ describe('RemoteSearchSelect', () => {
     expect(screen.getByText('new result')).toBeTruthy()
     expect(screen.queryByText('old result')).toBeNull()
   })
+
+  it('keeps remote search active after StrictMode remounts the component', async () => {
+    const requestLog: string[] = []
+
+    const fetchOptions = async (keyword: string) => {
+      requestLog.push(keyword)
+      return [{ label: `${keyword} result`, value: 1 }]
+    }
+
+    render(
+      <React.StrictMode>
+        <RemoteSearchSelect
+          fetchOptions={fetchOptions}
+          loadOnMount={false}
+        />
+      </React.StrictMode>
+    )
+
+    fireEvent.change(screen.getByRole('combobox'), {
+      target: { value: 'strict' },
+    })
+    await waitForSearchDebounce()
+
+    await waitFor(() => {
+      expect(requestLog).toContain('strict')
+    })
+  })
 })
