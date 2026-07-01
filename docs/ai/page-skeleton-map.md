@@ -18,6 +18,7 @@
 | 高级表单页 | `src/pages/templates/form/advanced-form-page.tsx` | `business override` | 明确保留特例 |
 | 默认详情展示 | 优先复用 `readonly` 表单 | `BasicCrudFormRecipe` readonly | 推荐默认路径 |
 | 特殊详情页 | `src/pages/templates/profile/basic-profile-page.tsx` | `business override` 或后续 `ProfileRecipe` | 暂不抽象 |
+| 自定义/业务 override 一级页 | `src/pages/templates/list/list-prompt-generator-page.tsx` | `CustomPageRecipe` | 已接入页头壳 |
 | 结果页 | `src/pages/templates/dashboard/result-*.tsx` | 页面级模板直接复用 | 暂不 recipe 化 |
 | 异常页 | `src/pages/templates/exception/*.tsx` | 页面级模板直接复用 | 暂不 recipe 化 |
 | 仪表盘/分析页 | `src/pages/templates/dashboard/analysis-page.tsx` | `business override` | 暂不 recipe 化 |
@@ -44,6 +45,27 @@
 不要这样做：
 - 在业务页重新拼 `filter + toolbar + state + table`
 - 为了单页差异给 recipe 增加无边界 slot
+
+## 3.5 自定义/业务 override 一级页
+推荐路径：`CustomPageRecipe`
+
+适用条件：
+- 页面挂在一级路由下，但不符合标准列表、基础表单或分步表单
+- 页面需要内容区主标题，并且标题应默认跟随 route `title`
+- 页面内容布局需要业务自定义，但页头、外层间距和标题来源应统一
+
+参考页面：
+- `src/pages/templates/list/list-prompt-generator-page.tsx`
+
+优先复用：
+- `src/shared/template-kit/recipes/custom-page-recipe.tsx`
+- `src/shared/layout/route-page-meta-context.tsx`
+- `src/shared/layout/app-shell.tsx`
+
+必须满足：
+- 面包屑仍只由 `AppShell` 渲染
+- 不在页面内散装手写与 route `title` 同义的 `Typography.Title`
+- 首个主 `Card title` 只表达内容分区，不重复页面主标题
 
 ## 4. 表单页
 
@@ -178,13 +200,15 @@
 4. 它的详情能不能直接复用 `readonly` 表单？
 5. 它是不是只有结果反馈，不需要复杂状态机？
 6. 它是不是标准异常页？
-7. 如果都不是，它大概率应先归入 `business override`。
+7. 它是不是一级业务 override / 自定义页，需要 `CustomPageRecipe` 承载标题？
+8. 如果都不是，它大概率应先归入 `business override`。
 
 ## 10. 当前稳定基线
 当前仓库已稳定的骨架基线：
 - `StandardListPageRecipe`
 - `BasicCrudFormRecipe`
 - `StepFormRecipe`
+- `CustomPageRecipe`
 
 当前明确保留特例的页面类型：
 - 高级表单页

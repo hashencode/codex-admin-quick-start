@@ -10,6 +10,7 @@
 - 列表检索策略：筛选项变动默认不立即触发查询，请求仅在点击“查询”后触发（重置除外）。
 - 行操作边界：`ListRowActions` 默认作为统一操作区，且必须允许自定义 `render`，以承载 `Upload`、弹层触发器、审核按钮等非纯文本操作。
 - 模板同步策略：列表相关共享能力升级时，模板页与业务页必须同步迁移，避免模板落后后把新页面带回散装实现。
+- 标题策略：标准列表页走 `StandardListPageRecipe.pageTitle`，一级业务 override / 自定义页走 `CustomPageRecipe` 默认读取 route title；面包屑只由 `AppShell` 渲染。
 - 测试口径：列表页测试若存在异步筛选初始化，不硬编码首屏请求次数，统一记录 `initialRequestCount` 后再校验“筛选变更不自动请求、提交后才请求”。
 - 慢测试策略：`jsdom + antd + msw` 下的列表/表单慢用例必须显式放宽 `waitFor` 与测试级 timeout，尤其是树、下拉、只读详情回填和列表首屏加载场景。
 

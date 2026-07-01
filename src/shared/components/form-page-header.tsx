@@ -1,11 +1,11 @@
 import { ArrowLeft } from 'lucide-react'
 import { Space, Typography } from 'antd'
-import React from 'react'
+import React, { type ReactNode } from 'react'
 
 void React
 
 type FormPageHeaderProps = {
-  title: string
+  title: ReactNode
   onBack: () => void
 }
 

@@ -29,6 +29,10 @@ import {
   isMswGlobalToggleAvailable,
   setStoredMswEnabled,
 } from '../../infrastructure/msw/config'
+import {
+  RoutePageMetaProvider,
+  type RouteBreadcrumbItem,
+} from './route-page-meta-context'
 import { useTheme, type FormContentAlign, type ThemeMode } from '../contexts/theme-context'
 import { getDisplayNameAvatarText, normalizeDisplayName } from '../utils/display-name'
 
@@ -184,8 +188,30 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
         ? `group-${getMenuGroup(selectedRoute)}`
         : undefined
     : undefined
+  const currentRouteTitle = useMemo(() => {
+    if (location.pathname === '/') {
+      return '欢迎'
+    }
+
+    return routes.find((route) => route.path === location.pathname)?.title ?? selectedRoute?.title
+  }, [location.pathname, routes, selectedRoute?.title])
   const breadcrumbItems = routes.find((route) => route.path === location.pathname)?.breadcrumb ?? []
   const shouldShowBreadcrumb = breadcrumbItems.length > 0
+  const routeBreadcrumbItems = useMemo<RouteBreadcrumbItem[]>(
+    () =>
+      breadcrumbItems.map((item) => ({
+        title: item,
+        canNavigate: false,
+      })),
+    [breadcrumbItems]
+  )
+  const routePageMeta = useMemo(
+    () => ({
+      title: currentRouteTitle,
+      breadcrumbItems: routeBreadcrumbItems,
+    }),
+    [currentRouteTitle, routeBreadcrumbItems]
+  )
   const appShellStyle = useMemo<CSSProperties & Record<'--app-shell-sider-offset', string>>(
     () => ({
       background: token.colorBgLayout,
@@ -440,7 +466,9 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
           )}
 
           <div className="flex flex-col gap-4 [&_.ant-card_.ant-card-body]:p-6 [&_.ant-card_.ant-card-head]:min-h-[50px] [&_.ant-card_.ant-card-head]:px-6 [&_.ant-card]:rounded-lg [&_.ant-card]:shadow-none [&_.ant-result]:mx-auto [&_.ant-result]:max-w-[920px] [&_.ant-result]:px-0 [&_.ant-result]:pt-8 [&_.ant-result]:pb-3 [&_.ant-statistic-content]:text-[28px] [&_.ant-table-wrapper_.ant-table]:rounded-lg">
-            <Outlet />
+            <RoutePageMetaProvider value={routePageMeta}>
+              <Outlet />
+            </RoutePageMetaProvider>
           </div>
         </Content>
       </Layout>

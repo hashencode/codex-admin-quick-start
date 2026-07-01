@@ -22,6 +22,7 @@ import {
   validateBaseDataCrudSpec,
 } from '../../../shared/template-kit/specs/base-data-crud-spec'
 import { GRADE_CRUD_SPEC } from '../../../shared/template-kit/specs/base-data-crud-fixtures'
+import { CustomPageRecipe } from '../../../shared/template-kit/recipes/custom-page-recipe'
 
 void React
 
@@ -828,12 +829,9 @@ ${formatRuleLines(feedbackRulesText)}
   }, [bizName, generatedSpecText])
 
   return (
-    <>
+    <CustomPageRecipe>
       <Space orientation="vertical" size="middle" style={{ width: '100%', paddingBottom: 88 }}>
         <Card>
-          <Typography.Title level={4} style={{ marginBottom: 8 }}>
-            列表提示词生成
-          </Typography.Title>
           <Typography.Paragraph type="secondary" style={{ marginBottom: 0 }}>
             配置列表页和表单页的交互、字段、组件与说明，自动拼装统一提示词。
           </Typography.Paragraph>
@@ -1049,6 +1047,6 @@ ${formatRuleLines(feedbackRulesText)}
           <Button onClick={() => void copySpec()}>复制 Spec JSON</Button>
         </Space>
       </div>
-    </>
+    </CustomPageRecipe>
   )
 }

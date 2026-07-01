@@ -10,15 +10,17 @@
 - 弹窗内轻量列表
 - 基础三态表单页（`add / modify / readonly`）
 - 分步表单页
+- 一级业务 override / 自定义页的页头外壳
 
 ### 1.2 适用范围
-- 页面类型：标准查询列表页、基础三态表单页、分步表单页
+- 页面类型：标准查询列表页、基础三态表单页、分步表单页、一级业务 override / 自定义页
 - 技术基线：`src/shared/template-kit/*`
 - 当前 recipe：
   - `StandardListPageRecipe`
   - `ModalListPageRecipe`
   - `BasicCrudFormRecipe`
   - `StepFormRecipe`
+  - `CustomPageRecipe`
 
 ### 1.3 非适用范围
 以下场景默认判定为 `business override`，暂不强行进入第一期标准骨架：
@@ -95,7 +97,24 @@
 - `feedback`：统一步骤切换与完成态承载区
 - `flow`：仅收敛步骤骨架，不隐式接管业务状态机
 
-### 3.5 高级表单页（当前不进入第一期 recipe）
+### 3.5 `CustomPageRecipe`
+适用于：
+- 一级路由下的业务 override / 自定义页
+- 工作台、生成器、复杂组合页等不适合 `StandardListPageRecipe` 的页面
+- 需要内容区主标题，但不应在页面内散装手写 `Typography.Title` 的页面
+
+必须固化的模块：
+- `content`：统一外层间距、内容区主标题和可选右侧扩展操作
+- `route meta`：默认从 `AppShell` 注入的当前 route title 获取标题
+- `breadcrumb`：只读取 route meta 供页面判断，不负责渲染；面包屑仍由 `AppShell` 统一渲染
+
+可用 slot：
+- `title`：覆盖默认 route title
+- `titleHidden`：用于嵌入式或特殊场景隐藏内容区主标题
+- `extra`：承载页头右侧操作
+- `onBack`：需要返回动作时复用 `PageHeaderWithBack`
+
+### 3.6 高级表单页（当前不进入第一期 recipe）
 适用于：
 - 动态字段块较多
 - 页面同时包含多卡片业务区、跨区错误汇总、动态表格编辑或复杂联动
@@ -178,10 +197,11 @@
 
 ### 5.5 标题来源 contract
 页面主标题只保留一个来源：
-- 一级列表页、工作台页、业务 override 页：默认由 route `title` 或外层壳子承载。
+- 标准一级列表页：由 `StandardListPageRecipe.pageTitle` 承载，并与 route `title` 保持同义。
+- 一级业务 override / 自定义页：由 `CustomPageRecipe` 承载内容区主标题，默认读取 `AppShell` 注入的当前 route title。
 - 二级、表单、详情、子列表页：通过 `PageHeaderWithBack` 承载标题与返回动作。
 
-禁止在页面内容区再手写与 route/title 同义的 `Typography.Title`，也不要给首个主 `Card` 设置同义标题造成双主标题。`Card title` 只用于表达内容分区，例如“基本信息”“列表明细”。
+面包屑只允许由 `AppShell` 统一渲染。禁止在页面内容区再散装手写与 route/title 同义的 `Typography.Title`，也不要给首个主 `Card` 设置同义标题造成双主标题。`Card title` 只用于表达内容分区，例如“基本信息”“列表明细”。
 
 ## 6. 晋升规则
 只有满足以下条件，能力才允许从业务特例晋升到 recipe 或后续 field block：
@@ -234,6 +254,13 @@
 - [ ] 重置行为覆盖字段与复杂局部状态
 - [ ] 跨区错误汇总与字段校验信息保持一致
 - [ ] 未为单页特例新增无边界通用 recipe
+
+### 7.5 一级自定义页（business override）
+- [ ] 已确认页面不适合标准列表、基础表单或分步表单
+- [ ] 页面通过 `CustomPageRecipe` 承载内容区标题，未散装手写同义 `Typography.Title`
+- [ ] 标题默认来自 route title；仅在业务确有不同表达时传 `title` 覆盖
+- [ ] 页面内容区未重复渲染面包屑
+- [ ] 首个主 `Card title` 未重复页面主标题
 
 ## 8. 红线
 1. 不要把重特例页硬塞进第一期标准 recipe。

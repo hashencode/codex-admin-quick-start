@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AuthContext } from '../../infrastructure/auth/auth-context'
 import { ThemeProvider } from '../contexts/theme-context'
 import { AppShell } from './app-shell'
+import { useRoutePageMeta } from './route-page-meta-context'
 
 void React
 
@@ -63,6 +64,55 @@ const renderShell = (options?: { onLogout?: () => void }) => {
   )
 }
 
+const routeMetaRoutes = [
+  {
+    key: 'alpha',
+    path: '/alpha',
+    title: 'Alpha 页面',
+    icon: null,
+    permission: 'dashboard.read' as const,
+    inMenu: true,
+    breadcrumb: ['一级导航', 'Alpha 页面'],
+  },
+]
+
+const RouteMetaProbe = () => {
+  const routeMeta = useRoutePageMeta()
+
+  return (
+    <div data-testid="route-meta-probe">
+      {routeMeta?.title ?? ''}
+      {'|'}
+      {routeMeta?.breadcrumbItems.map((item) => item.title).join('>') ?? ''}
+    </div>
+  )
+}
+
+const renderShellWithRouteMeta = () =>
+  render(
+    <AuthContext.Provider
+      value={{
+        isAuthenticated: true,
+        role: 'admin',
+        displayName: 'Alice Admin',
+        setRole: () => undefined,
+        setDisplayName: () => undefined,
+        login: () => undefined,
+        logout: () => undefined,
+      }}
+    >
+      <ThemeProvider>
+        <MemoryRouter initialEntries={['/alpha']}>
+          <Routes>
+            <Route path="/" element={<AppShell routes={routeMetaRoutes} />}>
+              <Route path="alpha" element={<RouteMetaProbe />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>
+    </AuthContext.Provider>
+  )
+
 describe('AppShell', () => {
   beforeEach(() => {
     window.localStorage.clear()
@@ -102,5 +152,13 @@ describe('AppShell', () => {
       expect(logoutCalled).toBe(true)
       expect(screen.getByText('登录页')).toBeTruthy()
     })
+  })
+
+  it('provides current route title and breadcrumb meta to content recipes', () => {
+    renderShellWithRouteMeta()
+
+    expect(screen.getByTestId('route-meta-probe').textContent).toBe('Alpha 页面|一级导航>Alpha 页面')
+    expect(screen.getAllByText('一级导航').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Alpha 页面').length).toBeGreaterThan(0)
   })
 })

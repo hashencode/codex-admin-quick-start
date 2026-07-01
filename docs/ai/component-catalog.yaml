@@ -158,6 +158,32 @@ componentCatalog:
     avoidWhen:
       - 一级列表落地页
 
+  - name: CustomPageRecipe
+    source: src/shared/template-kit/recipes/custom-page-recipe.tsx
+    type: page-shell
+    responsibilities:
+      - 统一一级业务 override / 自定义页的内容区主标题和外层间距
+      - 默认读取 AppShell 注入的 route title，避免页面散装手写标题
+      - 支持 title/titleHidden/extra/onBack 等有限 slot
+    useWhen:
+      - 页面是一级路由，但不适合标准列表或表单 recipe
+      - 工作台、生成器、复杂组合页需要保留业务自定义布局
+    avoidWhen:
+      - 标准查询列表页，应使用 StandardListPageRecipe
+      - 二级表单或详情页，应使用 PageHeaderWithBack 或表单 recipe
+
+  - name: RoutePageMetaContext
+    source: src/shared/layout/route-page-meta-context.tsx
+    type: layout-context
+    responsibilities:
+      - 暴露当前 route title 与 breadcrumb meta 给内容区 recipe
+      - 保持面包屑仍由 AppShell 统一渲染
+    useWhen:
+      - 内容区 recipe 需要读取当前路由标题
+      - 自定义页需要默认继承 route title
+    avoidWhen:
+      - 业务页面需要自行维护与路由无关的局部标题状态
+
   - name: FixedPageToolbar
     source: src/shared/components/fixed-page-toolbar.tsx
     type: layout-toolbar

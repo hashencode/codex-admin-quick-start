@@ -87,6 +87,6 @@
 症状：外层已显示页面名，内容区或首个 Card 又重复同名标题；或测试为了证明页面加载成功，反向要求保留重复标题。
 
 处理：
-- 先确认主标题来源：一级页面走 route/title，二级表单页走 `PageHeaderWithBack`。
+- 先确认主标题来源：标准一级列表页走 `StandardListPageRecipe.pageTitle`，一级业务 override / 自定义页走 `CustomPageRecipe` 默认读取 route title，二级表单页走 `PageHeaderWithBack`。
 - `Card title` 只表达内容分区。
 - 测试改断言业务内容、关键控件或状态块，不用页面主标题证明加载成功。
