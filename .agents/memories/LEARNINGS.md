@@ -30,3 +30,4 @@
 - 2026-07-02: 普通单列编辑页应优先回到 `BasicCrudFormRecipe` 默认 compact 内容列，字段控件填满内容列；不要用字段级固定宽度加页面级 `maxWidthClassName` 修补标准表单居中。 #promote
 - 2026-07-02: 模板仓库已沉淀通用 `UploadFormItem`；表单上传字段优先复用它，业务接口、headers、返回 URL 解析放在 adapter，上传说明走 `tooltip` 而不是 AntD `Form.Item extra`。
 - 2026-07-02: 表单 readonly/disabled 值可读性增强已从 fzzx-admin 同步：只命中真实值节点，input-like 使用 `:not(:placeholder-shown)`，AntD v6 Cascader/TreeSelect/AutoComplete/Mentions 需按真实 DOM 类名覆盖并用真实组件矩阵测试。
+- 2026-07-03: 列表新开表单页的返回箭头应参照 `gmxgy-admin-new`：有浏览器历史先 `history.back()`，无更多历史先尝试 `window.close()`，关闭失败再兜底到列表路径。 #promote

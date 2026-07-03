@@ -12,12 +12,16 @@ import {
 import type { RadioChangeEvent } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import React, { useEffect, useMemo } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { normalizeApiError, type ApiError } from '../../../infrastructure/http/api-client'
 import { useAuth } from '../../../infrastructure/auth/use-auth'
 import { LIST_REFRESH_CHANNEL, LIST_REFRESH_EVENT } from '../../../shared/constants/list-refresh-channel'
 import { BasicCrudFormRecipe, useTemplateFormController, type BasicCrudFormSpec } from '../../../shared/template-kit/form'
-import { useFormModeAccess, useListRefreshChannel } from '../../../shared/template-kit/hooks'
+import {
+  goBackOrCloseWindow,
+  useFormModeAccess,
+  useListRefreshChannel,
+} from '../../../shared/template-kit/hooks'
 import { createForm, fetchFormDetail, type FormEntity, type FormPayload, updateForm } from './api'
 
 const { RangePicker } = DatePicker
@@ -68,7 +72,6 @@ const toFormPayload = (values: BasicFormValues): FormPayload => ({
 export const BasicFormPage = () => {
   const [form] = Form.useForm<BasicFormValues>()
   const [searchParams] = useSearchParams()
-  const navigate = useNavigate()
   const { role } = useAuth()
   const publicType = Form.useWatch('publicType', form) ?? '1'
   const defaultValues = useMemo(() => buildDefaultValues(), [])
@@ -123,7 +126,7 @@ export const BasicFormPage = () => {
         submitBlockedMessage: '查看模式不允许提交。',
         submitSuccessMessage: isAddMode ? '创建成功' : '保存成功',
       },
-      onBackToList: () => navigate('/template/list/table'),
+      onBackToList: () => goBackOrCloseWindow('/template/list/table'),
       onRetryDetail: () => {
         void loadDetail()
       },
@@ -255,7 +258,6 @@ export const BasicFormPage = () => {
       isReadonly,
       loadDetail,
       modeView,
-      navigate,
       parsedMode,
       permissionDenied,
       publicType,
