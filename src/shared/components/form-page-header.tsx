@@ -13,7 +13,7 @@ export const FormPageHeader = ({ title, onBack }: FormPageHeaderProps) => {
   return (
     <div className="flex items-center gap-2">
       <ArrowLeft
-        className="ax-breadcrumb__back-icon"
+        className="ax-breadcrumb__back-icon cursor-pointer"
         size={24}
         strokeWidth={2}
         onClick={onBack}
