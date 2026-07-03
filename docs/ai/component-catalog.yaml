@@ -147,6 +147,23 @@ componentCatalog:
       - 选项全集很小且可静态内置
       - 字段包含来源项目特定媒体、预览或上传流程
 
+  - name: UploadFormItem
+    source: src/shared/components/upload-form-item.tsx
+    type: form-field
+    responsibilities:
+      - 渲染表单字段型上传控件
+      - 统一上传文件列表、预览、删除、大小限制与 readonly 禁用
+      - 通过业务 adapter 注入 uploadFile，避免在通用组件中硬编码接口路径
+      - 通过 tooltip 渲染上传说明，保持上传卡片与提示文本的固定间距和样式
+    useWhen:
+      - 表单字段需要上传文件并把 URL 写回表单值
+      - 上传成功结果是 string 或 string[] 类型的文件地址
+      - readonly 详情页仍需要展示禁用态上传卡片
+    avoidWhen:
+      - Excel 导入、批量导入、论文合并等上传后触发业务动作和列表刷新的流程
+      - 视频 SDK、富文本内容上传等有独立上传协议或进度状态机的场景
+      - 上传说明仅为了视觉提示却准备放到 AntD Form.Item extra 的场景；应使用 UploadFormItem.tooltip
+
   - name: PageHeaderWithBack
     source: src/shared/components/form-page-header.tsx
     type: page-header

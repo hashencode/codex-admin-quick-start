@@ -38,6 +38,7 @@ A reusable admin template built with React, TypeScript, Ant Design v6, Tailwind 
 - `src/pages/templates/*` - template pages and feature API modules
 - `src/shared/layout` - admin shell layout
 - `src/shared/contexts` - global cross-page runtime contexts (for example theme mode)
+- `src/shared/components/upload-form-item.tsx` - shared form-field upload control; business projects inject upload APIs through adapters
 - `src/shared/hooks` - reusable React hooks (for example table pagination behavior)
 - `src/shared/utils` - focused pure helpers (for example display name normalization)
 
@@ -46,6 +47,39 @@ A reusable admin template built with React, TypeScript, Ant Design v6, Tailwind 
 - No Ant Design Pro is used.
 - Routing, permissions, and menu are driven by typed route contracts.
 - Theme mode supports `light` / `dark` / `system`; avoid hardcoded light-only background colors in new UI code.
+- Form upload fields should reuse `UploadFormItem`; keep API paths, headers, and response parsing inside a business adapter. Upload help text belongs in `tooltip`, not Ant Design `Form.Item extra`, so spacing stays consistent with the upload card.
+
+Example adapter boundary:
+
+```tsx
+import { Form } from 'antd'
+import type { FormItemProps } from 'antd'
+import React from 'react'
+import { UploadFormItem } from '../components/upload-form-item'
+
+void React
+
+type BusinessUploadFormItemProps<TValues extends object> = Omit<FormItemProps<TValues>, 'children'> & {
+  readonly?: boolean
+}
+
+const uploadBusinessFile = async (file: File): Promise<string> => {
+  const formData = new FormData()
+  formData.append('file', file)
+  // Call the business HTTP client here and return the uploaded file URL.
+  return String(formData.get('file') instanceof File ? '/uploads/example.png' : '')
+}
+
+export const BusinessUploadFormItem = <TValues extends object>({
+  extra,
+  readonly,
+  ...formItemProps
+}: BusinessUploadFormItemProps<TValues>) => (
+  <Form.Item<TValues> {...formItemProps}>
+    <UploadFormItem readonly={readonly} tooltip={extra} uploadFile={uploadBusinessFile} />
+  </Form.Item>
+)
+```
 
 ## AI Documentation Pack
 
