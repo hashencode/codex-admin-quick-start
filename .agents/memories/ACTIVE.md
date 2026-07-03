@@ -13,6 +13,9 @@
 - 标题策略：标准列表页走 `StandardListPageRecipe.pageTitle`，一级业务 override / 自定义页走 `CustomPageRecipe` 默认读取 route title；面包屑只由 `AppShell` 渲染。
 - 测试口径：列表页测试若存在异步筛选初始化，不硬编码首屏请求次数，统一记录 `initialRequestCount` 后再校验“筛选变更不自动请求、提交后才请求”。
 - 慢测试策略：`jsdom + antd + msw` 下的列表/表单慢用例必须显式放宽 `waitFor` 与测试级 timeout，尤其是树、下拉、只读详情回填和列表首屏加载场景。
+- E2E 凭据策略：Playwright 登录信息统一读取 `E2E_TEST_USERNAME` / `E2E_TEST_PASSWORD`，不要在 spec、docs 或 memory 中记录真实账号密码。
+- 只读表单策略：`BasicCrudFormRecipe` readonly 模式不默认渲染“查看模式”提示，只负责禁用操作与行为硬阻断。
+- 表单宽度策略：普通单列编辑页默认使用 `BasicCrudFormRecipe` compact 内容列，字段控件填满内容列；只有 preset 无法表达的特例才使用 `maxWidthClassName`，并说明原因。
 
 ## Promotion Notes
 

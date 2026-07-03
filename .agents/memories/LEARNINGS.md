@@ -25,3 +25,8 @@
 - 2026-05-13: `jsdom + antd + msw` 下的列表/表单慢测试在全量并行时容易触发 5 秒默认超时；涉及树、选择器、只读详情回填、列表首屏加载的用例，应显式放宽 `waitFor` 与测试级 timeout，避免把稳定逻辑误判为回归。 #promote
 - 2026-05-13: 模板页必须和业务页共用同一套 recipe 与共享契约；若只迁业务页、不迁模板页，后续新页面会被旧模板重新带回散装实现。 #promote
 - 2026-07-01: 一级业务 override / 自定义页应使用 `CustomPageRecipe` 默认读取 route title 渲染内容区主标题，避免“清理双标题”时把自定义页标题彻底删掉；面包屑仍只由 `AppShell` 渲染。 #promote
+- 2026-07-01: Playwright E2E 登录凭据统一使用 `E2E_TEST_USERNAME` / `E2E_TEST_PASSWORD`，模板缺失变量时 fail fast，禁止在 spec/docs/memory 中写真实密码。 #promote
+- 2026-07-02: `BasicCrudFormRecipe` readonly 模式不默认渲染“查看模式”提示，只保留禁用与行为硬阻断；业务确需提示时应由页面显式设计。 #promote
+- 2026-07-02: 普通单列编辑页应优先回到 `BasicCrudFormRecipe` 默认 compact 内容列，字段控件填满内容列；不要用字段级固定宽度加页面级 `maxWidthClassName` 修补标准表单居中。 #promote
+- 2026-07-02: 模板仓库已沉淀通用 `UploadFormItem`；表单上传字段优先复用它，业务接口、headers、返回 URL 解析放在 adapter，上传说明走 `tooltip` 而不是 AntD `Form.Item extra`。
+- 2026-07-02: 表单 readonly/disabled 值可读性增强已从 fzzx-admin 同步：只命中真实值节点，input-like 使用 `:not(:placeholder-shown)`，AntD v6 Cascader/TreeSelect/AutoComplete/Mentions 需按真实 DOM 类名覆盖并用真实组件矩阵测试。
