@@ -65,3 +65,8 @@
 - 新页面单元/组件测试模板：`src/test/templates/new-page.test.template.tsx`
 - Browser Mode 模板：`src/test/templates/new-page.browser.test.template.tsx`
 - Playwright E2E 模板：`e2e/templates/new-flow.e2e.template.spec.ts`
+
+## 9. E2E Login Credentials
+- Playwright E2E 登录账号统一读取 `E2E_TEST_USERNAME` / `E2E_TEST_PASSWORD`。
+- 本地调试可在 `.env.development` 或 `.env.test` 配置这两个变量；不要把真实账号密码写进 spec、docs 或 memory。
+- E2E 模板必须在变量缺失时 fail fast，避免继续使用硬编码示例账号。

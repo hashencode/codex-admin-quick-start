@@ -1,13 +1,25 @@
 import { expect, test } from '@playwright/test'
 
+const getRequiredE2eEnv = (name: string) => {
+  const value = process.env[name]
+
+  if (!value) {
+    throw new Error(
+      `Missing ${name}. Set it in .env.development/.env.test or export it before running Playwright E2E.`
+    )
+  }
+
+  return value
+}
+
 test.describe('Xxx Flow E2E', () => {
   test('should complete the critical user journey', async ({ page }) => {
     // Replace with your app entry. Consider using baseURL in playwright config.
     await page.goto('/login')
 
     // 1) login
-    await page.getByLabel('用户名').fill('admin')
-    await page.getByLabel('密码').fill('password')
+    await page.getByLabel('用户名').fill(getRequiredE2eEnv('E2E_TEST_USERNAME'))
+    await page.getByLabel('密码').fill(getRequiredE2eEnv('E2E_TEST_PASSWORD'))
     await page.getByRole('button', { name: '登录' }).click()
 
     // 2) navigate to target page
