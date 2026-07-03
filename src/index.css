@@ -60,6 +60,29 @@ body {
   margin-right: auto;
 }
 
+.ant-form .ant-input.ant-input-disabled:not(:placeholder-shown),
+.ant-form .ant-input[disabled]:not(:placeholder-shown),
+.ant-form textarea.ant-input[disabled]:not(:placeholder-shown),
+.ant-form .ant-input-affix-wrapper.ant-input-affix-wrapper-disabled input:not(:placeholder-shown),
+.ant-form .ant-select.ant-select-disabled .ant-select-input:not(:placeholder-shown),
+.ant-form .ant-select.ant-select-disabled .ant-select-selection-search-input:not(:placeholder-shown),
+.ant-form .ant-input-number.ant-input-number-disabled .ant-input-number-input:not(:placeholder-shown),
+.ant-form .ant-picker.ant-picker-disabled .ant-picker-input > input:not(:placeholder-shown),
+.ant-form .ant-mentions.ant-mentions-disabled textarea:not(:placeholder-shown) {
+  color: var(--app-text);
+  -webkit-text-fill-color: var(--app-text);
+}
+
+.ant-form .ant-select.ant-select-disabled .ant-select-selection-item,
+.ant-form .ant-select.ant-select-disabled .ant-select-content-has-value,
+.ant-form .ant-select.ant-select-disabled .ant-select-content-value,
+.ant-form .ant-select.ant-select-disabled .ant-select-selection-item-content,
+.ant-form .ant-picker.ant-picker-disabled .ant-picker-selection-item,
+.ant-form .ant-checkbox-wrapper-disabled .ant-checkbox-checked + span,
+.ant-form .ant-radio-wrapper-disabled .ant-radio-checked + span {
+  color: var(--app-text);
+}
+
 :root[data-form-content-align='left'] .admin-form-content-align {
   margin-left: 0;
   margin-right: auto;
