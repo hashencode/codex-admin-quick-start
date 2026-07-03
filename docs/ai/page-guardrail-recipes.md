@@ -70,8 +70,13 @@
 - `permission`：`read / write` 与 `add / modify / readonly` 模式映射
 
 内容宽度：
-- 默认不传 `contentWidthPreset`，等同 `compact` 窄栏单列基线，最大宽度 800px。
-- 多 Card 表单页保持外层 Card 全宽；若手动控制 Card body 或内容容器宽度，必须复用 `FORM_CONTENT_ALIGN_CLASS_NAME` / `FORM_CARD_BODY_WIDTH_CLASS_NAME`，不得手写 `mx-auto` 或左右 margin 覆盖用户的表单对齐偏好。
+- 默认不传 `contentWidthPreset`，等同 `compact` 窄栏单列基线，最大宽度 800px
+- 富文本不单独触发 `wide`；单 Card 内容命中单行表单项超过 3 个的动态表单、多层级动态表单、或列数大于等于 4 个的列表时，才可显式声明 `wide`，最大宽度 1200px
+- `full` 不设置最大宽度，仅用于工作台、编排器、矩阵、画布、超宽批量编辑等 `wide` 仍明显影响操作效率的模块，必须特殊声明
+- preset 无法表达的特例才使用 `maxWidthClassName`，并在实现说明中写明原因
+- 普通单列编辑页字段控件默认填满表单内容列，禁止用字段级固定宽度替代模板内容宽度
+- 多 Card 表单页保持外层 Card 全宽；宽度 preset 按每个 Card 独立判断，只作用于 Card body 或 Card 内表单内容容器，不作用于包裹多个 Card 的 Form 根节点
+- 自定义内容容器、Card body 或模板页若手动控制宽度，必须复用 `FORM_CONTENT_ALIGN_CLASS_NAME` / `FORM_CARD_BODY_WIDTH_CLASS_NAME`，不得手写 `mx-auto` 或左右 margin 覆盖用户的表单对齐偏好
 
 ### 3.3 `ModalListPageRecipe`
 适用于：

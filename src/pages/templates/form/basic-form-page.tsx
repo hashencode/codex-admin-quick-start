@@ -120,7 +120,6 @@ export const BasicFormPage = () => {
       initialValues: defaultValues,
       title: '基础表单',
       stateCopy: {
-        readonlyNotice: '当前为查看模式，表单内容仅可查看，不可编辑或保存。',
         submitBlockedMessage: '查看模式不允许提交。',
         submitSuccessMessage: isAddMode ? '创建成功' : '保存成功',
       },
@@ -150,7 +149,7 @@ export const BasicFormPage = () => {
           </Form.Item>
 
           <Form.Item label="起止日期" name="dateRange" rules={[{ required: true, message: '请选择起止日期' }]}>
-            <RangePicker className="w-full md:!w-[320px]" />
+            <RangePicker className="w-full" />
           </Form.Item>
 
           <Form.Item label="目标描述" name="goal" rules={[{ required: true, message: '请输入目标描述' }]}>
@@ -170,7 +169,7 @@ export const BasicFormPage = () => {
             tooltip="目标的服务对象"
             name="client"
           >
-            <Input placeholder="请描述你服务的客户，内部客户直接 @姓名/工号" className="md:!w-[320px]" />
+            <Input placeholder="请描述你服务的客户，内部客户直接 @姓名/工号" />
           </Form.Item>
 
           <Form.Item
@@ -181,7 +180,7 @@ export const BasicFormPage = () => {
             }
             name="invites"
           >
-            <Input placeholder="请直接 @姓名/工号，最多可邀请 5 人" className="md:!w-[320px]" />
+            <Input placeholder="请直接 @姓名/工号，最多可邀请 5 人" />
           </Form.Item>
 
           <Form.Item
@@ -234,7 +233,7 @@ export const BasicFormPage = () => {
             >
               <Select
                 mode="multiple"
-                className="md:!w-[320px]"
+                className="w-full"
                 placeholder="请选择同事"
                 options={[
                   { value: '同事甲', label: '同事甲' },

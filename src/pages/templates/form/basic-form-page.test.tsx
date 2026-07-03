@@ -102,11 +102,16 @@ describe('BasicFormPage', () => {
   })
 
   it('renders add mode form and toggles public users when selecting 部分公开', async () => {
-    renderPage('/template/list/table/form?mode=add')
+    const { container } = renderPage('/template/list/table/form?mode=add')
 
     await waitFor(() => {
       expect(screen.getByText('基础表单')).toBeTruthy()
     })
+
+    const formClassName = container.querySelector('form')?.className ?? ''
+    expect(formClassName).toContain('max-w-[800px]')
+    expect(formClassName).not.toContain('md:w-fit')
+    expect((container.querySelector('#title') as HTMLInputElement).className).not.toContain('md:!w')
 
     fireEvent.click(screen.getByRole('radio', { name: '部分公开' }))
 

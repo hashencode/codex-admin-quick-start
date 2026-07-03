@@ -117,9 +117,15 @@ recipes:
     buildSteps:
       - 先确认是否满足 docs/ai/page-guardrail-recipes.md 的基础表单接入条件
       - 页面通过 BasicCrudFormSpec 接入 BasicCrudFormRecipe，禁止页面内重复手写固定底部操作条与基础错误态
+      - 表单内容宽度通过 BasicCrudFormSpec.contentWidthPreset 选择；默认不传，等同 compact，最大宽度 800px
+      - 富文本不单独触发 contentWidthPreset=wide；单 Card 内容命中单行表单项超过 3 个的动态表单、多层级动态表单、或列数大于等于 4 个的列表时，才可显式声明 contentWidthPreset=wide，最大宽度 1200px
+      - contentWidthPreset=full 不设置最大宽度，仅用于工作台、编排器、矩阵、画布、超宽批量编辑等 wide 仍明显影响操作效率的模块，必须特殊声明
+      - 只有 preset 无法表达的页面级特例，才使用 maxWidthClassName 作为逃生口，并在实现说明中写明原因
+      - 普通单列编辑页字段控件默认填满表单内容列，禁止用字段级固定宽度替代模板内容宽度
+      - 多 Card 表单页保持 Card 全宽，宽度 preset 按每个 Card 独立判断，只作用于 Card body 或 Card 内表单内容容器；禁止把 preset 挂到包裹多个 Card 的 Form 根节点上
       - 自定义内容容器或 Card body 手动控制宽度时，必须复用 FORM_CONTENT_ALIGN_CLASS_NAME / FORM_CARD_BODY_WIDTH_CLASS_NAME，禁止手写 mx-auto 或左右 margin 覆盖表单对齐偏好
       - 解析 mode/resourceKey，非法参数直接展示错误态
-      - add 模式走 create，modify 模式走 fetch + update，readonly 禁用提交
+      - add 模式走 create，modify 模式走 fetch + update，readonly 禁用提交且不由 BasicCrudFormRecipe 默认渲染查看提示
       - 提交成功后统一反馈并可跳转结果页
       - 补测试（mode 解析、controller 行为、页面交互）
 

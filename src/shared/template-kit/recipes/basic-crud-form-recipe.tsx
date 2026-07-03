@@ -33,19 +33,6 @@ export const BasicCrudFormRecipe = <TValues extends object>({ spec }: { spec: Ba
             disabled={spec.isReadonly || spec.saveLoading}
             onFinish={spec.onSubmit}
           >
-            {spec.stateCopy.readonlyNotice && spec.isReadonly ? (
-              <div
-                className="mb-4 rounded-lg border px-3 py-2 text-sm"
-                style={{
-                  borderColor: 'var(--status-info-border)',
-                  background: 'var(--status-info-bg)',
-                  color: 'var(--text-primary)',
-                }}
-              >
-                {spec.stateCopy.readonlyNotice}
-              </div>
-            ) : null}
-
             {spec.renderFields()}
             {spec.renderAfterForm ?? null}
 

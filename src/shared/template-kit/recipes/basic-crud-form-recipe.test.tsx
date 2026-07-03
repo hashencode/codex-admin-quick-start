@@ -51,7 +51,6 @@ const createBaseSpec = (form: ReturnType<typeof Form.useForm<DemoValues>>[0]): B
   initialValues: { name: 'demo' },
   title: '编辑演示',
   stateCopy: {
-    readonlyNotice: '当前为查看模式，表单内容仅可查看，不可编辑或保存。',
     submitBlockedMessage: '查看模式不允许提交。',
     submitSuccessMessage: '保存成功！',
   },
@@ -109,7 +108,7 @@ describe('BasicCrudFormRecipe', () => {
     expect(screen.getByText('bad mode')).toBeTruthy()
   })
 
-  it('renders readonly notice and hides actions in readonly mode', () => {
+  it('hides actions without rendering a readonly notice in readonly mode', () => {
     const Demo = () => {
       const [form] = Form.useForm<DemoValues>()
       const spec: BasicCrudFormSpec<DemoValues> = {
@@ -129,7 +128,7 @@ describe('BasicCrudFormRecipe', () => {
       </MemoryRouter>
     )
 
-    expect(screen.getByText('当前为查看模式，表单内容仅可查看，不可编辑或保存。')).toBeTruthy()
+    expect(screen.queryByText('当前为查看模式，表单内容仅可查看，不可编辑或保存。')).toBeNull()
     expect(screen.queryByRole('button', { name: '保存' })).toBeNull()
     expect(screen.getByPlaceholderText('请输入名称')).toBeTruthy()
   })
