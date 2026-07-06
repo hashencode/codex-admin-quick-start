@@ -86,10 +86,10 @@ componentCatalog:
     type: list-row-actions
     responsibilities:
       - 渲染表格行操作
-      - 统一危险操作确认和更多菜单聚合
+      - 统一危险操作确认，并直接展示所有可见操作项
     useWhen:
       - 表格行需要查看、编辑、删除等文本动作
-      - 操作数量可能超过直出宽度预算
+      - 操作项需要统一按权限和状态控制可见性
     avoidWhen:
       - 行内操作是复杂表单或批量选择状态机
 

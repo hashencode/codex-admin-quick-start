@@ -23,9 +23,9 @@ import {
 
 void React
 
-// 操作列固定宽度：查看/编辑直接显示，删除收进“更多”后，按“查看 + 分隔 + 编辑 + 分隔 + 更多”计算，
-// 3 个按钮按 56*3=168，2 个分隔按 13*2=26，额外余量 16，总计 210。
-const ACTION_COLUMN_WIDTH = 210
+// 操作列固定宽度：全部操作直出后，按“查看 + 编辑 + 删除”计算：
+// 28 * 3 + 13 * 2 + 16 = 126。
+const ACTION_COLUMN_WIDTH = 126
 
 const statusMap: Record<RuleStatus, { text: string; color: string }> = {
   0: { text: '关闭', color: 'default' },
