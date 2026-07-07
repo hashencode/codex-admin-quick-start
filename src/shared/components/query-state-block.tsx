@@ -1,16 +1,21 @@
 import React from 'react'
 import { Alert, Button, Empty, Result, Spin } from 'antd'
+import type { ButtonProps } from 'antd'
 import type { ReactNode } from 'react'
 
 void React
 
 export type QueryState = 'loading' | 'empty' | 'error' | 'partial'
 
+const DEFAULT_ERROR_ACTION_LABELS = new Set(['重试', '重新加载'])
+const DEFAULT_EMPTY_ACTION_LABELS = new Set(['重置筛选', '重新筛选'])
+
 type QueryStateBlockProps = {
   state: QueryState
   title: string
   description?: string
   primaryActionLabel?: string
+  primaryActionButtonType?: ButtonProps['type']
   onPrimaryAction?: () => void
   secondaryActionLabel?: string
   onSecondaryAction?: () => void
@@ -22,11 +27,19 @@ export const QueryStateBlock = ({
   title,
   description,
   primaryActionLabel,
+  primaryActionButtonType,
   onPrimaryAction,
   secondaryActionLabel,
   onSecondaryAction,
   children,
 }: QueryStateBlockProps) => {
+  const shouldUseDefaultPrimaryAction =
+    primaryActionLabel !== undefined &&
+    ((state === 'error' && DEFAULT_ERROR_ACTION_LABELS.has(primaryActionLabel)) ||
+      (state === 'empty' && DEFAULT_EMPTY_ACTION_LABELS.has(primaryActionLabel)))
+  const resolvedPrimaryActionButtonType =
+    primaryActionButtonType ?? (shouldUseDefaultPrimaryAction ? 'default' : 'primary')
+
   if (state === 'loading') {
     return (
       <div
@@ -47,7 +60,7 @@ export const QueryStateBlock = ({
         <Empty description={description ?? title} />
         {primaryActionLabel && onPrimaryAction ? (
           <div className="mt-3 flex justify-center">
-            <Button type="primary" onClick={onPrimaryAction}>
+            <Button type={resolvedPrimaryActionButtonType} onClick={onPrimaryAction}>
               {primaryActionLabel}
             </Button>
           </div>
@@ -65,7 +78,7 @@ export const QueryStateBlock = ({
         extra={
           <div className="flex justify-center gap-2">
             {primaryActionLabel && onPrimaryAction ? (
-              <Button type="primary" onClick={onPrimaryAction}>
+              <Button type={resolvedPrimaryActionButtonType} onClick={onPrimaryAction}>
                 {primaryActionLabel}
               </Button>
             ) : null}

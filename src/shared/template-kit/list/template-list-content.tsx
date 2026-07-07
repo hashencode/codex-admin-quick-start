@@ -67,6 +67,7 @@ export const TemplateListContent = ({
         title={mergedCopy.errorTitle}
         description={errorMessage || mergedCopy.errorDescription}
         primaryActionLabel={mergedCopy.errorActionLabel}
+        primaryActionButtonType="default"
         onPrimaryAction={onRetry}
       />
     )
@@ -93,6 +94,7 @@ export const TemplateListContent = ({
         title={mergedCopy.emptyTitle}
         description={mergedCopy.emptyDescription}
         primaryActionLabel={mergedCopy.emptyActionLabel}
+        primaryActionButtonType="default"
         onPrimaryAction={onResetEmpty}
       />
     )

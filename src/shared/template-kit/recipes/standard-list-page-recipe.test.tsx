@@ -417,6 +417,53 @@ describe('StandardListPageRecipe', () => {
     expect(screen.getAllByText('测试列表')).toHaveLength(1)
   })
 
+  it('renders create action as solid primary button when configured', async () => {
+    const spec: StandardListPageSpec<
+      FilterValues,
+      RequestFilters,
+      Response,
+      { id: number; name: string },
+      Error
+    > = {
+      pageTitle: '测试列表',
+      cardTitle: '测试数据',
+      tableId: 'recipe-test-list-create-action',
+      formRoute: '/test/form',
+      initialFilters: {},
+      toFilters: () => ({}),
+      request: async () => ({
+        data: [{ id: 1, name: 'demo' }],
+        current: 1,
+        size: 10,
+        total: 1,
+      }),
+      selectItems: (response) => response?.data ?? [],
+      filterFields: [],
+      createAction: {
+        label: '新增数据',
+      },
+      buildColumns: () =>
+        [
+          {
+            key: 'name',
+            title: '名称',
+            dataIndex: 'name',
+          },
+        ] satisfies ColumnsType<{ id: number; name: string }>,
+      buildTableNode: ({ dataSource }) => <div>{dataSource[0]?.name ?? 'empty'}</div>,
+    }
+
+    renderWithTheme(<StandardListPageRecipe spec={spec} />)
+
+    await waitFor(() => {
+      expect(screen.getByText('demo')).toBeTruthy()
+    })
+
+    const createButton = screen.getByRole('button', { name: '新增数据' })
+    expect(createButton.className).toContain('ant-btn-primary')
+    expect(createButton.className).not.toContain('ant-btn-variant-filled')
+  })
+
   it('passes reload helper to custom table nodes', async () => {
     const requestCalls: RequestFilters[] = []
     const spec: StandardListPageSpec<

@@ -385,8 +385,7 @@ export const StandardListPageRecipe = <
           <div className="flex flex-wrap items-center justify-end gap-2">
             {createActionVisible ? (
               <Button
-                color="primary"
-                variant="filled"
+                type="primary"
                 icon={spec.createAction?.icon}
                 onClick={() => openFormPage('add')}
               >

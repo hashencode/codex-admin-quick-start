@@ -46,7 +46,10 @@ describe('TemplateListContent', () => {
     expect(screen.getByText('规则列表加载失败')).toBeTruthy()
     expect(screen.getByText('network failed')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: /重\s*试/ }))
+    const retryButton = screen.getByRole('button', { name: /重\s*试/ })
+    expect(retryButton.className).not.toContain('ant-btn-primary')
+
+    fireEvent.click(retryButton)
     expect(retryCallCount).toBe(1)
   })
 
@@ -94,7 +97,10 @@ describe('TemplateListContent', () => {
     )
 
     expect(screen.getByText('尝试重置筛选条件后重新查询。')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: '重置筛选' }))
+    const resetButton = screen.getByRole('button', { name: '重置筛选' })
+    expect(resetButton.className).not.toContain('ant-btn-primary')
+
+    fireEvent.click(resetButton)
     expect(resetCount).toBe(1)
   })
 
