@@ -46,3 +46,26 @@ sum(buttonTextWidth) + dividerGap * (visibleButtonCount - 1) + 16
 recipe 内部会暴露 `resolveActionColumnWidth(baseWidth, maxWidth?)`，用于按表格密度微调基础宽度。
 
 业务页仍需要先给出正确的 `baseWidth`，不要把宽度计算责任推给运行时。
+
+## 5. Audit Workflow
+
+修改或新增表格列宽前，先运行静态审计：
+
+```bash
+bun run qa:table-widths
+```
+
+审计报告用于快速发现：
+
+- 缺少 `width` 的高置信列定义
+- 缺少 `scroll.x` 的 `Table`
+- 已知列宽总和大于当前 `scroll.x` 的表格
+- 使用动态列或无法解析宽度的人工复核项
+
+静态审计只负责发现问题，不自动修复代码。模板仓库只沉淀通用检查口径；具体业务项目仍应结合真实接口数据和页面视觉复核固化最终列宽。
+
+默认命令为非阻断报告模式，适合在已有历史表格的仓库中先落地工作流。若后续要接入 CI 阻断，可使用：
+
+```bash
+bun run qa:table-widths -- --strict
+```

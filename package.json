@@ -12,7 +12,8 @@
     "build:production": "tsc -b && rsbuild build --env-mode production && rm -f dist/mockServiceWorker.js",
     "test": "rstest run",
     "test:watch": "rstest watch",
-    "test:browser": "rstest run -c rstest.browser.config.ts"
+    "test:browser": "rstest run -c rstest.browser.config.ts",
+    "qa:table-widths": "bun run src/test/table-width-audit.ts"
   },
   "dependencies": {
     "@ant-design/icons": "^6.1.1",
