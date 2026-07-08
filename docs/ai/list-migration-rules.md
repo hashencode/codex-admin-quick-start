@@ -94,6 +94,8 @@
 8. 列表右侧工具能力（刷新 / 密度 / 列设置）若旧页存在，新页应优先同构保留。
 9. 列设置渲染统一：列设置面板统一由 `ListToolbarActions` 内部渲染，页面仅传 `columnSettingOptions + selectedColumnKeys + onSelectedColumnKeysChange`，禁止页面内重复手写 `Checkbox.Group`。
 10. 筛选下拉超长文案统一策略：当筛选 `Select` 选项存在超过10个字的文案时，模板层自动设置 `popupMatchSelectWidth=300`；若页面显式传入该属性，则以页面配置为准。
+11. 标准列表页的 Excel 导出、Excel 批量导入和导入模板下载优先使用 `ListExcelActions` 承载 UI；导出和模板下载的 `onClick` 若返回 Promise，按钮 loading 由组件自动托管，页面仅在需要外部联动时显式传 `loading`。接口路径、鉴权、请求参数、`responseType: 'blob'` 和成功/失败提示仍放在页面所属 API/业务层。不要把 `ListExcelActions` 用到表单字段上传、视频/富文本/OSS/SDK 上传、行内单条记录动作或只有静态模板链接的页面。
+12. 静态 OSS 模板/文件链接若需要通过前端 blob 下载工具包装下载，必须把原始静态链接作为 `fallbackUrl`；跨域 fetch、CORS 或签名限制导致 blob 读取失败时，应回退到直链打开。后端同源 blob 下载接口不适用此规则。
 
 ### 6.2 不要再踩的红线
 1. 不要先写页面再补权限，权限必须同步设计。
@@ -142,6 +144,12 @@
 - 修复：把刷新 / 密度 / 列设置纳入列表迁移验收清单。
 - 修复：列设置面板必须走 `ListToolbarActions` 标准接口，优先复用 `buildListToolbarColumnSettingOptions(columns)`，禁止回退到页面内手写 `Checkbox.Group`。
 
+6. Excel 导入导出 UI 漂移。
+- 修复：标准列表页若有 Excel 导出、Excel 批量导入或导入模板下载，优先复用 `ListExcelActions`，不要在页面里重复手写 toolbar 按钮、导入 Modal 和 `Upload.Dragger` 结构。
+- 修复：“下载模板/下载导入模板”按钮保持 `type="link"`、无 icon，并紧跟对应导入按钮右侧；导入弹窗内只放上传相关内容，不放模板下载入口。
+- 修复：`ListExcelActions` 只适用于列表批量 Excel 流程，不适用于表单字段上传、视频上传、富文本上传、OSS/SDK 上传、行内单记录动作或复杂上传状态机。
+- 修复：静态 OSS 模板/文件链接若接入 `downloadBlob` 等前端 blob 下载工具，必须配置 `fallbackUrl` 为原始链接，避免 CORS 下 blob 失败后没有直链兜底。
+
 ## 8. 验收清单
 - [ ] 列表首屏加载行为与旧页一致
 - [ ] 筛选变更不自动请求，点击“查询”才请求
@@ -151,6 +159,8 @@
 - [ ] 权限按钮在同账号下与旧页一致
 - [ ] 操作列宽度已按固定口径计算并固化
 - [ ] 若旧页存在工具栏能力，新页已同构保留
+- [ ] Excel 导入导出页面已复用 `ListExcelActions` 或说明不能复用的业务原因；模板下载按钮不在导入弹窗内
+- [ ] 静态 OSS 模板/文件链接若通过前端 blob 下载工具包装，已配置原始链接作为 `fallbackUrl`
 - [ ] 至少完成 2 组账号对比
 
 ## 9. 红线

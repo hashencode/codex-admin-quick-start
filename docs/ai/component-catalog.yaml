@@ -164,6 +164,24 @@ componentCatalog:
       - 视频 SDK、富文本内容上传等有独立上传协议或进度状态机的场景
       - 上传说明仅为了视觉提示却准备放到 AntD Form.Item extra 的场景；应使用 UploadFormItem.tooltip
 
+  - name: ListExcelActions
+    source: src/shared/components/list-excel-actions.tsx
+    type: list-toolbar-action
+    responsibilities:
+      - 统一标准列表工具栏里的 Excel 导出、Excel 批量导入和导入模板下载 UI
+      - 固化导入/导出按钮和下载模板按钮的视觉语义：模板下载使用 link 按钮、无 icon，并紧跟导入按钮右侧
+      - 对导出和模板下载的异步 onClick 自动显示按钮 loading；页面仅在需要外部联动时显式传 loading
+      - 只承载按钮、导入弹窗和 Upload.Dragger 展示，不承载接口路径、权限判断、业务参数或成功提示
+    useWhen:
+      - 标准列表页需要导出当前查询结果
+      - 标准列表页需要 Excel 批量导入，并在导入成功后刷新列表
+      - Excel 导入流程需要提供导入模板下载
+    avoidWhen:
+      - 表单字段型图片、PDF、附件上传；这类场景应使用字段上传组件或页面既有表单控件
+      - 视频、富文本、OSS 直传、SDK 上传或独立进度状态机
+      - 行内单条记录上传/下载动作
+      - 只有静态 OSS 模板链接、没有列表批量导入流程的页面
+
   - name: PageHeaderWithBack
     source: src/shared/components/form-page-header.tsx
     type: page-header
@@ -291,3 +309,4 @@ crossCuttingRules:
   - 表单页优先走 form-route-contract + TemplateFormStateGate 组合
   - 权限必须走 PermissionKey，不允许硬编码角色分支
   - 页面设计先拆模块（筛选区/内容区/反馈区/权限区），再映射组件
+  - 静态 OSS 模板/文件链接若使用前端 blob 下载工具包装下载，必须把原始静态链接作为 fallbackUrl；后端同源 blob 下载接口不适用此规则

@@ -32,3 +32,7 @@
 - 2026-07-02: 模板仓库已沉淀通用 `UploadFormItem`；表单上传字段优先复用它，业务接口、headers、返回 URL 解析放在 adapter，上传说明走 `tooltip` 而不是 AntD `Form.Item extra`。
 - 2026-07-02: 表单 readonly/disabled 值可读性增强已从 fzzx-admin 同步：只命中真实值节点，input-like 使用 `:not(:placeholder-shown)`，AntD v6 Cascader/TreeSelect/AutoComplete/Mentions 需按真实 DOM 类名覆盖并用真实组件矩阵测试。
 - 2026-07-03: 列表新开表单页的返回箭头应参照 `gmxgy-admin-new`：有浏览器历史先 `history.back()`，无更多历史先尝试 `window.close()`，关闭失败再兜底到列表路径。 #promote
+- 2026-07-07: 列表操作列里用于打开表单、详情或子页面的跳转按钮默认新开页，使用 `_blank` + `noopener,noreferrer`；只有旧页或产品明确要求当前页跳转时才例外。 #promote
+- 2026-07-07: `ListExcelActions` 只适用于标准列表页 Excel 导出、批量导入和导入模板下载；表单字段上传、视频/富文本/OSS/SDK 上传、行内单记录动作或只有静态模板链接的页面不要套用该组件。
+- 2026-07-07: `ListExcelActions` 的导出和模板下载 `onClick` 返回 Promise 时，按钮 loading 由组件自动托管；页面只有需要跨组件联动或强制外部状态时才传 `loading`。
+- 2026-07-07: 表单选型默认收敛为普通三态表单；除非用户主动要求复杂表单或多步骤表单，否则不得因为模块标题、多 Card、字段数量偏多、远程下拉或上传字段自行升级。 #promote
