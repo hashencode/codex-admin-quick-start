@@ -358,14 +358,16 @@ export const AnalysisPage = () => {
               rowKey="key"
               pagination={pagination}
               dataSource={searchData}
+              scroll={{ x: 412 }}
               columns={[
                 { title: '排名', dataIndex: 'key', key: 'key', width: 72 },
-                { title: '搜索关键词', dataIndex: 'keyword', key: 'keyword' },
-                { title: '用户数', dataIndex: 'count', key: 'count' },
+                { title: '搜索关键词', dataIndex: 'keyword', key: 'keyword', width: 120 },
+                { title: '用户数', dataIndex: 'count', key: 'count', width: 100 },
                 {
                   title: '周涨幅',
                   dataIndex: 'range',
                   key: 'range',
+                  width: 120,
                   render: (value: number, row: { down: boolean }) => (
                     <span style={{ color: row.down ? trendDownColor : trendUpColor }}>
                       {row.down ? <ArrowDownOutlined /> : <ArrowUpOutlined />} {value}%

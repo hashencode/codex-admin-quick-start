@@ -275,9 +275,11 @@ export const AdvancedFormPage = () => {
                   pagination={false}
                   rowKey="key"
                   dataSource={fields.map((field) => ({ key: field.key, field }))}
+                  scroll={{ x: 570 }}
                   columns={[
                     {
                       title: '成员姓名',
+                      width: 100,
                       render: (_, row: { field: { name: number } }) => (
                         <Form.Item
                           name={[row.field.name, 'name']}
@@ -303,6 +305,7 @@ export const AdvancedFormPage = () => {
                     },
                     {
                       title: '所属部门',
+                      width: 120,
                       render: (_, row: { field: { name: number } }) => (
                         <Form.Item
                           name={[row.field.name, 'department']}

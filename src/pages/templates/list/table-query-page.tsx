@@ -230,23 +230,26 @@ export const TableQueryPage = () => {
           key: 'name',
           title: '规则名称',
           dataIndex: 'name',
+          width: 220,
           render: (_, record) => (
             <Button type="link" className="!p-0" onClick={() => setDrawerRow(record)}>
               {record.name}
             </Button>
           ),
         },
-        { key: 'desc', title: '描述', dataIndex: 'desc' },
+        { key: 'desc', title: '描述', dataIndex: 'desc', width: 120 },
         {
           key: 'callNo',
           title: '服务调用次数',
           dataIndex: 'callNo',
+          width: 100,
           sorter: (a, b) => a.callNo - b.callNo,
         },
         {
           key: 'status',
           title: '状态',
           dataIndex: 'status',
+          width: 110,
           render: (value: RuleStatus) => (
             <Tag color={statusMap[value].color}>{statusMap[value].text}</Tag>
           ),
@@ -255,6 +258,7 @@ export const TableQueryPage = () => {
           key: 'updatedAt',
           title: '上次调度时间',
           dataIndex: 'updatedAt',
+          width: 180,
           render: (value: string) => dayjs(value).format('YYYY-MM-DD HH:mm:ss'),
         },
         {

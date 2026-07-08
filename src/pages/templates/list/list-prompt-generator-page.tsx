@@ -344,6 +344,7 @@ const EditableActionTable = ({ title, moduleName, rows, onChange }: EditableActi
     {
       key: 'logic',
       title: '交互逻辑描述',
+      width: 120,
       render: (_, record) => (
         <Input
           placeholder="例如：跳转 /dev/base-data/grade/form?mode=add"
@@ -368,7 +369,7 @@ const EditableActionTable = ({ title, moduleName, rows, onChange }: EditableActi
 
   return (
     <Card size="small" title={title}>
-      <Table<ActionRow> size="small" rowKey="id" pagination={false} dataSource={rows} columns={columns} />
+      <Table<ActionRow> size="small" rowKey="id" pagination={false} dataSource={rows} columns={columns} scroll={{ x: 580 }} />
       <div className="mt-3">
         <Button type="primary" icon={<PlusOutlined />} onClick={addRow}>
           新增
@@ -555,6 +556,7 @@ const EditableFieldTable = ({
   columns.push({
     key: 'desc',
     title: descriptionLabel,
+    width: 120,
     render: (_, record) => (
       <Input
         placeholder={descriptionLabel}

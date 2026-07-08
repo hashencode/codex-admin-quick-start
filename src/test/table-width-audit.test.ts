@@ -97,6 +97,31 @@ describe('table width audit', () => {
     expect(result.issues).toEqual([])
   })
 
+  it('should ignore non-column tree data arrays with title fields', () => {
+    const result = auditSourceText(
+      'src/pages/example.tsx',
+      `
+        import { Table } from 'antd'
+        const TABLE_SCROLL_X = 300
+        const ROOT_DIRECTORY_TITLE = '根分类目录'
+        const normalizeTree = () => [
+          {
+            label: ROOT_DIRECTORY_TITLE,
+            title: ROOT_DIRECTORY_TITLE,
+            value: 0,
+            key: 0,
+          },
+        ]
+        const columns = [
+          { key: 'name', title: '分类名称', dataIndex: 'name', width: 220 },
+        ]
+        export const Page = () => <Table columns={columns} scroll={{ x: TABLE_SCROLL_X }} />
+      `
+    )
+
+    expect(result.issues).toEqual([])
+  })
+
   it('should treat resolveActionColumnWidth with local constants as known width', () => {
     const result = auditSourceText(
       'src/pages/example.tsx',

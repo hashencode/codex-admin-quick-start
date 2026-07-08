@@ -49,6 +49,7 @@ const goodsColumns: ColumnsType<GoodItem> = [
     title: '商品编号',
     dataIndex: 'id',
     key: 'id',
+    width: 90,
     render: (_, record, index) => {
       if (index < basicGoods.length) return <span>{record.id}</span>
       return <span className="font-medium">总计</span>
@@ -58,18 +59,21 @@ const goodsColumns: ColumnsType<GoodItem> = [
     title: '商品名称',
     dataIndex: 'name',
     key: 'name',
+    width: 220,
     render: (_, record, index) => (index < basicGoods.length ? record.name : null),
   },
   {
     title: '商品条码',
     dataIndex: 'barcode',
     key: 'barcode',
+    width: 120,
     render: (_, record, index) => (index < basicGoods.length ? record.barcode : null),
   },
   {
     title: '单价',
     dataIndex: 'price',
     key: 'price',
+    width: 100,
     align: 'right',
     render: (_, record, index) => (index < basicGoods.length ? record.price : null),
   },
@@ -77,6 +81,7 @@ const goodsColumns: ColumnsType<GoodItem> = [
     title: '数量（件）',
     dataIndex: 'num',
     key: 'num',
+    width: 100,
     align: 'right',
     render: (_, record) => <span className="font-medium">{record.num}</span>,
   },
@@ -84,23 +89,25 @@ const goodsColumns: ColumnsType<GoodItem> = [
     title: '金额',
     dataIndex: 'amount',
     key: 'amount',
+    width: 100,
     align: 'right',
     render: (_, record) => <span className="font-medium">{record.amount}</span>,
   },
 ]
 
 const progressColumns: ColumnsType<ProgressItem> = [
-  { title: '时间', dataIndex: 'time', key: 'time' },
-  { title: '当前进度', dataIndex: 'rate', key: 'rate' },
+  { title: '时间', dataIndex: 'time', key: 'time', width: 120 },
+  { title: '当前进度', dataIndex: 'rate', key: 'rate', width: 120 },
   {
     title: '状态',
     dataIndex: 'status',
     key: 'status',
+    width: 110,
     render: (value: ProgressItem['status']) =>
       value === 'success' ? <Badge status="success" text="成功" /> : <Badge status="processing" text="进行中" />,
   },
-  { title: '操作员 ID', dataIndex: 'operator', key: 'operator' },
-  { title: '耗时', dataIndex: 'cost', key: 'cost' },
+  { title: '操作员 ID', dataIndex: 'operator', key: 'operator', width: 90 },
+  { title: '耗时', dataIndex: 'cost', key: 'cost', width: 120 },
 ]
 
 export const BasicProfilePage = () => {
@@ -136,10 +143,11 @@ export const BasicProfilePage = () => {
         columns={goodsColumns}
         rowKey="id"
         className="mb-6"
+        scroll={{ x: 730 }}
       />
 
       <div className="mb-3.5 text-base font-medium">退货进度</div>
-        <Table pagination={false} dataSource={progressData} columns={progressColumns} rowKey="key" />
+        <Table pagination={false} dataSource={progressData} columns={progressColumns} rowKey="key" scroll={{ x: 560 }} />
       </Card>
     </div>
   )

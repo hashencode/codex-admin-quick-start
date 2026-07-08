@@ -273,6 +273,59 @@ const getArrayGroupName = (node: ts.ArrayLiteralExpression): string => {
   return 'inline-columns'
 }
 
+const isColumnLikeName = (name: string | undefined): boolean =>
+  Boolean(name && /column/i.test(name))
+
+const getContainingVariableName = (node: ts.Node): string | undefined => {
+  let current: ts.Node | undefined = node
+
+  while (current) {
+    if (ts.isVariableDeclaration(current) && ts.isIdentifier(current.name)) {
+      return current.name.text
+    }
+
+    current = current.parent
+  }
+
+  return undefined
+}
+
+const isWithinBuildColumnsProperty = (node: ts.Node): boolean => {
+  let current: ts.Node | undefined = node.parent
+
+  while (current) {
+    if (
+      ts.isPropertyAssignment(current) &&
+      getPropertyNameText(current.name) === 'buildColumns'
+    ) {
+      return true
+    }
+
+    current = current.parent
+  }
+
+  return false
+}
+
+const isColumnArrayContext = (node: ts.ArrayLiteralExpression): boolean => {
+  const parent = node.parent
+
+  if (ts.isVariableDeclaration(parent) && ts.isIdentifier(parent.name)) {
+    return isColumnLikeName(parent.name.text)
+  }
+
+  if (ts.isPropertyAssignment(parent)) {
+    const propertyName = getPropertyNameText(parent.name)
+    return propertyName === 'columns' || propertyName === 'buildColumns'
+  }
+
+  if (ts.isJsxExpression(parent) && ts.isJsxAttribute(parent.parent)) {
+    return getJsxAttributeNameText(parent.parent.name) === 'columns'
+  }
+
+  return isColumnLikeName(getContainingVariableName(node)) || isWithinBuildColumnsProperty(node)
+}
+
 const collectNumericConstants = (sourceFile: ts.SourceFile) => {
   const numericConstants = new Map<string, number>()
 
@@ -345,7 +398,7 @@ const collectColumnGroups = (
   }
 
   const visit = (node: ts.Node) => {
-    if (ts.isArrayLiteralExpression(node)) {
+    if (ts.isArrayLiteralExpression(node) && isColumnArrayContext(node)) {
       const columns = node.elements
         .filter(ts.isObjectLiteralExpression)
         .map((element) => buildColumnAudit(sourceFile, element, numericConstants))
@@ -358,7 +411,8 @@ const collectColumnGroups = (
       ts.isCallExpression(node) &&
       ts.isPropertyAccessExpression(node.expression) &&
       node.expression.name.text === 'push' &&
-      ts.isIdentifier(node.expression.expression)
+      ts.isIdentifier(node.expression.expression) &&
+      isColumnLikeName(node.expression.expression.text)
     ) {
       const columns = node.arguments
         .filter(ts.isObjectLiteralExpression)
