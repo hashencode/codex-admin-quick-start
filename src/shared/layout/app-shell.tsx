@@ -176,6 +176,7 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
   }, [menuRoutes, location.pathname])
 
   const fullDisplayName = useMemo(() => normalizeDisplayName(displayName), [displayName])
+  const accountDisplayName = fullDisplayName
   const avatarText = useMemo(() => getDisplayNameAvatarText(fullDisplayName), [fullDisplayName])
 
   const selectedKey = location.pathname === '/' ? 'home' : (selectedRoute?.key ?? 'home')
@@ -226,15 +227,15 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
     navigate('/login')
   }
 
-  const copyDisplayName = async () => {
-    const text = fullDisplayName.trim()
+  const copyAccount = async () => {
+    const text = accountDisplayName.trim()
     if (!text) {
       return
     }
 
     try {
       await navigator.clipboard.writeText(text)
-      void message.success('用户名已复制')
+      void message.success('账号已复制')
       return
     } catch {
       // Fallback for restricted clipboard environments.
@@ -250,7 +251,7 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
       textarea.select()
       document.execCommand('copy')
       document.body.removeChild(textarea)
-      void message.success('用户名已复制')
+      void message.success('账号已复制')
     } catch {
       void message.error('复制失败，请手动复制')
     }
@@ -268,12 +269,12 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
 
   const userMenuItems: MenuProps['items'] = [
     {
-      key: 'profile-name',
+      key: 'profile-account',
       label: (
         <div className="flex flex-col">
-          <Typography.Text style={{ color: token.colorText }}>{fullDisplayName}</Typography.Text>
+          <Typography.Text style={{ color: token.colorText }}>{accountDisplayName}</Typography.Text>
           <Typography.Text type="secondary" className="text-xs">
-            点击复制用户名
+            点击复制账号
           </Typography.Text>
         </div>
       ),
@@ -310,8 +311,8 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
   ]
 
   const handleUserMenuClick: MenuProps['onClick'] = ({ key }) => {
-    if (key === 'profile-name') {
-      void copyDisplayName()
+    if (key === 'profile-account') {
+      void copyAccount()
       return
     }
 
@@ -397,7 +398,7 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
             <div className="flex max-w-[220px] cursor-pointer items-center gap-2">
               <Avatar size={36}>{avatarText}</Avatar>
               <Typography.Text className="min-w-0" ellipsis style={{ color: token.colorText }}>
-                {fullDisplayName}
+                {accountDisplayName}
               </Typography.Text>
             </div>
           </Dropdown>

@@ -118,7 +118,17 @@ describe('AppShell', () => {
     window.localStorage.clear()
   })
 
-  it('shows the display name next to the avatar and groups preference menu items', async () => {
+  it('shows the account name next to the avatar and copies it from the user menu', async () => {
+    const copiedTexts: string[] = []
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text: string) => {
+          copiedTexts.push(text)
+        },
+      },
+    })
+
     renderShell()
 
     expect(screen.getByText('Alice Admin')).toBeTruthy()
@@ -126,9 +136,16 @@ describe('AppShell', () => {
     fireEvent.click(screen.getByText('Alice Admin'))
 
     await waitFor(() => {
+      expect(screen.getByText('点击复制账号')).toBeTruthy()
       expect(screen.getByText('色彩模式')).toBeTruthy()
       expect(screen.getByText('表单对齐')).toBeTruthy()
       expect(screen.queryByText('搜索偏好')).toBeNull()
+    })
+
+    fireEvent.click(screen.getByText('点击复制账号'))
+
+    await waitFor(() => {
+      expect(copiedTexts).toEqual(['Alice Admin'])
     })
   })
 
