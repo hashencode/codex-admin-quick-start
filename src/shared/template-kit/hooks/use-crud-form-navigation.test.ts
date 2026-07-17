@@ -76,6 +76,12 @@ describe('crud form window navigation', () => {
     expect(calls.assignedPath).toBe('/fallback-list')
   })
 
+  it('prefixes fallback paths when an app base is configured', () => {
+    const { calls, targetWindow } = createTestWindow({ historyLength: 1 })
+    goBackOrCloseWindow('/users', targetWindow, '/admin')
+    expect(calls.assignedPath).toBe('/admin/users')
+  })
+
   it('does not fallback after the current window has closed', () => {
     const { calls, state, targetWindow } = createTestWindow({ historyLength: 1 })
     targetWindow.close = () => {

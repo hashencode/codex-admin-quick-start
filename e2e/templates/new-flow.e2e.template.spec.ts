@@ -5,7 +5,7 @@ const getRequiredE2eEnv = (name: string) => {
 
   if (!value) {
     throw new Error(
-      `Missing ${name}. Set it in .env.development/.env.test or export it before running Playwright E2E.`
+      `Missing ${name}. Set it in the env file for the current run mode, such as .env.production for production API, or export it before running Playwright E2E.`
     )
   }
 

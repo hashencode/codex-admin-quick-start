@@ -4,6 +4,7 @@ import { PermissionGuard } from '../shared/components/permission-guard'
 import { RouteErrorBoundary } from '../shared/components/route-error-boundary'
 import { AppShell } from '../shared/layout/app-shell'
 import { lazyPage } from '../shared/components/lazy-page.tsx'
+import { APP_BASE_PATH } from '../shared/utils/app-base'
 import { RedirectIfAuthenticated, RequireAuth } from './auth-route-guards'
 import { templateRoutes, type TemplateRoute } from './routes.config'
 
@@ -65,6 +66,7 @@ const toRootChildPath = (path: string) => {
 }
 
 const routeIssues = validateTemplateRoutes(templateRoutes)
+const routerOptions = APP_BASE_PATH ? { basename: APP_BASE_PATH } : undefined
 const legacyTemplateRouteMap: Record<string, string> = {
   '/dev': '/template',
   '/dev/dashboard/analysis': '/template/dashboard/analysis',
@@ -100,7 +102,7 @@ const invalidRouter = createBrowserRouter([
       />
     ),
   },
-])
+], routerOptions)
 
 const validRouter = createBrowserRouter([
   {
@@ -179,6 +181,6 @@ const validRouter = createBrowserRouter([
     path: '*',
     element: <Navigate to="/" replace />,
   },
-])
+], routerOptions)
 
 export const router = routeIssues.length > 0 ? invalidRouter : validRouter

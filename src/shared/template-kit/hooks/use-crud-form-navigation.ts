@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import type { FormMode } from '../../../routes/form-route-contract'
+import { openAppPathInNewWindow, withAppBasePath } from '../../utils/app-base'
 
 const WINDOW_CLOSE_FALLBACK_DELAY = 160
 
@@ -12,34 +13,36 @@ const getCurrentWindow = (): ClosableWindow => window
 
 export const closeWindowWithFallback = (
   fallbackPath: string,
-  targetWindow: ClosableWindow = getCurrentWindow()
+  targetWindow: ClosableWindow = getCurrentWindow(),
+  appBasePath?: string
 ) => {
   targetWindow.close()
 
   targetWindow.setTimeout(() => {
-    if (targetWindow.closed) {
-      return
+    try {
+      if (targetWindow.closed) return
+      if (targetWindow.history.length > 1) {
+        targetWindow.history.back()
+        return
+      }
+      targetWindow.location.assign(withAppBasePath(fallbackPath, appBasePath))
+    } catch {
+      // The window may be torn down before this best-effort fallback runs.
     }
-
-    if (targetWindow.history.length > 1) {
-      targetWindow.history.back()
-      return
-    }
-
-    targetWindow.location.assign(fallbackPath)
   }, WINDOW_CLOSE_FALLBACK_DELAY)
 }
 
 export const goBackOrCloseWindow = (
   fallbackPath: string,
-  targetWindow: ClosableWindow = getCurrentWindow()
+  targetWindow: ClosableWindow = getCurrentWindow(),
+  appBasePath?: string
 ) => {
   if (targetWindow.history.length > 1) {
     targetWindow.history.back()
     return
   }
 
-  closeWindowWithFallback(fallbackPath, targetWindow)
+  closeWindowWithFallback(fallbackPath, targetWindow, appBasePath)
 }
 
 export const useCrudFormNavigation = (formRoute: string) => {
@@ -50,8 +53,7 @@ export const useCrudFormNavigation = (formRoute: string) => {
         params.set('id', resourceKey)
       }
 
-      const url = `${formRoute}?${params.toString()}`
-      window.open(url, '_blank', 'noopener,noreferrer')
+      openAppPathInNewWindow(`${formRoute}?${params.toString()}`)
     },
     [formRoute]
   )

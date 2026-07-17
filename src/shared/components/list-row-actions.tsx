@@ -1,6 +1,7 @@
 import { Button, Divider, Popconfirm } from 'antd'
-import React, { Fragment, useMemo } from 'react'
+import React, { Fragment } from 'react'
 import type { ReactNode } from 'react'
+import { withAppBasePath } from '../utils/app-base'
 
 void React
 
@@ -25,9 +26,10 @@ export type ListRowActionSpec = {
 
 type ListRowActionsProps = {
   actions: ListRowActionSpec[]
+  appBasePath?: string
 }
 
-const renderDirectAction = (action: ListRowActionSpec) => {
+const renderDirectAction = (action: ListRowActionSpec, appBasePath?: string) => {
   if (action.render) {
     return <Fragment key={action.key}>{action.render}</Fragment>
   }
@@ -39,7 +41,7 @@ const renderDirectAction = (action: ListRowActionSpec) => {
       danger={action.danger}
       disabled={action.disabled}
       className="!px-0 hover:!bg-transparent active:!bg-transparent"
-      href={action.href}
+      href={action.href ? withAppBasePath(action.href, appBasePath) : undefined}
       target={action.target}
       rel={action.rel}
       onClick={
@@ -74,17 +76,14 @@ const renderDirectAction = (action: ListRowActionSpec) => {
   )
 }
 
-export const ListRowActions = ({ actions }: ListRowActionsProps) => {
-  const visibleActions = useMemo(
-    () => actions.filter((action) => action.visible !== false),
-    [actions]
-  )
+export const ListRowActions = ({ actions, appBasePath }: ListRowActionsProps) => {
+  const visibleActions = actions.filter((action) => action.visible !== false)
 
   return (
     <div className="inline-flex items-center">
       {visibleActions.map((action, index) => (
         <Fragment key={action.key}>
-          {renderDirectAction(action)}
+          {renderDirectAction(action, appBasePath)}
           {index < visibleActions.length - 1 ? <Divider orientation="vertical" /> : null}
         </Fragment>
       ))}

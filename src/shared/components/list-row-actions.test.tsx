@@ -83,6 +83,11 @@ describe('ListRowActions', () => {
     expect(linkAction.getAttribute('target')).toBe('_blank')
   })
 
+  it('prefixes internal link actions with the configured app base', () => {
+    render(<ListRowActions appBasePath="/admin" actions={[{ key: 'view', label: '查看', href: '/users/1' }]} />)
+    expect(screen.getByRole('link', { name: '查看' }).getAttribute('href')).toBe('/admin/users/1')
+  })
+
   it('wraps dangerous actions with popconfirm', async () => {
     let deleteCount = 0
     const actions: ListRowActionSpec[] = [

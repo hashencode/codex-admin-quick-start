@@ -5,6 +5,7 @@ interface ImportMetaEnv {
   readonly DEV: boolean
   readonly PROD: boolean
   readonly PUBLIC_API_BASE?: string
+  readonly PUBLIC_APP_BASE?: string
 }
 
 interface ImportMeta {
