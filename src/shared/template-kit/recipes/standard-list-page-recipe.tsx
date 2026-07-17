@@ -328,8 +328,11 @@ export const StandardListPageRecipe = <
     onColumnSettingOrderChange: setColumnOrder,
     virtualScroll,
   })
-  const createActionVisible =
+  const visibleCreateAction =
     spec.createAction && (!spec.createAction.permission || hasPermission(role, spec.createAction.permission))
+      ? spec.createAction
+      : null
+  const hasToolbarLeadingActions = Boolean(visibleCreateAction) || spec.toolbarExtraVisible === true
 
   return (
     <div className="space-y-4 pb-20">
@@ -358,6 +361,7 @@ export const StandardListPageRecipe = <
             actionsColProps={searchColProps.actions}
             compactLayout={searchCompactLayout}
             submitLoading={loading}
+            extraActionsPlacement="before-primary-actions"
             extraActions={
               <ListSearchSettingsDropdown
                 compactLayout={{
@@ -383,13 +387,13 @@ export const StandardListPageRecipe = <
         title={resolvedCardTitle}
         extra={
           <div className="flex flex-wrap items-center justify-end gap-2">
-            {createActionVisible ? (
+            {visibleCreateAction ? (
               <Button
                 type="primary"
-                icon={spec.createAction?.icon}
+                icon={visibleCreateAction.icon}
                 onClick={() => openFormPage('add')}
               >
-                {spec.createAction?.label}
+                {visibleCreateAction.label}
               </Button>
             ) : null}
 
@@ -402,6 +406,7 @@ export const StandardListPageRecipe = <
               onClearColumnSort={clearColumnOrder}
               clearColumnSortDisabled={!hasCustomColumnOrder}
               reloadLoading={loading}
+              showLeadingDivider={hasToolbarLeadingActions}
               onReload={() =>
                 void load({
                   showSuccess: true,

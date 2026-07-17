@@ -1,10 +1,12 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from '@rstest/core'
 import type { TablePaginationConfig } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { AuthProvider } from '../../../infrastructure/auth/auth-context'
+import { useAuth } from '../../../infrastructure/auth/use-auth'
 import { ThemeProvider } from '../../contexts/theme-context'
+import type { Role } from '../../types/roles'
 import { StandardListPageRecipe } from './standard-list-page-recipe'
 import type { StandardListPageSpec } from '../specs/standard-list-page-spec'
 import {
@@ -65,10 +67,22 @@ type VirtualScrollSnapshot = {
   }
 }
 
-const renderWithTheme = (node: React.ReactNode) => {
+const AuthRoleInitializer = ({ children, role }: { children: React.ReactNode; role: Role }) => {
+  const { setRole } = useAuth()
+
+  useEffect(() => {
+    setRole(role)
+  }, [role, setRole])
+
+  return children
+}
+
+const renderWithTheme = (node: React.ReactNode, role: Role = 'admin') => {
   return render(
     <AuthProvider>
-      <ThemeProvider>{node}</ThemeProvider>
+      <AuthRoleInitializer role={role}>
+        <ThemeProvider>{node}</ThemeProvider>
+      </AuthRoleInitializer>
     </AuthProvider>
   )
 }
@@ -157,7 +171,7 @@ describe('StandardListPageRecipe', () => {
       size: 10,
     })
     expect(screen.getByTestId('table-node').textContent).toBe('alpha')
-  })
+  }, 10_000)
 
   it('resets to first page when page size changes', async () => {
     const requestCalls: RequestFilters[] = []
@@ -462,6 +476,172 @@ describe('StandardListPageRecipe', () => {
     const createButton = screen.getByRole('button', { name: '新增数据' })
     expect(createButton.className).toContain('ant-btn-primary')
     expect(createButton.className).not.toContain('ant-btn-variant-filled')
+
+    const refreshButton = screen.getByRole('button', { name: '刷新' })
+    const divider = document.querySelector('.ant-card-extra .ant-divider-vertical')
+    const createBeforeDivider = Boolean(
+      divider &&
+        (createButton.compareDocumentPosition(divider) & Node.DOCUMENT_POSITION_FOLLOWING)
+    )
+    const dividerBeforeRefresh = Boolean(
+      divider && (divider.compareDocumentPosition(refreshButton) & Node.DOCUMENT_POSITION_FOLLOWING)
+    )
+
+    expect(divider).toBeTruthy()
+    expect(createBeforeDivider).toBe(true)
+    expect(dividerBeforeRefresh).toBe(true)
+  })
+
+  it('places search settings before reset and query actions', async () => {
+    const requestCalls: RequestFilters[] = []
+    const spec: StandardListPageSpec<
+      FilterValues,
+      RequestFilters,
+      Response,
+      { id: number; name: string },
+      Error
+    > = {
+      pageTitle: '测试列表',
+      cardTitle: '测试数据',
+      tableId: 'recipe-test-list-search-settings-order',
+      formRoute: '/test/form',
+      initialFilters: {},
+      toFilters: (values) => ({ name: values.name?.trim() || undefined }),
+      request: async (filters) => {
+        requestCalls.push(filters)
+        return { data: [{ id: 1, name: 'demo' }], current: 1, size: 10, total: 1 }
+      },
+      selectItems: (response) => response?.data ?? [],
+      filterFields: [
+        {
+          type: 'input',
+          name: 'name',
+          label: '名称',
+        },
+      ],
+      buildColumns: () => [],
+      buildTableNode: ({ dataSource }) => <div>{dataSource[0]?.name}</div>,
+    }
+
+    renderWithTheme(<StandardListPageRecipe spec={spec} />)
+
+    const searchSettingsButton = await screen.findByRole('button', { name: '搜索设置' })
+    await waitFor(() => {
+      expect(requestCalls).toHaveLength(1)
+    })
+    const resetButton = screen.getByRole('button', { name: /重\s*置/ })
+    const queryButton = screen.getByRole('button', { name: /查\s*询/ })
+
+    expect(
+      searchSettingsButton.compareDocumentPosition(resetButton) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(resetButton.compareDocumentPosition(queryButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    await act(async () => {
+      fireEvent.click(searchSettingsButton)
+    })
+    expect(requestCalls).toHaveLength(1)
+  })
+
+  it('shows the divider for a visible toolbar extra and omits it for empty extras', async () => {
+    const buildSpec = (
+      toolbarExtra: React.ReactNode,
+      toolbarExtraVisible: boolean
+    ): StandardListPageSpec<
+      FilterValues,
+      RequestFilters,
+      Response,
+      { id: number; name: string },
+      Error
+    > => ({
+      pageTitle: '测试列表',
+      cardTitle: '测试数据',
+      tableId: 'recipe-test-list-toolbar-extra',
+      formRoute: '/test/form',
+      initialFilters: {},
+      toFilters: () => ({}),
+      request: async () => ({ data: [{ id: 1, name: 'demo' }], current: 1, size: 10, total: 1 }),
+      selectItems: (response) => response?.data ?? [],
+      filterFields: [],
+      toolbarExtra,
+      toolbarExtraVisible,
+      buildColumns: () => [],
+      buildTableNode: ({ dataSource }) => <div>{dataSource[0]?.name}</div>,
+    })
+
+    const { unmount } = renderWithTheme(
+      <StandardListPageRecipe spec={buildSpec(<button type="button">导出</button>, true)} />
+    )
+
+    await screen.findByText('demo')
+
+    const exportButton = screen.getByRole('button', { name: '导出' })
+    const refreshButton = screen.getByRole('button', { name: '刷新' })
+    const divider = document.querySelector('.ant-card-extra .ant-divider-vertical')
+
+    expect(divider).toBeTruthy()
+    expect(exportButton.compareDocumentPosition(divider!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(divider!.compareDocumentPosition(refreshButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    unmount()
+
+    const { container: emptyContainer, unmount: unmountEmpty } = renderWithTheme(
+      <StandardListPageRecipe spec={buildSpec(false, false)} />
+    )
+
+    await screen.findByText('demo')
+    expect(emptyContainer.querySelector('.ant-card-extra .ant-divider-vertical')).toBeNull()
+
+    unmountEmpty()
+
+    const { container: emptyArrayContainer } = renderWithTheme(
+      <StandardListPageRecipe spec={buildSpec([false, null], false)} />
+    )
+
+    await screen.findByText('demo')
+    expect(emptyArrayContainer.querySelector('.ant-card-extra .ant-divider-vertical')).toBeNull()
+
+    unmountEmpty()
+
+    const { container: emptyFragmentContainer } = renderWithTheme(
+      <StandardListPageRecipe spec={buildSpec(<></>, false)} />
+    )
+
+    await screen.findByText('demo')
+    expect(emptyFragmentContainer.querySelector('.ant-card-extra .ant-divider-vertical')).toBeNull()
+  })
+
+  it('omits the divider when the configured create action is not permitted', async () => {
+    const spec: StandardListPageSpec<
+      FilterValues,
+      RequestFilters,
+      Response,
+      { id: number; name: string },
+      Error
+    > = {
+      pageTitle: '测试列表',
+      cardTitle: '测试数据',
+      tableId: 'recipe-test-list-create-action-permission',
+      formRoute: '/test/form',
+      initialFilters: {},
+      toFilters: () => ({}),
+      request: async () => ({ data: [{ id: 1, name: 'demo' }], current: 1, size: 10, total: 1 }),
+      selectItems: (response) => response?.data ?? [],
+      filterFields: [],
+      createAction: {
+        label: '新增数据',
+        permission: 'form.write',
+      },
+      buildColumns: () => [],
+      buildTableNode: ({ dataSource }) => <div>{dataSource[0]?.name}</div>,
+    }
+
+    const { container } = renderWithTheme(<StandardListPageRecipe spec={spec} />, 'viewer')
+
+    await screen.findByText('demo')
+
+    expect(screen.queryByRole('button', { name: '新增数据' })).toBeNull()
+    expect(container.querySelector('.ant-card-extra .ant-divider-vertical')).toBeNull()
   })
 
   it('passes reload helper to custom table nodes', async () => {

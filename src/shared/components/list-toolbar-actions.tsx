@@ -9,7 +9,7 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { ColumnHeightOutlined, ReloadOutlined } from '@ant-design/icons'
-import { Button, Checkbox, Dropdown, Tooltip, theme } from 'antd'
+import { Button, Checkbox, Divider, Dropdown, Tooltip, theme } from 'antd'
 import type { MenuProps } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { Columns3Cog } from 'lucide-react'
@@ -52,6 +52,7 @@ type ListToolbarActionsProps = {
   clearColumnSortDisabled?: boolean
   reloadLoading?: boolean
   onReload: () => void
+  showLeadingDivider?: boolean
   columnSettingOptions: ListToolbarColumnSettingOption[]
   selectedColumnKeys: string[]
   onSelectedColumnKeysChange: (keys: string[]) => void
@@ -113,6 +114,7 @@ export const ListToolbarActions = ({
   clearColumnSortDisabled = true,
   reloadLoading = false,
   onReload,
+  showLeadingDivider = false,
   columnSettingOptions,
   selectedColumnKeys,
   onSelectedColumnKeysChange,
@@ -157,9 +159,10 @@ export const ListToolbarActions = ({
 
   return (
     <div className="inline-flex items-center gap-2">
-      <Tooltip title="刷新">
-        <Button icon={<ReloadOutlined />} aria-label="刷新" loading={reloadLoading} onClick={onReload} />
-      </Tooltip>
+      {showLeadingDivider ? <Divider orientation="vertical" className="!mx-0 !h-5" /> : null}
+      <Button icon={<ReloadOutlined />} aria-label="刷新" loading={reloadLoading} onClick={onReload}>
+        刷新
+      </Button>
       <Dropdown
         menu={{
           selectedKeys: [tableSize],

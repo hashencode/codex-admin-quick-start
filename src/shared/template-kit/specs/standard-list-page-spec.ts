@@ -7,6 +7,16 @@ import type { TemplateListFilterField } from '../list/template-list-filter-form'
 import type { StandardPaginationConfig } from '../../hooks/use-standard-pagination'
 import type { PermissionKey } from '../../../infrastructure/auth/permissions'
 
+type StandardListToolbarExtra =
+  | {
+      toolbarExtra?: never
+      toolbarExtraVisible?: never
+    }
+  | {
+      toolbarExtra: ReactNode | ((helpers: { reload: () => Promise<void> }) => ReactNode)
+      toolbarExtraVisible: boolean
+    }
+
 export type StandardListPageSpec<
   TFilterValues extends Record<string, unknown>,
   TRequestFilters extends object,
@@ -48,7 +58,6 @@ export type StandardListPageSpec<
     icon?: ReactNode
     permission?: PermissionKey
   }
-  toolbarExtra?: ReactNode | ((helpers: { reload: () => Promise<void> }) => ReactNode)
   densityItems?: MenuProps['items']
   renderBeforeFilter?: ReactNode
   renderBetweenFilterAndContent?: ReactNode
@@ -79,4 +88,4 @@ export type StandardListPageSpec<
       }
     }
   }) => ReactNode
-}
+} & StandardListToolbarExtra

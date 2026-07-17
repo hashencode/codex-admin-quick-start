@@ -52,6 +52,36 @@ describe('list-toolbar-actions', () => {
     )
   })
 
+  it('renders refresh text and only shows the leading divider when requested', () => {
+    const props = {
+      tableSize: 'small' as const,
+      onTableSizeChange: () => undefined,
+      onReload: () => undefined,
+      columnSettingOptions: [{ key: 'id', label: 'ID' }],
+      selectedColumnKeys: ['id'],
+      onSelectedColumnKeysChange: () => undefined,
+    }
+
+    const { container, rerender } = render(<ListToolbarActions {...props} />)
+
+    const refreshButton = screen.getByRole('button', { name: '刷新' })
+
+    expect(refreshButton.textContent).toContain('刷新')
+    expect(container.querySelector('.ant-divider-vertical')).toBeNull()
+
+    rerender(<ListToolbarActions {...props} showLeadingDivider />)
+
+    const divider = container.querySelector('.ant-divider-vertical')
+    const nextRefreshButton = screen.getByRole('button', { name: '刷新' })
+    const dividerBeforeRefresh = Boolean(
+      divider &&
+        (divider.compareDocumentPosition(nextRefreshButton) & Node.DOCUMENT_POSITION_FOLLOWING)
+    )
+
+    expect(divider).toBeTruthy()
+    expect(dividerBeforeRefresh).toBe(true)
+  })
+
   it('renders built-in column setting panel and reports selection changes', async () => {
     const recordedKeys: string[][] = []
 
