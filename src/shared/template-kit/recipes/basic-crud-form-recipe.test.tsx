@@ -83,6 +83,48 @@ describe('BasicCrudFormRecipe', () => {
     expect(container.querySelector('form')?.className).toContain('admin-form-content-align')
   })
 
+  it('renders independently sized section cards with one submit toolbar', () => {
+    const Demo = () => {
+      const [form] = Form.useForm<DemoValues>()
+      const spec: BasicCrudFormSpec<DemoValues> = {
+        ...createBaseSpec(form),
+        renderFields: undefined,
+        sections: [
+          {
+            key: 'base',
+            title: '基础信息',
+            renderFields: () => (
+              <Form.Item label="名称" name="name">
+                <Input placeholder="请输入名称" />
+              </Form.Item>
+            ),
+          },
+          {
+            key: 'extra',
+            title: '扩展信息',
+            contentWidthPreset: 'wide',
+            renderFields: () => <div>扩展字段</div>,
+          },
+        ],
+      }
+
+      return <BasicCrudFormRecipe spec={spec} />
+    }
+
+    const { container } = render(
+      <MemoryRouter>
+        <Demo />
+      </MemoryRouter>
+    )
+
+    const cardBodies = container.querySelectorAll('.ant-card-body')
+    expect(screen.getByText('基础信息')).toBeTruthy()
+    expect(screen.getByText('扩展信息')).toBeTruthy()
+    expect(cardBodies[0]?.className).toContain('max-w-[800px]')
+    expect(cardBodies[1]?.className).toContain('max-w-[1200px]')
+    expect(screen.getAllByRole('button', { name: /保\s*存/ })).toHaveLength(1)
+  })
+
   it('shows route param error when parsed mode is invalid', async () => {
     const Demo = () => {
       const [form] = Form.useForm<DemoValues>()

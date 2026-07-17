@@ -1,73 +1,56 @@
-import { Empty, Select, Spin } from 'antd'
+import { Button, Empty, Select, Spin } from 'antd'
 import type { SelectProps } from 'antd'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 void React
 
 export type RemoteSearchSelectValue = string | number
 
-export type RemoteSearchSelectOption<TRaw = unknown> = {
+export type RemoteSearchSelectOption<
+  TRaw = unknown,
+  TValue extends RemoteSearchSelectValue = RemoteSearchSelectValue,
+> = {
   label: string
-  value: RemoteSearchSelectValue
+  value: TValue
   raw?: TRaw
 }
 
-type RemoteSearchSelectProps<
+export type RemoteSearchSelectProps<
   TRaw = unknown,
   TValue extends RemoteSearchSelectValue = RemoteSearchSelectValue,
 > = Omit<SelectProps<TValue>, 'options' | 'filterOption' | 'onSearch' | 'notFoundContent'> & {
-  defaultOptions?: RemoteSearchSelectOption<TRaw>[]
-  fetchOptions: (keyword: string, current?: number) => Promise<RemoteSearchSelectOption<TRaw>[]>
+  defaultOptions?: RemoteSearchSelectOption<TRaw, TValue>[]
+  fetchOptions: (
+    keyword: string,
+    current?: number
+  ) => Promise<RemoteSearchSelectOption<TRaw, TValue>[]>
   enablePagination?: boolean
   loadOnMount?: boolean
+  onFetchError?: (error: unknown) => void
 }
 
 const DEFAULT_PAGE = 1
 const SEARCH_DEBOUNCE_MS = 300
 
-type DebouncedSearch = ((keyword: string) => void) & {
-  cancel: () => void
+type RetryRequest = {
+  keyword: string
+  page: number
+  replace: boolean
 }
 
-const uniqueByValue = <TRaw,>(items: RemoteSearchSelectOption<TRaw>[]) => {
-  const seenValues = new Set<RemoteSearchSelectValue>()
+const uniqueByValue = <TRaw, TValue extends RemoteSearchSelectValue>(
+  items: RemoteSearchSelectOption<TRaw, TValue>[]
+) => {
+  const seenValues = new Set<TValue>()
   return items.filter((item) => {
-    if (seenValues.has(item.value)) {
-      return false
-    }
-
+    if (seenValues.has(item.value)) return false
     seenValues.add(item.value)
     return true
   })
 }
 
-const createDebouncedSearch = (callback: (keyword: string) => void): DebouncedSearch => {
-  let timer: number | undefined
-
-  const debouncedSearch = ((keyword: string) => {
-    if (timer) {
-      window.clearTimeout(timer)
-    }
-
-    timer = window.setTimeout(() => {
-      callback(keyword)
-    }, SEARCH_DEBOUNCE_MS)
-  }) as DebouncedSearch
-
-  debouncedSearch.cancel = () => {
-    if (!timer) {
-      return
-    }
-
-    window.clearTimeout(timer)
-    timer = undefined
-  }
-
-  return debouncedSearch
-}
-
 export const RemoteSearchSelect = <
-  TRaw,
+  TRaw = unknown,
   TValue extends RemoteSearchSelectValue = RemoteSearchSelectValue,
 >({
   defaultOptions,
@@ -76,64 +59,128 @@ export const RemoteSearchSelect = <
   loadOnMount = true,
   onChange,
   onClear,
+  onFetchError,
+  onPopupScroll,
+  allowClear = true,
+  showSearch,
   ...props
 }: RemoteSearchSelectProps<TRaw, TValue>) => {
-  const [options, setOptions] = useState<RemoteSearchSelectOption<TRaw>[]>(defaultOptions ?? [])
+  const [options, setOptions] = useState<RemoteSearchSelectOption<TRaw, TValue>[]>(
+    defaultOptions ?? []
+  )
   const [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useState(false)
   const currentPage = useRef(DEFAULT_PAGE)
   const currentKeyword = useRef('')
   const activeRequestId = useRef(0)
   const mounted = useRef(true)
+  const loadingRef = useRef(false)
+  const hasMore = useRef(true)
+  const retryRequest = useRef<RetryRequest | undefined>(undefined)
+  const searchTimer = useRef<number | undefined>(undefined)
+  const fetchOptionsRef = useRef(fetchOptions)
+  const onFetchErrorRef = useRef(onFetchError)
+
+  fetchOptionsRef.current = fetchOptions
+  onFetchErrorRef.current = onFetchError
 
   const mergeOptions = useCallback(
-    (nextOptions: RemoteSearchSelectOption<TRaw>[], replace = false) => {
-      setOptions((current) => uniqueByValue(replace ? nextOptions : [...current, ...nextOptions]))
+    (nextOptions: RemoteSearchSelectOption<TRaw, TValue>[], replace = false) => {
+      setOptions((current) => {
+        const merged = uniqueByValue(replace ? nextOptions : [...current, ...nextOptions])
+        return merged.length === current.length && merged.every((item, index) => item === current[index])
+          ? current
+          : merged
+      })
     },
     []
   )
 
   const loadPage = useCallback(
-    async (keyword: string, current = DEFAULT_PAGE, replace = false) => {
+    async (keyword: string, page = DEFAULT_PAGE, replace = false) => {
+      if (!mounted.current) {
+        return
+      }
+
       const requestId = activeRequestId.current + 1
       activeRequestId.current = requestId
+      loadingRef.current = true
+      retryRequest.current = undefined
       setLoading(true)
+      setLoadError(false)
       try {
-        const nextOptions = await fetchOptions(keyword, current)
+        const nextOptions = await fetchOptionsRef.current(keyword, page)
         if (!mounted.current || activeRequestId.current !== requestId) {
           return
         }
 
+        currentPage.current = page
+        hasMore.current = nextOptions.length > 0
         mergeOptions(nextOptions, replace)
+      } catch (error) {
+        if (!mounted.current || activeRequestId.current !== requestId) {
+          return
+        }
+
+        setLoadError(true)
+        retryRequest.current = { keyword, page, replace }
+        onFetchErrorRef.current?.(error)
       } finally {
         if (mounted.current && activeRequestId.current === requestId) {
+          loadingRef.current = false
           setLoading(false)
         }
       }
     },
-    [fetchOptions, mergeOptions]
+    [mergeOptions]
   )
 
   useEffect(() => {
-    if (defaultOptions?.length) {
-      mergeOptions(defaultOptions, true)
+    if (!defaultOptions?.length) {
+      return
     }
+
+    const timer = window.setTimeout(() => {
+      if (mounted.current) {
+        mergeOptions(defaultOptions, true)
+      }
+    }, 0)
+    return () => window.clearTimeout(timer)
   }, [defaultOptions, mergeOptions])
 
   useEffect(() => {
     if (!loadOnMount) {
       return
     }
-    void loadPage('', DEFAULT_PAGE, true)
+
+    const timer = window.setTimeout(() => {
+      hasMore.current = true
+      void loadPage('', DEFAULT_PAGE, true)
+    }, 0)
+    return () => window.clearTimeout(timer)
   }, [loadOnMount, loadPage])
 
-  const handleSearch = useMemo(
-    () =>
-      createDebouncedSearch((keyword: string) => {
+  const cancelSearch = useCallback(() => {
+    if (searchTimer.current === undefined) {
+      return
+    }
+
+    window.clearTimeout(searchTimer.current)
+    searchTimer.current = undefined
+  }, [])
+
+  const handleSearch = useCallback(
+    (keyword: string) => {
+      cancelSearch()
+      searchTimer.current = window.setTimeout(() => {
         currentKeyword.current = keyword
         currentPage.current = DEFAULT_PAGE
+        hasMore.current = true
+        searchTimer.current = undefined
         void loadPage(keyword, DEFAULT_PAGE, true)
-      }),
-    [loadPage]
+      }, SEARCH_DEBOUNCE_MS)
+    },
+    [cancelSearch, loadPage]
   )
 
   useEffect(() => {
@@ -142,53 +189,89 @@ export const RemoteSearchSelect = <
     return () => {
       mounted.current = false
       activeRequestId.current += 1
-      handleSearch.cancel()
+      loadingRef.current = false
+      cancelSearch()
     }
-  }, [handleSearch])
+  }, [cancelSearch])
 
   const handleClear = useCallback(() => {
-    handleSearch.cancel()
+    cancelSearch()
     currentKeyword.current = ''
     currentPage.current = DEFAULT_PAGE
+    hasMore.current = true
     void loadPage('', DEFAULT_PAGE, true)
     onClear?.()
-  }, [handleSearch, loadPage, onClear])
+  }, [cancelSearch, loadPage, onClear])
 
-  const handleChange = useCallback<NonNullable<SelectProps<TValue>['onChange']>>(
-    (value, option) => {
-      onChange?.(value, option)
-    },
-    [onChange]
-  )
+  const handleRetry = useCallback(() => {
+    const retry = retryRequest.current
+    if (!retry || loadingRef.current) {
+      return
+    }
+
+    void loadPage(retry.keyword, retry.page, retry.replace)
+  }, [loadPage])
 
   const handlePopupScroll = useCallback(
     (event: React.UIEvent<HTMLDivElement>) => {
-      const target = event.currentTarget
-      const reachBottom = target.scrollTop + target.clientHeight >= target.scrollHeight - 8
-      if (!reachBottom || loading) {
+      onPopupScroll?.(event)
+      if (!enablePagination) {
         return
       }
 
-      currentPage.current += 1
-      void loadPage(currentKeyword.current, currentPage.current)
+      const target = event.currentTarget
+      const reachBottom = target.scrollTop + target.clientHeight >= target.scrollHeight - 8
+      if (!reachBottom || loadingRef.current || !hasMore.current) {
+        return
+      }
+
+      const retry = retryRequest.current
+      if (retry?.keyword === currentKeyword.current) {
+        void loadPage(retry.keyword, retry.page, retry.replace)
+        return
+      }
+
+      void loadPage(currentKeyword.current, currentPage.current + 1)
     },
-    [loadPage, loading]
+    [enablePagination, loadPage, onPopupScroll]
   )
+
+  const notFoundContent = loading ? (
+    <Spin size="small" aria-label="正在加载选项" />
+  ) : loadError ? (
+    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="加载失败，请重试">
+      <Button size="small" onClick={handleRetry}>
+        重试加载
+      </Button>
+    </Empty>
+  ) : (
+    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+  )
+
+  const externalOnSearch = typeof showSearch === 'object' ? showSearch.onSearch : undefined
+  const resolvedShowSearch: SelectProps<TValue>['showSearch'] =
+    showSearch === false
+      ? false
+      : {
+          optionFilterProp: 'label',
+          filterOption: false,
+          ...(typeof showSearch === 'object' ? showSearch : undefined),
+          onSearch: (keyword) => {
+            externalOnSearch?.(keyword)
+            handleSearch(keyword)
+          },
+        }
 
   return (
     <Select<TValue>
-      allowClear
-      showSearch={{
-        optionFilterProp: 'label',
-        filterOption: false,
-        onSearch: handleSearch,
-      }}
-      notFoundContent={loading ? <Spin size="small" /> : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />}
-      onClear={handleClear}
-      onChange={handleChange}
-      onPopupScroll={enablePagination ? handlePopupScroll : undefined}
-      options={options as SelectProps<TValue>['options']}
       {...props}
+      allowClear={allowClear}
+      showSearch={resolvedShowSearch}
+      notFoundContent={notFoundContent}
+      onClear={handleClear}
+      onChange={onChange}
+      onPopupScroll={handlePopupScroll}
+      options={options}
     />
   )
 }

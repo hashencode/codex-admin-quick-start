@@ -37,15 +37,18 @@ if (!window.ResizeObserver) {
 type Deferred<T> = {
   promise: Promise<T>
   resolve: (value: T) => void
+  reject: (error: Error) => void
 }
 
 const createDeferred = <T,>(): Deferred<T> => {
   let resolve!: (value: T) => void
-  const promise = new Promise<T>((nextResolve) => {
+  let reject!: (error: Error) => void
+  const promise = new Promise<T>((nextResolve, nextReject) => {
     resolve = nextResolve
+    reject = nextReject
   })
 
-  return { promise, resolve }
+  return { promise, reject, resolve }
 }
 
 const waitForSearchDebounce = async () => {
@@ -150,6 +153,72 @@ describe('RemoteSearchSelect', () => {
     expect(screen.queryByText('old result')).toBeNull()
   })
 
+  it('ignores a stale search failure after a newer request succeeds', async () => {
+    const requests = new Map<string, Deferred<RemoteSearchSelectOption[]>>()
+    const errors: unknown[] = []
+    render(
+      <RemoteSearchSelect
+        open
+        loadOnMount={false}
+        fetchOptions={(keyword) => {
+          const deferred = createDeferred<RemoteSearchSelectOption[]>()
+          requests.set(keyword, deferred)
+          return deferred.promise
+        }}
+        onFetchError={(error) => errors.push(error)}
+      />
+    )
+
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'old' } })
+    await waitForSearchDebounce()
+    await waitFor(() => expect(requests.has('old')).toBe(true))
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'new' } })
+    await waitForSearchDebounce()
+    await waitFor(() => expect(requests.has('new')).toBe(true))
+
+    await act(async () => {
+      requests.get('new')?.resolve([{ label: 'new result', value: 2 }])
+      await requests.get('new')?.promise
+    })
+    await act(async () => {
+      requests.get('old')?.reject(new Error('stale failure'))
+      await requests.get('old')?.promise.catch(() => undefined)
+    })
+
+    expect(await screen.findByText('new result')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: '重试加载' })).toBeNull()
+    expect(errors).toEqual([])
+  })
+
+  it('loads later pages, merges options, and stops after an empty page', async () => {
+    const requestedPages: number[] = []
+    render(
+      <RemoteSearchSelect
+        open
+        fetchOptions={async (_, page = 1) => {
+          requestedPages.push(page)
+          if (page === 1) return [{ label: '第一页', value: 1 }]
+          if (page === 2) return [{ label: '第二页', value: 2 }]
+          return []
+        }}
+      />
+    )
+
+    expect(await screen.findByText('第一页')).toBeTruthy()
+    const scrollHolder = Array.from(
+      document.querySelectorAll<HTMLDivElement>('.rc-virtual-list-holder')
+    ).at(-1) as HTMLDivElement
+
+    fireEvent.scroll(scrollHolder)
+    expect(await screen.findByText('第二页')).toBeTruthy()
+    expect(screen.getByText('第一页')).toBeTruthy()
+    fireEvent.scroll(scrollHolder)
+    await waitFor(() => expect(requestedPages).toEqual([1, 2, 3]))
+    fireEvent.scroll(scrollHolder)
+    await act(async () => { await Promise.resolve() })
+    expect(requestedPages).toEqual([1, 2, 3])
+  })
+
   it('keeps remote search active after StrictMode remounts the component', async () => {
     const requestLog: string[] = []
 
@@ -175,5 +244,91 @@ describe('RemoteSearchSelect', () => {
     await waitFor(() => {
       expect(requestLog).toContain('strict')
     })
+  })
+
+  it('uses the latest fetch callback without reloading when callback identity changes', async () => {
+    const firstCalls: string[] = []
+    const secondCalls: string[] = []
+    const { rerender } = render(
+      <RemoteSearchSelect fetchOptions={async (keyword) => { firstCalls.push(keyword); return [] }} />
+    )
+    await waitFor(() => expect(firstCalls).toEqual(['']))
+
+    rerender(
+      <RemoteSearchSelect fetchOptions={async (keyword) => { secondCalls.push(keyword); return [] }} />
+    )
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)) })
+    expect(secondCalls).toEqual([])
+
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'latest' } })
+    await waitForSearchDebounce()
+    await waitFor(() => expect(secondCalls).toEqual(['latest']))
+  })
+
+  it('shows a focusable retry action and retries the failed page', async () => {
+    let attempts = 0
+    render(
+      <RemoteSearchSelect
+        open
+        fetchOptions={async () => {
+          attempts += 1
+          if (attempts === 1) {
+            throw new Error('network down')
+          }
+          return [{ label: '重试成功', value: 1 }]
+        }}
+      />
+    )
+
+    const retryButton = await screen.findByRole('button', { name: '重试加载' })
+    retryButton.focus()
+    expect(document.activeElement).toBe(retryButton)
+    fireEvent.click(retryButton)
+
+    expect(await screen.findByText('重试成功')).toBeTruthy()
+    expect(attempts).toBe(2)
+  })
+
+  it('composes external search and popup scroll handlers', async () => {
+    const searches: string[] = []
+    let scrollCount = 0
+    render(
+      <RemoteSearchSelect
+        open
+        loadOnMount={false}
+        defaultOptions={[{ label: '初始选项', value: 1 }]}
+        fetchOptions={async () => [{ label: '远程选项', value: 2 }]}
+        showSearch={{ onSearch: (keyword) => searches.push(keyword) }}
+        onPopupScroll={() => { scrollCount += 1 }}
+      />
+    )
+
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '组合' } })
+    await waitForSearchDebounce()
+    expect(searches).toContain('组合')
+    expect(await screen.findByText('远程选项')).toBeTruthy()
+
+    const scrollHolder = Array.from(
+      document.querySelectorAll<HTMLDivElement>('.rc-virtual-list-holder')
+    ).at(-1)
+    expect(scrollHolder).toBeTruthy()
+    fireEvent.scroll(scrollHolder as HTMLDivElement)
+    expect(scrollCount).toBe(1)
+  })
+
+  it('supports explicitly string-valued options', async () => {
+    const changes: string[] = []
+    render(
+      <RemoteSearchSelect<unknown, string>
+        open
+        defaultOptions={[{ label: '字符串选项', value: 'string-id' }]}
+        fetchOptions={async () => []}
+        loadOnMount={false}
+        onChange={(value) => changes.push(value)}
+      />
+    )
+
+    fireEvent.click(await screen.findByText('字符串选项'))
+    expect(changes).toEqual(['string-id'])
   })
 })

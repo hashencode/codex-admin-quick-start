@@ -2,8 +2,9 @@ import './upload-form-item.css'
 
 import { FileUp } from 'lucide-react'
 import { Image, Upload, message } from 'antd'
+import classNames from 'classnames'
 import type { UploadFile, UploadProps } from 'antd'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 void React
 
@@ -106,13 +107,25 @@ const toUploadValue = (fileList: UploadFile[], multipleMode: boolean): UploadFor
   return urls[0]
 }
 
+const isSameUploadValue = (
+  left: UploadFormItemValue | undefined,
+  right: UploadFormItemValue | undefined,
+  multipleMode: boolean
+) => {
+  const leftUrls = normalizeValueToUrls(left, multipleMode).map(normalizeUploadUrl).sort()
+  const rightUrls = normalizeValueToUrls(right, multipleMode).map(normalizeUploadUrl).sort()
+  return leftUrls.length === rightUrls.length && leftUrls.every((item, index) => item === rightUrls[index])
+}
+
 const normalizeUploadError = (error: unknown) => {
   return error instanceof Error ? error : new Error('上传失败，请稍后重试。')
 }
 
-const mergeClassName = (...classNames: Array<string | undefined>) => {
-  return classNames.filter(Boolean).join(' ')
-}
+const areUploadFileListsEqual = (left: UploadFile[], right: UploadFile[]) =>
+  left.length === right.length && left.every((item, index) => {
+    const other = right[index]
+    return item.uid === other?.uid && item.name === other.name && item.status === other.status && item.url === other.url
+  })
 
 export const UploadFormItem = ({
   value,
@@ -136,16 +149,48 @@ export const UploadFormItem = ({
   const [fileList, setFileList] = useState<UploadFile[]>(() =>
     normalizeValueToUrls(value, multipleMode).map(toUploadFile)
   )
+  const fileListRef = useRef(fileList)
+  const lastEmittedValueRef = useRef<UploadFormItemValue | undefined>(value)
+  const mountedRef = useRef(true)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [previewImage, setPreviewImage] = useState('')
 
   useEffect(() => {
-    setFileList(normalizeValueToUrls(value, multipleMode).map(toUploadFile))
-  }, [multipleMode, value])
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+
+  const replaceFileList = useCallback((updater: (current: UploadFile[]) => UploadFile[]) => {
+    const current = fileListRef.current
+    const nextFileList = updater(current)
+    if (nextFileList === current) {
+      return current
+    }
+
+    fileListRef.current = nextFileList
+    setFileList(nextFileList)
+    return nextFileList
+  }, [])
+
+  useEffect(() => {
+    const valueFiles = normalizeValueToUrls(value, multipleMode).map(toUploadFile)
+    const pendingFiles = isSameUploadValue(value, lastEmittedValueRef.current, multipleMode)
+      ? fileListRef.current.filter((item) => item.status === 'uploading')
+      : []
+    const nextFileList = [
+      ...valueFiles,
+      ...pendingFiles.filter((pendingFile) => !valueFiles.some((item) => item.uid === pendingFile.uid)),
+    ].slice(0, maxCount)
+    replaceFileList((current) => areUploadFileListsEqual(current, nextFileList) ? current : nextFileList)
+  }, [maxCount, multipleMode, replaceFileList, value])
 
   const emitChange = useCallback(
     (nextFileList: UploadFile[]) => {
-      onChange?.(toUploadValue(nextFileList, multipleMode))
+      const nextValue = toUploadValue(nextFileList, multipleMode)
+      lastEmittedValueRef.current = nextValue
+      onChange?.(nextValue)
     },
     [multipleMode, onChange]
   )
@@ -188,12 +233,11 @@ export const UploadFormItem = ({
         return false
       }
 
-      const nextFileList = fileList.filter((item) => item.uid !== target.uid)
-      setFileList(nextFileList)
+      const nextFileList = replaceFileList((current) => current.filter((item) => item.uid !== target.uid))
       emitChange(nextFileList)
       return true
     },
-    [effectiveDisabled, emitChange, fileList]
+    [effectiveDisabled, emitChange, replaceFileList]
   )
 
   const handleCustomRequest = useCallback<NonNullable<UploadProps['customRequest']>>(
@@ -201,7 +245,7 @@ export const UploadFormItem = ({
       const rawFile = file as File & { uid?: string }
       const fileSizeLimitBytes = fileSizeLimitMB * 1024 * 1024
       const fileUid = readUploadFileUid(rawFile)
-      const previousFileList = fileList
+      const previousFileList = fileListRef.current
 
       if (rawFile.size > fileSizeLimitBytes) {
         const error = new Error(`文件大小不能超过 ${fileSizeLimitMB}MB。`)
@@ -210,7 +254,7 @@ export const UploadFormItem = ({
         return
       }
 
-      setFileList((current) => {
+      replaceFileList((current) => {
         const uploadingItem: UploadFile = {
           uid: fileUid,
           name: rawFile.name,
@@ -222,6 +266,9 @@ export const UploadFormItem = ({
 
       try {
         const uploadedUrl = await uploadFile(rawFile)
+        if (!mountedRef.current) {
+          return
+        }
         if (!uploadedUrl) {
           throw new Error('上传结果缺少文件地址。')
         }
@@ -233,21 +280,40 @@ export const UploadFormItem = ({
           url: normalizeUploadUrl(uploadedUrl),
         }
 
-        setFileList((current) => {
-          const withoutCurrentFile = current.filter((item) => item.uid !== fileUid)
-          const nextFileList = multipleMode ? [...withoutCurrentFile, doneFile].slice(0, maxCount) : [doneFile]
-          emitChange(nextFileList)
-          return nextFileList
+        let committed = false
+        const nextFileList = replaceFileList((current) => {
+          if (!current.some((item) => item.uid === fileUid)) {
+            return current
+          }
+
+          committed = true
+          return multipleMode ? current.map((item) => (item.uid === fileUid ? doneFile : item)) : [doneFile]
         })
-        onSuccess?.({ url: uploadedUrl })
+        if (committed) {
+          emitChange(nextFileList)
+          onSuccess?.({ url: uploadedUrl })
+        }
       } catch (error) {
+        if (!mountedRef.current) {
+          return
+        }
         const normalized = normalizeUploadError(error)
-        setFileList(previousFileList)
-        void message.error(normalized.message)
-        onError?.(normalized)
+        let handled = false
+        replaceFileList((current) => {
+          if (!current.some((item) => item.uid === fileUid)) {
+            return current
+          }
+
+          handled = true
+          return multipleMode ? current.filter((item) => item.uid !== fileUid) : previousFileList
+        })
+        if (handled) {
+          void message.error(normalized.message)
+          onError?.(normalized)
+        }
       }
     },
-    [emitChange, fileList, fileSizeLimitMB, maxCount, multipleMode, uploadFile]
+    [emitChange, fileSizeLimitMB, maxCount, multipleMode, replaceFileList, uploadFile]
   )
 
   const showUploadButton = fileList.length < maxCount
@@ -257,7 +323,7 @@ export const UploadFormItem = ({
       <Upload
         {...restProps}
         accept={accept}
-        className={mergeClassName('ax-upload-form-item', className)}
+        className={classNames('ax-upload-form-item', className)}
         disabled={effectiveDisabled}
         fileList={fileList}
         listType={listType}

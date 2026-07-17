@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from '@rstest/core'
-import React from 'react'
+import React, { useState } from 'react'
 import { normalizeUploadUrl, UploadFormItem, type UploadFormItemValue } from './upload-form-item'
 
 void React
@@ -73,7 +73,11 @@ describe('UploadFormItem', () => {
     }
 
     const { container } = render(
-      <UploadFormItem uploadFile={uploadFile} onChange={(nextValue) => changes.push(nextValue)} />
+      <UploadFormItem
+        value="/uploads/existing.pdf"
+        uploadFile={uploadFile}
+        onChange={(nextValue) => changes.push(nextValue)}
+      />
     )
 
     fireEvent.change(getUploadInput(container), {
@@ -97,7 +101,11 @@ describe('UploadFormItem', () => {
       })
 
     const { container } = render(
-      <UploadFormItem uploadFile={uploadFile} onChange={(nextValue) => changes.push(nextValue)} />
+      <UploadFormItem
+        value="/uploads/existing.pdf"
+        uploadFile={uploadFile}
+        onChange={(nextValue) => changes.push(nextValue)}
+      />
     )
 
     fireEvent.change(getUploadInput(container), {
@@ -114,9 +122,142 @@ describe('UploadFormItem', () => {
     rejectUpload?.(new Error('上传失败'))
 
     await waitFor(() => {
-      expect(getUploadSelect(container)).toBeTruthy()
+      expect(container.textContent).toContain('existing.pdf')
     })
     expect(changes.length).toBe(0)
+  })
+
+  it('keeps both files when concurrent uploads finish out of order', async () => {
+    const changes: Array<UploadFormItemValue | undefined> = []
+    const pending = new Map<string, (url: string) => void>()
+    const uploadFile = (file: File) => new Promise<string>((resolve) => pending.set(file.name, resolve))
+    const Wrapper = () => {
+      const [value, setValue] = useState<string[]>([])
+      return (
+        <UploadFormItem
+          multiple
+          maxCount={2}
+          value={value}
+          uploadFile={uploadFile}
+          onChange={(nextValue) => {
+            changes.push(nextValue)
+            if (Array.isArray(nextValue)) setValue(nextValue)
+          }}
+        />
+      )
+    }
+    const { container } = render(<Wrapper />)
+
+    fireEvent.change(getUploadInput(container), {
+      target: { files: [new File(['a'], 'a.pdf'), new File(['b'], 'b.pdf')] },
+    })
+    await waitFor(() => expect(pending.size).toBe(2))
+    pending.get('b.pdf')?.('/uploads/b.pdf')
+    pending.get('a.pdf')?.('/uploads/a.pdf')
+
+    await waitFor(() => expect([...(changes.at(-1) as string[])].sort()).toEqual(['/uploads/a.pdf', '/uploads/b.pdf']))
+  })
+
+  it('does not roll back a successful sibling when another concurrent upload fails', async () => {
+    const changes: Array<UploadFormItemValue | undefined> = []
+    const pending = new Map<string, { resolve: (url: string) => void; reject: (error: Error) => void }>()
+    const uploadFile = (file: File) =>
+      new Promise<string>((resolve, reject) => pending.set(file.name, { resolve, reject }))
+    const { container } = render(
+      <UploadFormItem
+        multiple
+        maxCount={2}
+        uploadFile={uploadFile}
+        onChange={(value) => changes.push(value)}
+      />
+    )
+
+    fireEvent.change(getUploadInput(container), {
+      target: { files: [new File(['a'], 'a.pdf'), new File(['b'], 'b.pdf')] },
+    })
+    await waitFor(() => expect(pending.size).toBe(2))
+    pending.get('a.pdf')?.resolve('/uploads/a.pdf')
+    pending.get('b.pdf')?.reject(new Error('b failed'))
+
+    await waitFor(() => expect(changes.at(-1)).toEqual(['/uploads/a.pdf']))
+  })
+
+  it('keeps an external controlled value authoritative while an upload is pending', async () => {
+    const changes: Array<UploadFormItemValue | undefined> = []
+    let resolveUpload: ((url: string) => void) | undefined
+    const uploadFile = () => new Promise<string>((resolve) => { resolveUpload = resolve })
+    const Wrapper = () => {
+      const [value, setValue] = useState<string[]>([])
+      return (
+        <>
+          <button type="button" onClick={() => setValue(['/uploads/external.pdf'])}>外部更新</button>
+          <UploadFormItem
+            multiple
+            maxCount={2}
+            value={value}
+            uploadFile={uploadFile}
+            onChange={(nextValue) => {
+              changes.push(nextValue)
+              if (Array.isArray(nextValue)) setValue(nextValue)
+            }}
+          />
+        </>
+      )
+    }
+    const { container } = render(<Wrapper />)
+
+    fireEvent.change(getUploadInput(container), { target: { files: [new File(['a'], 'a.pdf')] } })
+    await waitFor(() => expect(resolveUpload).toBeTruthy())
+    fireEvent.click(screen.getByRole('button', { name: '外部更新' }))
+    resolveUpload?.('/uploads/a.pdf')
+
+    await waitFor(() => expect(container.textContent).toContain('external.pdf'))
+    expect(changes).toEqual([])
+  })
+
+  it('does not restore a removed in-flight file after its upload succeeds', async () => {
+    const changes: Array<UploadFormItemValue | undefined> = []
+    let resolveUpload: ((url: string) => void) | undefined
+    const uploadFile = () => new Promise<string>((resolve) => { resolveUpload = resolve })
+    const { container } = render(
+      <UploadFormItem
+        multiple
+        maxCount={2}
+        uploadFile={uploadFile}
+        onChange={(value) => changes.push(value)}
+        itemRender={(_, __, ___, actions) => (
+          <button type="button" onClick={actions.remove}>移除上传文件</button>
+        )}
+      />
+    )
+
+    fireEvent.change(getUploadInput(container), { target: { files: [new File(['a'], 'a.pdf')] } })
+    fireEvent.click(await screen.findByRole('button', { name: '移除上传文件' }))
+    await waitFor(() => expect(changes.at(-1)).toEqual([]))
+
+    resolveUpload?.('/uploads/a.pdf')
+    await waitFor(() => expect(getUploadSelect(container)).toBeTruthy())
+    expect(container.textContent).not.toContain('a.pdf')
+    expect(changes.at(-1)).toEqual([])
+  })
+
+  it('does not emit a late upload result after unmount', async () => {
+    const changes: Array<UploadFormItemValue | undefined> = []
+    let resolveUpload: ((url: string) => void) | undefined
+    const uploadFile = () => new Promise<string>((resolve) => { resolveUpload = resolve })
+    const { container, unmount } = render(
+      <UploadFormItem uploadFile={uploadFile} onChange={(value) => changes.push(value)} />
+    )
+
+    fireEvent.change(getUploadInput(container), { target: { files: [new File(['a'], 'a.pdf')] } })
+    await waitFor(() => expect(resolveUpload).toBeTruthy())
+    unmount()
+    await act(async () => {
+      resolveUpload?.('/uploads/a.pdf')
+      await Promise.resolve()
+    })
+
+    expect(changes).toEqual([])
   })
 
   it('rejects files over size limit before calling upload', () => {

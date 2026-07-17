@@ -3,6 +3,7 @@ import React from 'react'
 import { PageHeaderWithBack } from '../../components/form-page-header'
 import { FormSubmitToolbar } from '../../components/form-submit-toolbar'
 import {
+  FORM_CARD_BODY_WIDTH_CLASS_NAME,
   FORM_CONTENT_ALIGN_CLASS_NAME,
   resolveFormContentWidthClassName,
 } from '../form/form-content-width'
@@ -11,7 +12,35 @@ import { TemplateFormStateGate } from '../form/template-form-state-gate'
 
 void React
 
-export const BasicCrudFormRecipe = <TValues extends object>({ spec }: { spec: BasicCrudFormSpec<TValues> }) => {
+const resolveSectionBodyClassName = ({
+  contentWidthPreset,
+  maxWidthClassName,
+}: {
+  contentWidthPreset?: BasicCrudFormSpec<object>['contentWidthPreset']
+  maxWidthClassName?: string
+}) => {
+  if (maxWidthClassName) {
+    return `${FORM_CONTENT_ALIGN_CLASS_NAME} ${maxWidthClassName}`
+  }
+
+  return FORM_CARD_BODY_WIDTH_CLASS_NAME[contentWidthPreset ?? 'compact']
+}
+
+export const BasicCrudFormRecipe = <TValues extends object>({
+  spec,
+}: {
+  spec: BasicCrudFormSpec<TValues>
+}) => {
+  const formActions = spec.modeView?.showActions ? (
+    <FormSubmitToolbar
+      submitHtmlType="submit"
+      submitLoading={spec.saveLoading}
+      submitDisabled={spec.saveLoading || spec.isReadonly}
+      onReset={spec.onResetAll}
+    />
+  ) : null
+  const sections = spec.sections?.length ? spec.sections : null
+
   return (
     <TemplateFormStateGate
       parsedMode={spec.parsedMode}
@@ -24,27 +53,44 @@ export const BasicCrudFormRecipe = <TValues extends object>({ spec }: { spec: Ba
     >
       <div className="space-y-4 pb-20">
         <PageHeaderWithBack title={spec.title} onBack={spec.onBackToList} />
-        <Card>
+
+        {sections ? (
           <Form<TValues>
             form={spec.form}
             layout="vertical"
             initialValues={spec.initialValues}
-            className={`${FORM_CONTENT_ALIGN_CLASS_NAME} mt-2 ${resolveFormContentWidthClassName(spec)}`}
+            className="space-y-4"
             disabled={spec.isReadonly || spec.saveLoading}
             onFinish={spec.onSubmit}
           >
-            {spec.renderFields()}
+            {sections.map((section) => (
+              <Card
+                key={section.key}
+                title={section.title}
+                classNames={{ body: resolveSectionBodyClassName(section) }}
+              >
+                {section.renderFields()}
+              </Card>
+            ))}
             {spec.renderAfterForm ?? null}
-
-            {spec.modeView?.showActions ? (
-              <FormSubmitToolbar
-                submitHtmlType="submit"
-                submitLoading={spec.saveLoading}
-                onReset={spec.onResetAll}
-              />
-            ) : null}
+            {formActions}
           </Form>
-        </Card>
+        ) : (
+          <Card>
+            <Form<TValues>
+              form={spec.form}
+              layout="vertical"
+              initialValues={spec.initialValues}
+              className={`${FORM_CONTENT_ALIGN_CLASS_NAME} mt-2 ${resolveFormContentWidthClassName(spec)}`}
+              disabled={spec.isReadonly || spec.saveLoading}
+              onFinish={spec.onSubmit}
+            >
+              {spec.renderFields?.()}
+              {spec.renderAfterForm ?? null}
+              {formActions}
+            </Form>
+          </Card>
+        )}
       </div>
     </TemplateFormStateGate>
   )

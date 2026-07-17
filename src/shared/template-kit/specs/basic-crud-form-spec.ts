@@ -7,6 +7,14 @@ import type { ResetAllHandler } from '../contracts/reset-all-contract'
 
 export type FormContentWidthPreset = 'compact' | 'wide' | 'full'
 
+export type BasicCrudFormSectionSpec = {
+  key: string
+  title: ReactNode
+  contentWidthPreset?: FormContentWidthPreset
+  maxWidthClassName?: string
+  renderFields: () => ReactNode
+}
+
 export type BasicCrudFormSpec<TValues extends object> = {
   parsedMode: ParsedFormMode
   modeView: FormModeViewModel | null
@@ -25,6 +33,7 @@ export type BasicCrudFormSpec<TValues extends object> = {
   onRetryDetail: () => void
   onResetAll: ResetAllHandler
   onSubmit: (values: TValues) => Promise<void>
-  renderFields: () => ReactNode
+  renderFields?: () => ReactNode
+  sections?: BasicCrudFormSectionSpec[]
   renderAfterForm?: ReactNode
 }
