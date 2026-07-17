@@ -1,0 +1,51 @@
+# 通用能力回流合同
+
+本文档记录当前脚手架从其他后台项目吸收的通用能力、项目适配和验证证据。它不替代 `docs/ai/ai-rules.md`、`docs/ai/page-recipes.yaml` 或实施计划。
+
+## 边界
+
+- 各项目独立保存源码、依赖、测试和发布，不使用跨仓 import、软链接、相邻目录运行时读取或私有共享包。
+- 来源仓库只提供设计和错误模式证据；目标仓库必须拥有自己的实现、adapter 和测试。
+- endpoint、payload、权限、菜单、品牌、登录会话和单业务域状态机不进入通用合同。
+- 目标项目已有规则与来源实现冲突时，以当前项目规则为准。
+- 没有当前消费者或稳定错误模式的能力保持 `project-only`，不提前抽象。
+
+## 状态口径
+
+- `source`：来源项目已验证，当前项目尚未实施。
+- `adapting`：当前项目正在按本地合同适配。
+- `verified`：当前项目实现及约定验证均完成。
+- `project-only`：不适合回流或当前没有足够消费者。
+
+## 来源基线
+
+| Project | Revision | Role |
+|---|---|---|
+| `gmxgy-admin-new` | `2d4ea351b89be39d931d29867a9bdb5a1c5ea964` | 远程选择、下载、表宽审计、筛选字段、回流治理参考。 |
+| `fzzx-admin` | `bfd38516a8dba334d2f7c8420cf46651d5e9ff2d` | 表单 recipe、并发上传、app base、Playwright 运行合同参考。 |
+| `codex-admin-quick-start` baseline | `f209e718c6c9ca4d5f367510fa969324caaf8d1b` | 本次回流前的目标项目基线。 |
+
+Revision 用于复核本轮证据，不表示后续自动同步。新的回流必须重新记录来源 revision。
+
+## 当前清单
+
+| Capability ID | Source evidence | Generic contract | Local adapters / exclusions | Status | Local verification |
+|---|---|---|---|---|---|
+| `form-recipes` | `fzzx-admin:src/shared/template-kit/recipes/basic-crud-form-recipe.test.tsx`; `fzzx-admin:src/shared/template-kit/recipes/step-form-recipe.test.tsx` | 多 Card 三态表单和分步表单的宽度、对齐、必填标识与重复提交边界。 | 页面保留业务校验和步骤状态机；不新增 `AdvancedFormRecipe`。 | `verified` | BasicCrud/StepForm 聚焦测试、全量测试、typecheck。 |
+| `form-save-result-modal` | `fzzx-admin:src/shared/template-kit/form/form-save-success-modal.test.ts` | 关闭按钮留页，确认按钮执行既有离页回调。 | 页面提供文案和回调；删除、发布、审核等非保存行为不纳入。 | `verified` | 配置纯函数测试与全量测试。 |
+| `table-width-audit` | `gmxgy-admin-new:src/test/table-width-audit.test.ts` | AST 审计识别操作列 resolver 的密度增量和上限。 | 保留当前项目列宽规则和既有脏文件基线。 | `verified` | 表宽审计单测与 `qa:table-widths`。 |
+| `standard-filter-fields` | `gmxgy-admin-new:src/shared/template-kit/list/template-list-filter-form.test.tsx` | 标准 `number` 与 `remote-select` 字段，筛选变化不自动查询。 | 查询触发仍由页面 controller 管理；普通字段不使用 `custom`。 | `verified` | 筛选组件交互测试与全量测试。 |
+| `standard-list-controls` | `gmxgy-admin-new:docs/ai/shared-capability-sync.md`; `fzzx-admin:src/shared/template-kit/recipes/standard-list-page-recipe.test.tsx` | 搜索设置位于重置/查询前；刷新使用图标加文本；业务动作与列表工具之间仅在业务动作可见时显示分隔线。 | 标准 Recipe 自动继承；`toolbarExtra` 由页面声明权限过滤后的显式可见性；弹窗内局部列表排除。 | `verified` | 17 个聚焦测试、42 文件/208 用例全量测试、typecheck、定向 ESLint 和真实页面布局验证。 |
+| `remote-search-select` | `gmxgy-admin-new:src/shared/components/remote-search-select.test.tsx` | stale 隔离、StrictMode、分页耗尽、错误重试、string/number 值与事件组合。 | `fetchOptions` 继续由业务 adapter 注入；不复制业务接口。 | `verified` | 组件聚焦测试与全量测试。 |
+| `upload-concurrency` | `fzzx-admin:src/shared/components/upload-form-item.test.tsx` | 并发完成、局部失败、删除后的迟到响应和父级 value 回写一致性。 | 必须注入 `uploadFile`；禁止复制来源项目 endpoint。 | `verified` | 组件并发、卸载迟到响应与全量测试。 |
+| `download-infrastructure` | `fzzx-admin:src/shared/utils/download.test.ts` | Blob 文件名、JSON 错误、transport-only fallback、安全 URL 与 window features。 | 允许相对路径和无凭据 HTTP(S) 静态文件；业务反馈留在调用方。 | `verified` | 下载工具、URL 边界与 ListExcelActions 测试。 |
+| `app-base-navigation` | `fzzx-admin:src/shared/utils/app-base.test.ts` | 可选 basename、资源前缀、内部链接、新窗口和关窗回退一致。 | 只使用 `PUBLIC_APP_BASE`；不复制 `/xxz/` 业务资源后缀。 | `verified` | 纯函数、导航、默认/子路径构建和 smoke。 |
+| `operational-e2e` | `fzzx-admin:playwright.config.ts` | env mode、受管服务、模板排除、失败产物和无凭据 smoke。 | 路由和选择器按当前项目；真实后端旅程与角色账号延期。 | `verified` | discovery、非法 env mode、根路径 smoke、子路径 smoke。 |
+| `standalone-file-action-buttons` | `gmxgy-admin-new:src/shared/components/export-button.tsx`; `fzzx-admin:src/shared/components/download-button.tsx` | 独立导出/下载按钮的 pending 与反馈。 | 当前只有 `ListExcelActions` 一个明确消费者，未满足晋升条件。 | `project-only` | 等出现至少两个额外稳定消费者后再评估。 |
+
+## 回流完成规则
+
+1. 先补能复现当前缺口的测试或审计证据。
+2. 实现只复制通用行为，业务合同留在目标项目 adapter。
+3. 聚焦测试、全量测试、typecheck 和适用的构建/E2E 门禁通过后，才能把本地状态改为 `verified`。
+4. 计划、测试或外部环境受阻时保持 `adapting`，并记录具体缺口；不得从来源项目状态推断本项目通过。

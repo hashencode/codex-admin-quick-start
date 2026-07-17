@@ -1,5 +1,5 @@
 version: 1
-updatedAt: "2026-06-26"
+updatedAt: "2026-07-17"
 project: codex-admin-quick-start
 
 pageModules:
@@ -46,8 +46,11 @@ componentCatalog:
   - name: TemplateListFilterForm
     source: src/shared/template-kit/list/template-list-filter-form.tsx
     type: list-filter
+    sharedCapability: standard-filter-fields
     responsibilities:
       - 渲染筛选条件并提交过滤参数
+      - 内置 text、number、select、remote-select 与日期类标准字段
+      - 字段变化只更新表单值，仍由“查询”动作触发列表请求
     useWhen:
       - 页面目标是“列表查询”
       - 需要 name/status/date 等过滤项
@@ -71,9 +74,11 @@ componentCatalog:
   - name: ListToolbarActions
     source: src/shared/components/list-toolbar-actions.tsx
     type: list-toolbar
+    sharedCapability: standard-list-controls
     responsibilities:
       - 渲染刷新、密度、列设置等列表右侧工具
       - 统一列设置入口与列顺序重置入口
+      - 刷新显示图标和文本，并根据前方可见业务动作显示条件分隔线
     useWhen:
       - 标准列表页需要刷新、密度切换或列设置
       - 页面通过 StandardListPageRecipe 接入工具栏
@@ -87,6 +92,7 @@ componentCatalog:
     responsibilities:
       - 渲染表格行操作
       - 统一危险操作确认，并直接展示所有可见操作项
+      - 为站内根相对链接补齐可选应用部署前缀
     useWhen:
       - 表格行需要查看、编辑、删除等文本动作
       - 操作项需要统一按权限和状态控制可见性
@@ -96,8 +102,10 @@ componentCatalog:
   - name: ListSearchSettingsDropdown
     source: src/shared/components/list-search-settings-dropdown.tsx
     type: list-settings
+    sharedCapability: standard-list-controls
     responsibilities:
       - 暴露列表搜索区紧凑布局偏好
+      - 在标准列表中位于重置和查询动作之前
     useWhen:
       - 标准列表页允许用户切换筛选区显示密度
     avoidWhen:
@@ -137,9 +145,11 @@ componentCatalog:
   - name: RemoteSearchSelect
     source: src/shared/components/remote-search-select.tsx
     type: form-field
+    sharedCapability: remote-search-select
     responsibilities:
       - 支持远程搜索、分页加载、默认选项回填
       - 选项值支持 string 或 number
+      - 隔离过期请求，组合外部事件，并提供可聚焦的失败重试入口
     useWhen:
       - 字段需要按关键字远程检索候选项
       - 表单回填值不是一次性静态 options 能覆盖
@@ -150,11 +160,13 @@ componentCatalog:
   - name: UploadFormItem
     source: src/shared/components/upload-form-item.tsx
     type: form-field
+    sharedCapability: upload-concurrency
     responsibilities:
       - 渲染表单字段型上传控件
       - 统一上传文件列表、预览、删除、大小限制与 readonly 禁用
       - 通过业务 adapter 注入 uploadFile，避免在通用组件中硬编码接口路径
       - 通过 tooltip 渲染上传说明，保持上传卡片与提示文本的固定间距和样式
+      - 原子合并并发上传结果，忽略已删除文件的迟到响应和被父级值替换的上传任务
     useWhen:
       - 表单字段需要上传文件并把 URL 写回表单值
       - 上传成功结果是 string 或 string[] 类型的文件地址
@@ -167,10 +179,12 @@ componentCatalog:
   - name: ListExcelActions
     source: src/shared/components/list-excel-actions.tsx
     type: list-toolbar-action
+    sharedCapability: download-infrastructure
     responsibilities:
       - 统一标准列表工具栏里的 Excel 导出、Excel 批量导入和导入模板下载 UI
       - 固化导入/导出按钮和下载模板按钮的视觉语义：模板下载使用 link 按钮、无 icon，并紧跟导入按钮右侧
       - 对导出和模板下载的异步 onClick 自动显示按钮 loading；页面仅在需要外部联动时显式传 loading
+      - 异步动作进行中同步阻止重复触发
       - 只承载按钮、导入弹窗和 Upload.Dragger 展示，不承载接口路径、权限判断、业务参数或成功提示
     useWhen:
       - 标准列表页需要导出当前查询结果
@@ -240,6 +254,57 @@ componentCatalog:
     avoidWhen:
       - readonly 模式
       - 页面已有复杂业务提交状态机
+
+  - name: BasicCrudFormRecipe
+    source: src/shared/template-kit/recipes/basic-crud-form-recipe.tsx
+    type: form-recipe
+    sharedCapability: form-recipes
+    responsibilities:
+      - 统一 add/modify/readonly 基础表单壳与底部提交区
+      - 支持单 Card 和多 Card 分区，并为每个分区应用共享内容宽度与对齐规则
+    useWhen:
+      - 新增、编辑、查看能够复用同一字段结构
+      - 表单可按稳定业务分组拆成一个或多个 Card
+    avoidWhen:
+      - 明确需要 2-5 个阶段的分步流程，应使用 StepFormRecipe
+      - 复杂矩阵、拖拽编排或跨模块状态机
+
+  - name: StepFormRecipe
+    source: src/shared/template-kit/recipes/step-form-recipe.tsx
+    type: form-recipe
+    sharedCapability: form-recipes
+    responsibilities:
+      - 统一步骤条、内容宽度、标签对齐和必填标识
+      - 提交中阻止重复主操作
+    useWhen:
+      - 用户明确要求 2-5 个阶段的流程
+    avoidWhen:
+      - 单页字段分组即可完成的基础表单
+
+  - name: buildFormSaveSuccessModal
+    source: src/shared/template-kit/form/form-save-success-modal.ts
+    type: form-feedback
+    sharedCapability: form-save-result-modal
+    responsibilities:
+      - 生成保存成功弹窗配置
+      - 关闭弹窗留在当前页，确认动作复用调用方离页回调
+    useWhen:
+      - 表单保存成功后需要用户确认再离页
+    avoidWhen:
+      - 删除、发布、审核等非保存动作
+
+  - name: AppBaseNavigation
+    source: src/shared/utils/app-base.ts
+    type: navigation-utility
+    sharedCapability: app-base-navigation
+    responsibilities:
+      - 严格规范化 PUBLIC_APP_BASE
+      - 为站内路径补齐或移除部署前缀，并保持外部与相对 URL 不变
+    useWhen:
+      - 应用需要部署到域名子路径
+      - 新窗口、普通 href 或关闭回退需要生成站内地址
+    avoidWhen:
+      - 跨域资源地址或仅服务端使用的路径
 
   - name: TemplateFormStateGate
     source: src/shared/template-kit/form/template-form-state-gate.tsx

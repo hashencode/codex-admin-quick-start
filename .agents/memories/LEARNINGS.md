@@ -23,11 +23,12 @@
 - 2026-05-07: 测试最小基线固定为 happy path + 至少一个失败/边界分支（参数错误、无权限、写操作失败）。 #promote
 - 2026-05-13: 标准列表页的行操作不能只假设为纯文本按钮；`ListRowActions` 需要支持自定义 `render`，以承载 `Upload`、弹层触发器、审核按钮等非纯链接型操作。 #promote
 - 2026-07-06: 标准列表行操作不再按宽度预算折叠；`ListRowActions` 默认全部直出。操作列宽度需按同一行全部可见动作最大组合静态计算，虚拟滚动 `scroll.x` 由 recipe 根据更新后的列宽总和生成。
+- 2026-07-09: 旧页迁移里，删除/编辑/营销设置等核心动作必须把 `visible 条件` 和 `execute key/fallback key` 分开冻结；若把按钮展示直接绑到 `row.id` 或 legacy 可空字段，真实数据只给业务主键或缺字段时按钮会整列消失。 #promote
 - 2026-05-13: 列表页单测若存在异步筛选项初始化、副作用请求或 Antd 复杂组件渲染，首屏请求次数不要硬编码为固定值；统一记录 `initialRequestCount` 作为基线，再验证“筛选变更不自动请求、点击查询后才请求”。 #promote
 - 2026-05-13: `jsdom + antd + msw` 下的列表/表单慢测试在全量并行时容易触发 5 秒默认超时；涉及树、选择器、只读详情回填、列表首屏加载的用例，应显式放宽 `waitFor` 与测试级 timeout，避免把稳定逻辑误判为回归。 #promote
 - 2026-05-13: 模板页必须和业务页共用同一套 recipe 与共享契约；若只迁业务页、不迁模板页，后续新页面会被旧模板重新带回散装实现。 #promote
 - 2026-07-01: 一级业务 override / 自定义页应使用 `CustomPageRecipe` 默认读取 route title 渲染内容区主标题，避免“清理双标题”时把自定义页标题彻底删掉；面包屑仍只由 `AppShell` 渲染。 #promote
-- 2026-07-01: Playwright E2E 登录凭据统一使用 `E2E_TEST_USERNAME` / `E2E_TEST_PASSWORD`，模板缺失变量时 fail fast，禁止在 spec/docs/memory 中写真实密码。 #promote
+- 2026-07-01: 浏览器/E2E/API 调试登录凭据统一使用当前运行环境对应 env 文件里的 `E2E_TEST_USERNAME` / `E2E_TEST_PASSWORD`（如生产 API 使用 `.env.production`），模板缺失变量时 fail fast；禁止在 spec/docs/memory 中写真实密码。 #promote
 - 2026-07-02: `BasicCrudFormRecipe` readonly 模式不默认渲染“查看模式”提示，只保留禁用与行为硬阻断；业务确需提示时应由页面显式设计。 #promote
 - 2026-07-02: 普通单列编辑页应优先回到 `BasicCrudFormRecipe` 默认 compact 内容列，字段控件填满内容列；不要用字段级固定宽度加页面级 `maxWidthClassName` 修补标准表单居中。 #promote
 - 2026-07-02: 模板仓库已沉淀通用 `UploadFormItem`；表单上传字段优先复用它，业务接口、headers、返回 URL 解析放在 adapter，上传说明走 `tooltip` 而不是 AntD `Form.Item extra`。
@@ -38,3 +39,5 @@
 - 2026-07-07: `ListExcelActions` 的导出和模板下载 `onClick` 返回 Promise 时，按钮 loading 由组件自动托管；页面只有需要跨组件联动或强制外部状态时才传 `loading`。
 - 2026-07-07: 表单选型默认收敛为普通三态表单；除非用户主动要求复杂表单或多步骤表单，否则不得因为模块标题、多 Card、字段数量偏多、远程下拉或上传字段自行升级。 #promote
 - 2026-07-08: 列宽工具化优先使用 `bun run qa:table-widths` 做非阻断静态审计；模板仓库只报告缺失列宽、缺失/不足 `scroll.x` 与动态宽度人工复核项，不自动改业务代码，CI 阻断需显式加 `--strict`。
+- 2026-07-17: Rsbuild 配置中手动调用 `loadEnv` 时必须传入 `defineConfig` 回调提供的 `envMode`，否则 `--env-mode test/production` 与资源前缀读取的环境文件可能不一致。
+- 2026-07-17: `ReactNode` 已传入不代表最终有可见内容（空 Fragment、权限包装组件都可能渲染为空）；依赖“是否可见”决定 Divider 等布局时，应由调用方提供显式可见性信号，并在类型层把节点与信号绑定。 #promote

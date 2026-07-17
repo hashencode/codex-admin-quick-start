@@ -10,13 +10,16 @@
 - 文案策略：仅使用用户语义文案，禁止暴露后端实现细节。
 - 接口策略：方法与路径严格以 `docs/api/api.md` 为准，不按模板臆断接口。
 - 列表检索策略：筛选项变动默认不立即触发查询，请求仅在点击“查询”后触发（重置除外）。
+- 标准列表控制区策略：筛选动作固定为“搜索设置 → 重置 → 查询”；内容区固定为“可见业务动作 → 条件分隔线 → 刷新 → 密度 → 列设置”，刷新显示图标和文本，权限隐藏业务动作后不得残留分隔线。
 - 行操作边界：`ListRowActions` 默认作为统一操作区，且必须允许自定义 `render`，以承载 `Upload`、弹层触发器、审核按钮等非纯文本操作。
 - 行操作展示策略：`ListRowActions` 不再按宽度预算折叠到“更多”，所有可见动作默认直出；操作列宽度按同一行全部可见动作最大组合静态计算。
+- 旧页迁移核心动作策略：删除、编辑、营销设置、审核等核心动作必须拆开冻结 `visible 条件 / disabled 条件 / execute key / fallback key`；禁止因为缺少通用 `id` 或 legacy 可空字段缺失就把按钮整体隐藏。
+- 按钮权限依据策略：没有后端按钮 ID、`isBtn` 或明确按钮权限契约时，禁止自行按“写操作”或 `*.write` 推导前端按钮隐藏/禁用；若后端按本项目契约明确页内无按钮权限控制（如按钮权限列表为空、无按钮权限字段、或约定的空值语义），前端默认不加页内按钮权限控制。
 - 模板同步策略：列表相关共享能力升级时，模板页与业务页必须同步迁移，避免模板落后后把新页面带回散装实现。
 - 标题策略：标准列表页走 `StandardListPageRecipe.pageTitle`，一级业务 override / 自定义页走 `CustomPageRecipe` 默认读取 route title；面包屑只由 `AppShell` 渲染。
 - 测试口径：列表页测试若存在异步筛选初始化，不硬编码首屏请求次数，统一记录 `initialRequestCount` 后再校验“筛选变更不自动请求、提交后才请求”。
 - 慢测试策略：`jsdom + antd + msw` 下的列表/表单慢用例必须显式放宽 `waitFor` 与测试级 timeout，尤其是树、下拉、只读详情回填和列表首屏加载场景。
-- E2E 凭据策略：Playwright 登录信息统一读取 `E2E_TEST_USERNAME` / `E2E_TEST_PASSWORD`，不要在 spec、docs 或 memory 中记录真实账号密码。
+- E2E 凭据策略：浏览器/E2E/API 调试登录信息必须按当前运行环境读取对应 env 文件中的 `E2E_TEST_USERNAME` / `E2E_TEST_PASSWORD`（例如生产 API 使用 `.env.production`）；不要在 spec、docs 或 memory 中记录真实账号密码。
 - 只读表单策略：`BasicCrudFormRecipe` readonly 模式不默认渲染“查看模式”提示，只负责禁用操作与行为硬阻断。
 - 表单宽度策略：普通单列编辑页默认使用 `BasicCrudFormRecipe` compact 内容列，字段控件填满内容列；只有 preset 无法表达的特例才使用 `maxWidthClassName`，并说明原因。
 
