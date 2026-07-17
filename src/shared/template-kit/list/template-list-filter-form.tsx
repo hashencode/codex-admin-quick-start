@@ -1,16 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Button, Col, DatePicker, Divider, Form, Input, Row, Select, TreeSelect } from 'antd'
+import { Button, Col, DatePicker, Divider, Form, Input, InputNumber, Row, Select, TreeSelect } from 'antd'
 import type {
   ColProps,
   DatePickerProps,
   FormInstance,
   FormItemProps,
   FormProps,
+  InputNumberProps,
   InputProps,
   RowProps,
   SelectProps,
   TreeSelectProps,
 } from 'antd'
+import {
+  RemoteSearchSelect,
+  type RemoteSearchSelectOption,
+  type RemoteSearchSelectProps,
+  type RemoteSearchSelectValue,
+} from '../../components/remote-search-select'
 
 type FilterFieldName<TValues> = Extract<keyof TValues, string>
 
@@ -65,6 +72,13 @@ type TemplateListInputField<TValues extends Record<string, unknown>> =
     inputProps?: InputProps
   }
 
+type TemplateListNumberField<TValues extends Record<string, unknown>> =
+  TemplateListFilterFieldBase<TValues> & {
+    type: 'number'
+    name: FilterFieldName<TValues>
+    inputNumberProps?: InputNumberProps
+  }
+
 type TemplateListDateField<TValues extends Record<string, unknown>> =
   TemplateListFilterFieldBase<TValues> & {
     type: 'date'
@@ -93,6 +107,21 @@ type TemplateListSelectField<TValues extends Record<string, unknown>> =
     onLoadError?: (error: unknown) => void
   }
 
+type TemplateListRemoteSelectField<TValues extends Record<string, unknown>> =
+  TemplateListFilterFieldBase<TValues> & {
+    type: 'remote-select'
+    name: FilterFieldName<TValues>
+    defaultOptions?: RemoteSearchSelectOption<unknown, RemoteSearchSelectValue>[]
+    fetchOptions: (
+      keyword: string,
+      current?: number
+    ) => Promise<RemoteSearchSelectOption<unknown, RemoteSearchSelectValue>[]>
+    remoteSelectProps?: Omit<
+      RemoteSearchSelectProps<unknown, RemoteSearchSelectValue>,
+      'defaultOptions' | 'fetchOptions'
+    >
+  }
+
 type TemplateListTreeSelectField<TValues extends Record<string, unknown>> =
   TemplateListFilterFieldBase<TValues> & {
     type: 'tree-select'
@@ -113,9 +142,11 @@ type TemplateListCustomField<TValues extends Record<string, unknown>> =
 
 export type TemplateListFilterField<TValues extends Record<string, unknown>> =
   | TemplateListInputField<TValues>
+  | TemplateListNumberField<TValues>
   | TemplateListDateField<TValues>
   | TemplateListDateRangeField<TValues>
   | TemplateListSelectField<TValues>
+  | TemplateListRemoteSelectField<TValues>
   | TemplateListTreeSelectField<TValues>
   | TemplateListCustomField<TValues>
 
@@ -220,6 +251,37 @@ const TemplateListFilterFieldNode = <TValues extends Record<string, unknown>>({
     )
   }
 
+  if (field.type === 'remote-select') {
+    const layout = buildFormItemLayout(compactLayout, labelCol, wrapperCol)
+    const popupMatchSelectWidth = resolveSelectPopupMatchWidthByOptions(
+      field.defaultOptions ?? [],
+      field.remoteSelectProps?.popupMatchSelectWidth
+    )
+
+    return buildFieldContainer(
+      compactLayout,
+      colProps,
+      <Form.Item<TValues>
+        label={field.label}
+        name={field.name as never}
+        className="!mb-0 !mr-0"
+        labelAlign={compactLayout ? 'left' : 'right'}
+        {...layout}
+        {...field.formItemProps}
+      >
+        <RemoteSearchSelect<unknown, RemoteSearchSelectValue>
+          allowClear
+          className="!w-full"
+          disabled={disabled}
+          defaultOptions={field.defaultOptions}
+          fetchOptions={field.fetchOptions}
+          popupMatchSelectWidth={popupMatchSelectWidth}
+          {...field.remoteSelectProps}
+        />
+      </Form.Item>
+    )
+  }
+
   const layout = buildFormItemLayout(compactLayout, labelCol, wrapperCol)
 
   return buildFieldContainer(
@@ -235,6 +297,8 @@ const TemplateListFilterFieldNode = <TValues extends Record<string, unknown>>({
     >
       {field.type === 'input' ? (
         <Input allowClear className="!w-full" disabled={disabled} {...field.inputProps} />
+      ) : field.type === 'number' ? (
+        <InputNumber className="!w-full" disabled={disabled} {...field.inputNumberProps} />
       ) : field.type === 'tree-select' ? (
         <TreeSelect
           allowClear

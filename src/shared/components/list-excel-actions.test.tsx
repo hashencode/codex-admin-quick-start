@@ -34,12 +34,15 @@ if (!window.ResizeObserver) {
 
 const createDeferred = () => {
   let resolve!: () => void
-  const promise = new Promise<void>((resolvePromise) => {
+  let reject!: (error: Error) => void
+  const promise = new Promise<void>((resolvePromise, rejectPromise) => {
     resolve = resolvePromise
+    reject = rejectPromise
   })
 
   return {
     promise,
+    reject,
     resolve,
   }
 }
@@ -123,6 +126,48 @@ describe('ListExcelActions', () => {
     })
   })
 
+  it('ignores repeated export clicks while the async action is pending', async () => {
+    const deferred = createDeferred()
+    let clickCount = 0
+    render(
+      <ListExcelActions exportAction={{
+        label: '导出数据',
+        onClick: () => {
+          clickCount += 1
+          return deferred.promise
+        },
+      }} />
+    )
+
+    const exportButton = screen.getByRole('button', { name: /导出数据/ })
+    fireEvent.click(exportButton)
+    fireEvent.click(exportButton)
+    expect(clickCount).toBe(1)
+    deferred.resolve()
+    await waitFor(() => expect(exportButton.className).not.toContain('ant-btn-loading'))
+  })
+
+  it('releases the export guard after an async action rejects', async () => {
+    const deferred = createDeferred()
+    let clickCount = 0
+    render(
+      <ListExcelActions exportAction={{
+        label: '导出数据',
+        onClick: () => {
+          clickCount += 1
+          return deferred.promise
+        },
+      }} />
+    )
+
+    const exportButton = screen.getByRole('button', { name: /导出数据/ })
+    fireEvent.click(exportButton)
+    deferred.reject(new Error('导出失败'))
+    await waitFor(() => expect(exportButton.className).not.toContain('ant-btn-loading'))
+    fireEvent.click(exportButton)
+    expect(clickCount).toBe(2)
+  })
+
   it('lets explicit loading override internal async loading', async () => {
     const deferred = createDeferred()
 
@@ -172,6 +217,29 @@ describe('ListExcelActions', () => {
     await waitFor(() => {
       expect(templateButton.className).not.toContain('ant-btn-loading')
     })
+  })
+
+  it('ignores repeated template clicks while the async action is pending', async () => {
+    const deferred = createDeferred()
+    let clickCount = 0
+    render(
+      <ListExcelActions
+        importAction={{ uploadProps: {} }}
+        templateAction={{
+          onClick: () => {
+            clickCount += 1
+            return deferred.promise
+          },
+        }}
+      />
+    )
+
+    const templateButton = screen.getByRole('button', { name: /下载导入模板/ })
+    fireEvent.click(templateButton)
+    fireEvent.click(templateButton)
+    expect(clickCount).toBe(1)
+    deferred.resolve()
+    await waitFor(() => expect(templateButton.className).not.toContain('ant-btn-loading'))
   })
 
   it('keeps template action outside the import modal', async () => {

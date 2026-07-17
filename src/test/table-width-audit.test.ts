@@ -138,6 +138,27 @@ describe('table width audit', () => {
     )
 
     expect(result.issues).toEqual([])
+    expect(result.columnGroups[0]?.columns[1]?.width).toBe(158)
+  })
+
+  it('should resolve table-size deltas and explicit max widths', () => {
+    const result = auditSourceText(
+      'src/pages/example.tsx',
+      `
+        import { Table } from 'antd'
+        const TABLE_SCROLL_X = 390
+        const ACTION_COLUMN_WIDTH = 126
+        const columns = [
+          { key: 'name', title: '姓名', dataIndex: 'name', width: 100 },
+          { key: 'middleAction', title: '操作', width: resolveActionColumnWidth(ACTION_COLUMN_WIDTH, 'middle'), render: () => null },
+          { key: 'cappedAction', title: '操作', width: resolveActionColumnWidth(ACTION_COLUMN_WIDTH, 'large', 140), render: () => null },
+        ]
+        export const Page = () => <Table columns={columns} scroll={{ x: TABLE_SCROLL_X }} />
+      `
+    )
+
+    expect(result.issues).toEqual([])
+    expect(result.columnGroups[0]?.columns.map((column) => column.width)).toEqual([100, 142, 140])
   })
 
   it('should suggest widths from column semantics', () => {

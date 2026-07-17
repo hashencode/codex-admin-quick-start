@@ -40,6 +40,7 @@ if (!window.ResizeObserver) {
 type DemoValues = {
   name?: string
   status?: number
+  sort?: number
   updatedAt?: string
   statusDetail?: string
 }
@@ -120,6 +121,79 @@ describe('TemplateListFilterForm', () => {
 
     expect(screen.getByRole('button', { name: /查\s*询/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /重\s*置/ })).toBeTruthy()
+  })
+
+  it('renders number fields and only submits after query is clicked', async () => {
+    const submittedValues: DemoValues[] = []
+    const fields: TemplateListFilterField<DemoValues>[] = [
+      {
+        type: 'number',
+        name: 'sort',
+        label: '排序值',
+        inputNumberProps: { min: 0, precision: 0, placeholder: '请输入排序值' },
+      },
+    ]
+
+    const Demo = () => {
+      const [form] = Form.useForm<DemoValues>()
+      return (
+        <TemplateListFilterForm<DemoValues>
+          form={form}
+          fields={fields}
+          onSubmit={(values) => submittedValues.push(values)}
+          onReset={() => undefined}
+          {...baseLayoutProps}
+        />
+      )
+    }
+
+    render(<Demo />)
+    fireEvent.change(screen.getByPlaceholderText('请输入排序值'), { target: { value: '7' } })
+    expect(submittedValues).toEqual([])
+
+    fireEvent.click(screen.getByRole('button', { name: /查\s*询/ }))
+    await waitFor(() => expect(submittedValues).toEqual([{ sort: 7 }]))
+  })
+
+  it('renders remote-select fields and reloads the empty keyword without submitting on clear', async () => {
+    const requestLog: Array<[string, number | undefined]> = []
+    const submittedValues: DemoValues[] = []
+    const fields: TemplateListFilterField<DemoValues>[] = [
+      {
+        type: 'remote-select',
+        name: 'status',
+        label: '状态',
+        defaultOptions: [{ label: '开启', value: 1 }],
+        fetchOptions: async (keyword, current) => {
+          requestLog.push([keyword, current])
+          return []
+        },
+        remoteSelectProps: { loadOnMount: false },
+      },
+    ]
+
+    const Demo = () => {
+      const [form] = Form.useForm<DemoValues>()
+      return (
+        <TemplateListFilterForm<DemoValues>
+          form={form}
+          fields={fields}
+          formProps={{ initialValues: { status: 1 } }}
+          onSubmit={(values) => submittedValues.push(values)}
+          onReset={() => undefined}
+          {...baseLayoutProps}
+        />
+      )
+    }
+
+    const { container } = render(<Demo />)
+    const clearTrigger = container.querySelector('.ant-select-clear')
+    expect(clearTrigger).toBeTruthy()
+    fireEvent.mouseDown(clearTrigger as HTMLElement)
+    fireEvent.click(clearTrigger as HTMLElement)
+
+    await waitFor(() => expect(requestLog).toContainEqual(['', 1]))
+    expect(submittedValues).toEqual([])
   })
 
   it('renders conditional field only when visibleWhen is satisfied', async () => {

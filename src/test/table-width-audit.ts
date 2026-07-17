@@ -1,6 +1,10 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import * as ts from 'typescript'
+import {
+  resolveActionColumnWidth,
+  type ActionColumnTableSize,
+} from '../shared/template-kit/list/resolve-action-column-width'
 
 export type TableWidthIssueType =
   | 'missing-width'
@@ -49,7 +53,6 @@ export type SourceAuditResult = {
 
 const DEFAULT_COLUMN_WIDTH = 120
 const MAX_SUGGESTED_COLUMN_WIDTH = 220
-
 const TABLE_FILE_EXTENSIONS = new Set(['.tsx'])
 
 const WIDTH_RULES: Array<{ patterns: RegExp[]; width: number }> = [
@@ -202,6 +205,21 @@ const getResolvableExpressionName = (expression: ts.Expression): string | undefi
   return undefined
 }
 
+const getResolvedActionColumnTableSize = (expression: ts.Expression | undefined): ActionColumnTableSize => {
+  const unwrappedExpression = expression ? unwrapExpression(expression) : undefined
+
+  if (
+    unwrappedExpression &&
+    (ts.isStringLiteral(unwrappedExpression) ||
+      ts.isNoSubstitutionTemplateLiteral(unwrappedExpression)) &&
+    ['large', 'middle', 'small'].includes(unwrappedExpression.text)
+  ) {
+    return unwrappedExpression.text as ActionColumnTableSize
+  }
+
+  return 'large'
+}
+
 const resolveWidth = (
   expression: ts.Expression | undefined,
   numericConstants: Map<string, number>
@@ -219,14 +237,37 @@ const resolveWidth = (
   if (
     ts.isCallExpression(unwrappedExpression) &&
     ts.isIdentifier(unwrappedExpression.expression) &&
-    unwrappedExpression.expression.text === 'resolveActionColumnWidth' &&
-    unwrappedExpression.arguments[0]
+    unwrappedExpression.expression.text === 'resolveActionColumnWidth'
   ) {
-    const baseWidth = resolveWidth(unwrappedExpression.arguments[0], numericConstants)
+    const [baseExpression, sizeOrMaxExpression, maxExpression] = unwrappedExpression.arguments
+    const baseWidth = resolveWidth(baseExpression, numericConstants)
+    if (typeof baseWidth.value !== 'number') {
+      return { source: unwrappedExpression.getText(), unknown: true }
+    }
+
+    const unwrappedSizeOrMaxExpression = sizeOrMaxExpression
+      ? unwrapExpression(sizeOrMaxExpression)
+      : undefined
+    const tableSize = getResolvedActionColumnTableSize(unwrappedSizeOrMaxExpression)
+    const inlineMaxWidth =
+      unwrappedSizeOrMaxExpression &&
+      !(ts.isStringLiteral(unwrappedSizeOrMaxExpression) ||
+        ts.isNoSubstitutionTemplateLiteral(unwrappedSizeOrMaxExpression))
+        ? resolveWidth(unwrappedSizeOrMaxExpression, numericConstants).value
+        : undefined
+    const explicitMaxWidth = maxExpression
+      ? resolveWidth(maxExpression, numericConstants).value
+      : undefined
+    const maxWidth =
+      typeof explicitMaxWidth === 'number'
+        ? explicitMaxWidth
+        : typeof inlineMaxWidth === 'number'
+          ? inlineMaxWidth
+          : undefined
     return {
-      value: baseWidth.value,
+      value: resolveActionColumnWidth(baseWidth.value, tableSize, maxWidth),
       source: unwrappedExpression.getText(),
-      unknown: baseWidth.unknown,
+      unknown: false,
     }
   }
 

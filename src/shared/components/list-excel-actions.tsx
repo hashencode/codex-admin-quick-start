@@ -1,7 +1,7 @@
 import { ExportOutlined, ImportOutlined, InboxOutlined } from '@ant-design/icons'
 import { Button, Modal, Upload } from 'antd'
 import type { ButtonProps, ModalProps, UploadProps } from 'antd'
-import React, { useCallback, useMemo, useState, type ReactNode } from 'react'
+import React, { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 
 void React
 
@@ -50,18 +50,31 @@ const isPromiseLike = (value: unknown): value is Promise<unknown> =>
 
 const runAction = (
   action: ExcelActionClick | undefined,
-  setPending?: (pending: boolean) => void
+  setPending: (pending: boolean) => void,
+  pendingRef: React.MutableRefObject<boolean>
 ) => {
-  const result = action?.()
+  if (!action || pendingRef.current) return
 
-  if (!setPending || !isPromiseLike(result)) {
+  pendingRef.current = true
+  let result: void | Promise<void>
+  try {
+    result = action()
+  } catch (error) {
+    pendingRef.current = false
+    throw error
+  }
+
+  if (!isPromiseLike(result)) {
+    pendingRef.current = false
     return
   }
 
   setPending(true)
-  void result.finally(() => {
+  const clearPending = () => {
+    pendingRef.current = false
     setPending(false)
-  })
+  }
+  void result.then(clearPending, clearPending)
 }
 
 export const ListExcelActions = ({
@@ -72,6 +85,8 @@ export const ListExcelActions = ({
   const [importOpen, setImportOpen] = useState(false)
   const [exportPending, setExportPending] = useState(false)
   const [templatePending, setTemplatePending] = useState(false)
+  const exportPendingRef = useRef(false)
+  const templatePendingRef = useRef(false)
 
   const closeImportModal = useCallback(() => {
     setImportOpen(false)
@@ -99,7 +114,7 @@ export const ListExcelActions = ({
           icon={<ExportOutlined aria-hidden />}
           loading={exportAction.loading ?? exportPending}
           disabled={exportAction.disabled}
-          onClick={() => runAction(exportAction.onClick, setExportPending)}
+          onClick={() => runAction(exportAction.onClick, setExportPending, exportPendingRef)}
           {...exportAction.buttonProps}
         >
           {exportAction.label}
@@ -124,7 +139,7 @@ export const ListExcelActions = ({
               download={templateAction.download}
               target={templateAction.target}
               rel={templateAction.rel}
-              onClick={() => runAction(templateAction.onClick, setTemplatePending)}
+              onClick={() => runAction(templateAction.onClick, setTemplatePending, templatePendingRef)}
             >
               {templateAction.label ?? '下载导入模板'}
             </Button>
