@@ -52,8 +52,10 @@ const renderListPageWithViewerRole = () =>
           isAuthenticated: true,
           role: 'viewer',
           displayName: '访客',
+          accountName: 'guest',
           setRole: () => undefined,
           setDisplayName: () => undefined,
+          setAccountName: () => undefined,
           login: () => undefined,
           logout: () => undefined,
         }}

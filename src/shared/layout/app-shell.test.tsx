@@ -44,8 +44,10 @@ const renderShell = (options?: { onLogout?: () => void }) => {
         isAuthenticated: true,
         role: 'admin',
         displayName: 'Alice Admin',
+        accountName: 'alice.account',
         setRole: () => undefined,
         setDisplayName: () => undefined,
+        setAccountName: () => undefined,
         login: () => undefined,
         logout: onLogout,
       }}
@@ -95,8 +97,10 @@ const renderShellWithRouteMeta = () =>
         isAuthenticated: true,
         role: 'admin',
         displayName: 'Alice Admin',
+        accountName: 'alice.account',
         setRole: () => undefined,
         setDisplayName: () => undefined,
+        setAccountName: () => undefined,
         login: () => undefined,
         logout: () => undefined,
       }}
@@ -131,9 +135,10 @@ describe('AppShell', () => {
 
     renderShell()
 
-    expect(screen.getByText('Alice Admin')).toBeTruthy()
+    expect(screen.getByText('alice.account')).toBeTruthy()
+    expect(screen.queryByText('Alice Admin')).toBeNull()
 
-    fireEvent.click(screen.getByText('Alice Admin'))
+    fireEvent.click(screen.getByText('alice.account'))
 
     await waitFor(() => {
       expect(screen.getByText('点击复制账号')).toBeTruthy()
@@ -145,7 +150,7 @@ describe('AppShell', () => {
     fireEvent.click(screen.getByText('点击复制账号'))
 
     await waitFor(() => {
-      expect(copiedTexts).toEqual(['Alice Admin'])
+      expect(copiedTexts).toEqual(['alice.account'])
     })
   })
 
@@ -157,7 +162,7 @@ describe('AppShell', () => {
       },
     })
 
-    fireEvent.click(screen.getByText('Alice Admin'))
+    fireEvent.click(screen.getByText('alice.account'))
 
     await waitFor(() => {
       expect(screen.getByText('退出登录')).toBeTruthy()

@@ -34,11 +34,12 @@ if (!window.ResizeObserver) {
 }
 
 const HomeProbe = () => {
-  const { isAuthenticated, displayName } = useAuth()
+  const { isAuthenticated, displayName, accountName } = useAuth()
   return (
     <div>
       <span>{isAuthenticated ? 'AUTHED' : 'ANON'}</span>
       <span>{displayName}</span>
+      <span>{accountName}</span>
     </div>
   )
 }
@@ -70,6 +71,7 @@ describe('LoginPage', () => {
 
     await waitFor(() => {
       expect(screen.getByText('AUTHED')).toBeTruthy()
+      expect(screen.getByText('付小小')).toBeTruthy()
       expect(screen.getByText('alice')).toBeTruthy()
     })
   })

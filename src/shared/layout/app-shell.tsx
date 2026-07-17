@@ -78,7 +78,7 @@ type AppShellProps = {
 export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
   const navigate = useNavigate()
   const location = useLocation()
-  const { role, displayName, logout } = useAuth()
+  const { role, displayName, accountName, logout } = useAuth()
   const {
     formContentAlign,
     mode,
@@ -176,7 +176,10 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
   }, [menuRoutes, location.pathname])
 
   const fullDisplayName = useMemo(() => normalizeDisplayName(displayName), [displayName])
-  const accountDisplayName = fullDisplayName
+  const accountDisplayName = useMemo(
+    () => normalizeDisplayName(accountName || fullDisplayName),
+    [accountName, fullDisplayName]
+  )
   const avatarText = useMemo(() => getDisplayNameAvatarText(fullDisplayName), [fullDisplayName])
 
   const selectedKey = location.pathname === '/' ? 'home' : (selectedRoute?.key ?? 'home')

@@ -14,8 +14,10 @@ const renderWithAuth = (isAuthenticated: boolean, entry: string) =>
         isAuthenticated,
         role: 'admin',
         displayName: '管理员',
+        accountName: 'admin',
         setRole: () => undefined,
         setDisplayName: () => undefined,
+        setAccountName: () => undefined,
         login: () => undefined,
         logout: () => undefined,
       }}

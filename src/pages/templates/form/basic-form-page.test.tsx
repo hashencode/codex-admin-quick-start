@@ -77,8 +77,10 @@ const renderPage = (entry: string) => {
           isAuthenticated: true,
           role: 'admin',
           displayName: '管理员',
+          accountName: 'admin',
           setRole: () => undefined,
           setDisplayName: () => undefined,
+          setAccountName: () => undefined,
           login: () => undefined,
           logout: () => undefined,
         }}

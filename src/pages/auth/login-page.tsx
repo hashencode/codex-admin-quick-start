@@ -73,7 +73,7 @@ export const LoginPage = () => {
         setSubmitError('请输入账号和密码后重试。')
         return
       }
-      login({ displayName: values.username.trim(), role: 'admin' })
+      login({ accountName: values.username.trim(), role: 'admin' })
       navigate(from, { replace: true })
       return
     }
@@ -82,7 +82,7 @@ export const LoginPage = () => {
       setSubmitError('请输入手机号和验证码后重试。')
       return
     }
-    login({ displayName: values.mobile.trim(), role: 'admin' })
+    login({ accountName: values.mobile.trim(), role: 'admin' })
     navigate(from, { replace: true })
   }
 
