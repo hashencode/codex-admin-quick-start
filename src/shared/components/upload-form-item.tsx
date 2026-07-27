@@ -1,10 +1,10 @@
 import './upload-form-item.css'
 
 import { FileUp } from 'lucide-react'
-import { Image, Upload, message } from 'antd'
+import { Upload, message } from 'antd'
 import classNames from 'classnames'
 import type { UploadFile, UploadProps } from 'antd'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 void React
 
@@ -26,7 +26,10 @@ export type UploadFormItemProps = Omit<
 const DEFAULT_ACCEPT = '.pdf,.jpg,.jpeg,.png'
 const DEFAULT_FILE_SIZE_LIMIT_MB = 10
 const DEFAULT_UPLOAD_TEXT = '上传'
-const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.webp']
+
+const LazyFilePreview = lazy(() =>
+  import('./file-preview').then((module) => ({ default: module.FilePreview }))
+)
 
 export const normalizeUploadUrl = (value: string) => {
   const trimmedValue = value.trim()
@@ -48,11 +51,6 @@ export const normalizeUploadUrl = (value: string) => {
   }
 
   return trimmedValue
-}
-
-const isImageAsset = (value: string) => {
-  const lower = value.split(/[?#]/)[0]?.toLowerCase() ?? ''
-  return IMAGE_EXTENSIONS.some((extension) => lower.endsWith(extension))
 }
 
 const readFileNameFromUrl = (url: string) => {
@@ -153,7 +151,7 @@ export const UploadFormItem = ({
   const lastEmittedValueRef = useRef<UploadFormItemValue | undefined>(value)
   const mountedRef = useRef(true)
   const [previewOpen, setPreviewOpen] = useState(false)
-  const [previewImage, setPreviewImage] = useState('')
+  const [previewFile, setPreviewFile] = useState<UploadFile>()
 
   useEffect(() => {
     mountedRef.current = true
@@ -218,13 +216,11 @@ export const UploadFormItem = ({
       return
     }
 
-    if (isImageAsset(file.url)) {
-      setPreviewImage(file.url)
-      setPreviewOpen(true)
-      return
-    }
-
-    window.open(file.url, '_blank', 'noopener,noreferrer')
+    setPreviewFile({
+      ...file,
+      url: normalizeUploadUrl(file.url),
+    })
+    setPreviewOpen(true)
   }, [])
 
   const handleRemove = useCallback<NonNullable<UploadProps['onRemove']>>(
@@ -338,21 +334,23 @@ export const UploadFormItem = ({
         ) : null}
       </Upload>
       {tooltip ? <div className="mt-2 text-description">{tooltip}</div> : null}
-      {previewImage ? (
-        <Image
-          alt="预览图片"
-          styles={{ root: { display: 'none' } }}
-          preview={{
-            open: previewOpen,
-            onOpenChange: (open) => setPreviewOpen(open),
-            afterOpenChange: (visible) => {
-              if (!visible) {
-                setPreviewImage('')
+      {previewFile?.url ? (
+        <Suspense fallback={null}>
+          <LazyFilePreview
+            title="文件预览"
+            source={previewFile.url}
+            fileName={previewFile.name}
+            contentType={previewFile.type}
+            trigger={null}
+            open={previewOpen}
+            onOpenChange={(open) => {
+              setPreviewOpen(open)
+              if (!open) {
+                setPreviewFile(undefined)
               }
-            },
-          }}
-          src={previewImage}
-        />
+            }}
+          />
+        </Suspense>
       ) : null}
     </>
   )

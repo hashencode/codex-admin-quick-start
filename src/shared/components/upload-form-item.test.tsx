@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it } from '@rstest/core'
+import { describe, expect, it, rstest } from '@rstest/core'
 import React, { useState } from 'react'
 import { normalizeUploadUrl, UploadFormItem, type UploadFormItemValue } from './upload-form-item'
 
@@ -49,6 +49,25 @@ describe('UploadFormItem', () => {
     expect(normalizeUploadUrl('//oss.example.com/license.png')).toBe('https://oss.example.com/license.png')
     expect(normalizeUploadUrl('/uploads/license.png')).toBe('/uploads/license.png')
     expect(normalizeUploadUrl('uploads/license.png')).toBe('uploads/license.png')
+  })
+
+  it('delegates non-image preview to FilePreview instead of opening the file directly', async () => {
+    const openSpy = rstest.spyOn(window, 'open')
+    const { container } = render(
+      <UploadFormItem
+        readonly
+        value="/uploads/existing.pdf"
+        uploadFile={async () => '/uploads/next.pdf'}
+      />
+    )
+
+    const previewTrigger = container.querySelector('.ant-upload-list-item-thumbnail')
+    expect(previewTrigger).toBeTruthy()
+    fireEvent.click(previewTrigger as HTMLElement)
+
+    expect(await screen.findByRole('dialog', { name: '文件预览' })).toBeTruthy()
+    expect(openSpy).not.toHaveBeenCalled()
+    openSpy.mockRestore()
   })
 
   it('renders tooltip with upload spacing and no nested button', () => {
