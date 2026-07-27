@@ -56,6 +56,13 @@ const renderWithTheme = (node: React.ReactNode) => render(<ThemeProvider>{node}<
 describe('ModalListPageRecipe', () => {
   it('passes reload helper to custom table nodes', async () => {
     const requestCalls: RequestFilters[] = []
+    let tableContract:
+      | {
+          tableSize: 'large' | 'middle' | 'small'
+          tableClassName: string
+          totalText?: React.ReactNode
+        }
+      | undefined
     const spec: StandardListPageSpec<
       FilterValues,
       RequestFilters,
@@ -88,14 +95,21 @@ describe('ModalListPageRecipe', () => {
             dataIndex: 'name',
           },
         ] satisfies ColumnsType<{ id: number; name: string }>,
-      buildTableNode: ({ dataSource, reload }) => (
-        <div>
-          <div data-testid="modal-table-node-reload">{dataSource[0]?.name ?? 'empty'}</div>
-          <button type="button" onClick={() => void reload()}>
-            reload-modal-table
-          </button>
-        </div>
-      ),
+      buildTableNode: ({ dataSource, reload, tableSize, tableClassName, pagination }) => {
+        tableContract = {
+          tableSize,
+          tableClassName,
+          totalText: pagination.showTotal?.(pagination.total ?? 0, [1, dataSource.length]),
+        }
+        return (
+          <div>
+            <div data-testid="modal-table-node-reload">{dataSource[0]?.name ?? 'empty'}</div>
+            <button type="button" onClick={() => void reload()}>
+              reload-modal-table
+            </button>
+          </div>
+        )
+      },
     }
 
     renderWithTheme(<ModalListPageRecipe spec={spec} />)
@@ -103,6 +117,11 @@ describe('ModalListPageRecipe', () => {
     await waitFor(() => {
       expect(requestCalls).toHaveLength(1)
       expect(screen.getByTestId('modal-table-node-reload').textContent).toBe('modal-1')
+    })
+    expect(tableContract).toEqual({
+      tableSize: 'middle',
+      tableClassName: 'rule-list-table',
+      totalText: '共 1 条数据',
     })
 
     fireEvent.click(screen.getByRole('button', { name: 'reload-modal-table' }))
@@ -159,9 +178,7 @@ describe('ModalListPageRecipe', () => {
           },
         ] satisfies ColumnsType<{ id: number; name: string }>,
       buildTableNode: ({ dataSource }) => (
-        <div data-testid="modal-local-repeat-submit-table">
-          {dataSource[0]?.name ?? 'empty'}
-        </div>
+        <div data-testid="modal-local-repeat-submit-table">{dataSource[0]?.name ?? 'empty'}</div>
       ),
     }
 

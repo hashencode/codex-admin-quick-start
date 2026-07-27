@@ -1,10 +1,7 @@
 import { Form } from 'antd'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { buildSearchGridProps } from '../list/build-search-grid-props'
-import {
-  buildStandardListPagination,
-  STANDARD_LIST_TABLE_CLASS_NAME,
-} from '../list/standard-list-pagination'
+import { buildModalListTableProps, MODAL_LIST_TABLE_SIZE } from '../list/modal-list-rules'
 import { resolveActionColumnWidth } from '../list/resolve-action-column-width'
 import { TemplateListContent } from '../list/template-list-content'
 import { TemplateListFilterForm } from '../list/template-list-filter-form'
@@ -14,9 +11,6 @@ import type { StandardListPageSpec } from '../specs/standard-list-page-spec'
 import { useStandardPagination } from '../../hooks/use-standard-pagination'
 
 void React
-
-const FIXED_MODAL_TABLE_SIZE = 'middle'
-type FixedModalTableSize = typeof FIXED_MODAL_TABLE_SIZE
 
 export const ModalListPageRecipe = <
   TFilterValues extends Record<string, unknown>,
@@ -130,7 +124,7 @@ export const ModalListPageRecipe = <
         openFormPage: () => undefined,
         reload,
         resolveActionColumnWidth: (baseWidth, maxWidth) =>
-          resolveActionColumnWidth(baseWidth, FIXED_MODAL_TABLE_SIZE, maxWidth),
+          resolveActionColumnWidth(baseWidth, MODAL_LIST_TABLE_SIZE, maxWidth),
       }),
     [reload, spec]
   )
@@ -146,7 +140,7 @@ export const ModalListPageRecipe = <
   }, [reload, spec])
 
   const searchColProps = useMemo(() => buildSearchGridProps(visibleFieldCount), [visibleFieldCount])
-  const tablePagination = useMemo(() => buildStandardListPagination(pagination), [pagination])
+  const modalListTableProps = useMemo(() => buildModalListTableProps(pagination), [pagination])
 
   const handleResetAll = () => {
     onResetFilters()
@@ -171,14 +165,14 @@ export const ModalListPageRecipe = <
     dataSource,
     loading,
     reload,
-    tableSize: FIXED_MODAL_TABLE_SIZE as FixedModalTableSize,
+    tableSize: modalListTableProps.size,
     current,
     pageSize,
     total: responseTotal,
-    tableClassName: STANDARD_LIST_TABLE_CLASS_NAME,
-    pagination: tablePagination,
+    tableClassName: modalListTableProps.className,
+    pagination: modalListTableProps.pagination,
     onPageChange: (nextCurrent, nextSize) => {
-      tablePagination.onChange?.(nextCurrent, nextSize)
+      modalListTableProps.pagination.onChange?.(nextCurrent, nextSize)
     },
     selectedColumnKeys,
     setTableSize: () => undefined,
