@@ -71,6 +71,8 @@ recipes:
     requiredPieces:
       - src/shared/template-kit/specs/standard-list-page-spec.ts
       - src/shared/template-kit/recipes/modal-list-page-recipe.tsx
+      - src/shared/template-kit/list/modal-list-rules.ts
+      - src/shared/template-kit/standard-modal-rules.ts
       - src/shared/template-kit/list/use-template-list-controller.ts
       - src/shared/template-kit/list/template-list-filter-form.tsx
       - src/shared/template-kit/list/template-list-content.tsx
@@ -79,8 +81,10 @@ recipes:
       - 先确认列表不需要整页路由、菜单高亮和页面级标题
       - 通过 StandardListPageSpec 接入 ModalListPageRecipe
       - 保持筛选、分页、空态、错误态与标准列表一致
-      - 仅保留弹窗场景必要操作，复杂状态机标记为 business override
-      - 补测试（筛选提交、分页、空态或错误态）
+      - 表格固定使用 middle 标准密度，并通过标准分页在左下角展示“共 N 条数据”
+      - 数值宽度大于等于 1000px 的 Modal 通过 buildStandardModalProps 设置 top: 24px
+      - 仅保留弹窗场景必要操作，复杂状态机标记为 business override，但仍复用表格和定位合同
+      - 补测试（筛选提交、分页、密度和宽度阈值）
 
   - id: custom-page-shell
     name: 一级自定义页外壳

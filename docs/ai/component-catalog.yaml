@@ -71,6 +71,30 @@ componentCatalog:
       - 表单页面
       - 详情页
 
+  - name: StandardModalRules
+    source: src/shared/template-kit/standard-modal-rules.ts
+    type: modal-layout
+    sharedCapability: standard-modal-rules
+    responsibilities:
+      - 数值宽度大于等于 1000px 的标准 Modal 统一设置 top: 24px
+      - 窄弹窗保留组件默认位置
+    useWhen:
+      - 标准 Modal 使用数值 width
+    avoidWhen:
+      - centered、全屏、显式纵向定位或非数值宽度
+
+  - name: ModalListRules
+    source: src/shared/template-kit/list/modal-list-rules.ts
+    type: modal-list-contract
+    sharedCapability: modal-list-rules
+    responsibilities:
+      - 固化 Modal 表格的 middle 标准密度
+      - 复用标准分页并在左下角展示总数据量
+    useWhen:
+      - ModalListPageRecipe 或弹窗内业务 override 表格
+    avoidWhen:
+      - 非 Modal 的完整列表页
+
   - name: ListToolbarActions
     source: src/shared/components/list-toolbar-actions.tsx
     type: list-toolbar
@@ -157,13 +181,34 @@ componentCatalog:
       - 选项全集很小且可静态内置
       - 字段包含来源项目特定媒体、预览或上传流程
 
+  - name: FilePreview
+    source: src/shared/components/file-preview.tsx
+    type: file-preview
+    sharedCapability:
+      capabilityId: file-preview
+      sourceProject: combined
+      localStatus: verified
+      evidence:
+        - src/shared/components/file-preview.test.tsx
+        - src/shared/components/file-preview.browser.test.tsx
+        - src/shared/components/video-player.test.tsx
+        - src/shared/components/upload-form-item.test.tsx
+    responsibilities:
+      - 按 MIME、文件名和 URL 后缀统一识别图片、PDF、HLS/MP4 视频和未知文件
+      - 统一弹窗、加载/失败反馈、播放器销毁和显式下载动作
+      - PDF worker 独立产出、视频播放器在打开时按需加载；下载复用 shared download 合同，仅在传输失败时打开安全原文件地址
+    useWhen:
+      - 业务页面、上传字段或资源列表需要统一预览并下载文件
+    avoidWhen:
+      - 直播、证书 Canvas、Office 在线编辑或 HLS 分片合并等业务专属状态机
+
   - name: UploadFormItem
     source: src/shared/components/upload-form-item.tsx
     type: form-field
     sharedCapability: upload-concurrency
     responsibilities:
       - 渲染表单字段型上传控件
-      - 统一上传文件列表、预览、删除、大小限制与 readonly 禁用
+      - 统一上传文件列表、FilePreview 预览、删除、大小限制与 readonly 禁用
       - 通过业务 adapter 注入 uploadFile，避免在通用组件中硬编码接口路径
       - 通过 tooltip 渲染上传说明，保持上传卡片与提示文本的固定间距和样式
       - 原子合并并发上传结果，忽略已删除文件的迟到响应和被父级值替换的上传任务

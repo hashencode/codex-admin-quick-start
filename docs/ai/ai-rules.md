@@ -23,6 +23,8 @@
 - 普通筛选项（如 `Input / Select / DatePicker / RangePicker`）禁止使用 `custom` 实现；`custom` 仅用于真正的业务特例字段。
 - 页面先按模块拆解（筛选区/内容区/反馈区/权限区），再选组件。
 - 标准查询列表页分页必须复用 `src/shared/hooks/use-standard-pagination.ts`，禁止页面内散装实现分页状态。
+- 所有标准 Modal 的数值宽度大于等于 `1000px` 时，必须复用 `src/shared/template-kit/standard-modal-rules.ts` 设置 `top: 24px`；`centered`、全屏或已显式声明纵向定位的特例除外。字符串、响应式对象等非数值宽度不得猜测阈值。
+- Modal 中的表格统一使用 `middle` 标准密度；弹窗内列表必须复用 `src/shared/template-kit/list/modal-list-rules.ts`，分页保留左下角“共 N 条数据”。复杂选择器等 business override 也必须复用该列表展示合同。
 - 有异步请求必须处理 `loading / empty / error / partial`。
 - 列表查询默认行为为：筛选项变更不自动触发请求，请求仅在点击“查询”后发送，`重置` 除外。
 - 标准列表控制区固定为：筛选动作“搜索设置 → 重置 → 查询”，内容区动作“可见业务动作 → 条件分隔线 → 刷新 → 密度 → 列设置”；刷新按钮必须显示图标和“刷新”文本，分隔线只在前方存在最终可见业务动作时显示。

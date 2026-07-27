@@ -86,7 +86,12 @@
 必须固化的模块：
 - `filter`：复用标准筛选字段和查询/重置行为
 - `content`：统一表格、分页、空态、错误态
-- `density`：固定按 modal 场景的紧凑表格密度处理
+- `density`：固定使用 Ant Design `middle` 标准表格密度
+- `pagination`：复用 `buildModalListTableProps`，在列表左下角展示“共 N 条数据”
+- `position`：遵守通用 Modal 合同，数值宽度大于等于 `1000px` 时复用 `buildStandardModalProps`，统一设置 `top: 24px`
+
+复杂选择器或跨多步状态机若判定为 business override，只是不接入完整 recipe；表格密度与分页总数仍必须复用 `src/shared/template-kit/list/modal-list-rules.ts`，宽弹窗位置复用 `src/shared/template-kit/standard-modal-rules.ts`。
+独立无分页 Modal 表格至少复用 `MODAL_LIST_TABLE_SIZE`，不得回退为 `small`。
 
 不适用于：
 - 需要独立路由、页面权限和主工具栏的完整列表页
@@ -238,6 +243,9 @@
 - [ ] 已确认列表不需要独立路由和整页布局
 - [ ] 业务页通过 `ModalListPageRecipe` 接入
 - [ ] 筛选、分页、空态、错误态与整页列表保持一致
+- [ ] 表格通过 `buildModalListTableProps` 使用 `middle` 标准密度并在左下角展示总数
+- [ ] 独立无分页 Modal 表格至少复用 `MODAL_LIST_TABLE_SIZE`
+- [ ] 数值宽度大于等于 `1000px` 的 Modal 通过 `buildStandardModalProps` 设置 `top: 24px`
 - [ ] 操作列宽度按弹窗内直出动作集合计算
 
 ### 7.2 基础表单页
