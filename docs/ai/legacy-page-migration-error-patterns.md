@@ -99,3 +99,13 @@
 - 先确认主标题来源：标准一级列表页走 `StandardListPageRecipe.pageTitle`，一级业务 override / 自定义页走 `CustomPageRecipe` 默认读取 route title，二级表单页走 `PageHeaderWithBack`。
 - `Card title` 只表达内容分区。
 - 测试改断言业务内容、关键控件或状态块，不用页面主标题证明加载成功。
+
+## 12. 局部校验被误迁成局部提交
+
+症状：页面保存成功，但未参与必填校验的普通字段、隐藏主键或上传字段没有进入请求，编辑后表现为字段不更新、被清空或回退到旧值。
+
+处理：
+- 分别冻结旧页的“校验字段集合”和“实际提交对象”，不要根据校验 API 的返回形态推断提交合同。
+- 旧页 `validateField(nameList)` 后若提交完整 `formData`，新页应先执行局部校验，再读取完整 form store 组装 payload。
+- 禁止直接把 `validateFields(nameList)` / `validateFieldsWithScroll(form, nameList)` 的返回值当完整 payload，除非接口合同明确是局部 patch。
+- 补充请求 payload 全字段精确断言，并覆盖局部校验失败时不发送请求。
