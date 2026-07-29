@@ -69,6 +69,11 @@
 - `feedback`：统一参数错误态、详情错误态、提交成功/失败反馈、只读阻断
 - `permission`：`read / write` 与 `add / modify / readonly` 模式映射
 
+校验滚动：
+- 通过 `BasicCrudFormRecipe` 标准 submit 提交时已内建首个错误字段滚动，业务页面无需额外处理
+- 自定义操作栏、分字段保存等流程若直接调用 `form.validateFields()`，必须改用 `validateFieldsWithScroll(form, ...fields)`，避免绕过 Form 的 `onFinishFailed / scrollToFirstError`
+- 短表单、Modal 或局部表单不默认强制滚动；确有长内容和滚动容器时再显式复用共享工具
+
 内容宽度：
 - 默认不传 `contentWidthPreset`，等同 `compact` 窄栏单列基线，最大宽度 800px
 - 富文本不单独触发 `wide`；单 Card 内容命中单行表单项超过 3 个的动态表单、多层级动态表单、或列数大于等于 4 个的列表时，才可显式声明 `wide`，最大宽度 1200px
@@ -256,6 +261,8 @@
 - [ ] `readonly` 模式禁用提交且行为硬阻断
 - [ ] 底部固定操作条只在可编辑模式展示
 - [ ] 提交成功/失败反馈统一
+- [ ] 标准 submit 校验失败时由 Recipe 自动滚动并聚焦首个错误字段
+- [ ] 手动校验长表单时使用 `validateFieldsWithScroll`，未在页面内重复实现滚动逻辑
 - [ ] 重置走统一 `resetAll`
 
 ### 7.3 分步表单页

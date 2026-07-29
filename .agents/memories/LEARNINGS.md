@@ -41,3 +41,4 @@
 - 2026-07-08: 列宽工具化优先使用 `bun run qa:table-widths` 做非阻断静态审计；模板仓库只报告缺失列宽、缺失/不足 `scroll.x` 与动态宽度人工复核项，不自动改业务代码，CI 阻断需显式加 `--strict`。
 - 2026-07-17: Rsbuild 配置中手动调用 `loadEnv` 时必须传入 `defineConfig` 回调提供的 `envMode`，否则 `--env-mode test/production` 与资源前缀读取的环境文件可能不一致。
 - 2026-07-17: `ReactNode` 已传入不代表最终有可见内容（空 Fragment、权限包装组件都可能渲染为空）；依赖“是否可见”决定 Divider 等布局时，应由调用方提供显式可见性信号，并在类型层把节点与信号绑定。 #promote
+- 2026-07-28: AntD 的 `scrollToFirstError` 只覆盖 Form 标准 submit 失败流程；页面直接调用 `form.validateFields()` 会绕过该行为。全页面长表单的手动校验必须复用 `validateFieldsWithScroll`，`BasicCrudFormRecipe` 标准提交则无需重复处理。 #promote

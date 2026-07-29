@@ -32,6 +32,7 @@ Revision 用于复核本轮证据，不表示后续自动同步。新的回流�
 | Capability ID | Source evidence | Generic contract | Local adapters / exclusions | Status | Local verification |
 |---|---|---|---|---|---|
 | `form-recipes` | `fzzx-admin:src/shared/template-kit/recipes/basic-crud-form-recipe.test.tsx`; `fzzx-admin:src/shared/template-kit/recipes/step-form-recipe.test.tsx` | 多 Card 三态表单和分步表单的宽度、对齐、必填标识与重复提交边界。 | 页面保留业务校验和步骤状态机；不新增 `AdvancedFormRecipe`。 | `verified` | BasicCrud/StepForm 聚焦测试、全量测试、typecheck。 |
+| `form-error-scroll` | `fzzx-admin:src/shared/template-kit/form/form-validation-scroll.test.ts`; `fzzx-admin:src/shared/template-kit/recipes/basic-crud-form-recipe.test.tsx` | 全页面标准 submit 校验失败时平滑滚动并聚焦首个错误字段；手动 `validateFields` 复用同一滚动参数并继续抛出原错误。 | `BasicCrudFormRecipe` 自动继承；分步模板显式调用 helper；短表单、Modal、登录即时校验不强制接入。 | `verified` | 本地 8 条聚焦测试、48 文件/227 用例全量测试、typecheck、定向 ESLint、YAML、差异检查与真实基础表单浏览器验证通过。 |
 | `form-save-result-modal` | `fzzx-admin:src/shared/template-kit/form/form-save-success-modal.test.ts` | 关闭按钮留页，确认按钮执行既有离页回调。 | 页面提供文案和回调；删除、发布、审核等非保存行为不纳入。 | `verified` | 配置纯函数测试与全量测试。 |
 | `table-width-audit` | `gmxgy-admin-new:src/test/table-width-audit.test.ts` | AST 审计识别操作列 resolver 的密度增量和上限。 | 保留当前项目列宽规则和既有脏文件基线。 | `verified` | 表宽审计单测与 `qa:table-widths`。 |
 | `standard-filter-fields` | `gmxgy-admin-new:src/shared/template-kit/list/template-list-filter-form.test.tsx` | 标准 `number` 与 `remote-select` 字段，筛选变化不自动查询。 | 查询触发仍由页面 controller 管理；普通字段不使用 `custom`。 | `verified` | 筛选组件交互测试与全量测试。 |

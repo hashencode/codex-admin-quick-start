@@ -1,5 +1,5 @@
 version: 1
-updatedAt: "2026-07-17"
+updatedAt: "2026-07-28"
 project: codex-admin-quick-start
 
 pageModules:
@@ -307,12 +307,27 @@ componentCatalog:
     responsibilities:
       - 统一 add/modify/readonly 基础表单壳与底部提交区
       - 支持单 Card 和多 Card 分区，并为每个分区应用共享内容宽度与对齐规则
+      - 标准 submit 校验失败时滚动到首个错误字段
     useWhen:
       - 新增、编辑、查看能够复用同一字段结构
       - 表单可按稳定业务分组拆成一个或多个 Card
     avoidWhen:
       - 明确需要 2-5 个阶段的分步流程，应使用 StepFormRecipe
       - 复杂矩阵、拖拽编排或跨模块状态机
+
+  - name: validateFieldsWithScroll
+    source: src/shared/template-kit/form/form-validation-scroll.ts
+    type: form-validation-feedback
+    sharedCapability: form-error-scroll
+    responsibilities:
+      - 手动调用表单校验时滚动到首个错误字段，并保持原校验错误继续向上传播
+      - 与 BasicCrudFormRecipe 共享 FORM_ERROR_SCROLL_OPTIONS，统一滚动位置和行为
+    useWhen:
+      - 自定义操作栏、分字段保存或其他流程需要直接调用 form.validateFields
+      - 长表单的手动校验需要定位首个错误字段
+    avoidWhen:
+      - 已通过 BasicCrudFormRecipe 标准 submit 提交
+      - 短表单或 Modal 没有定位首个错误字段的滚动需求
 
   - name: StepFormRecipe
     source: src/shared/template-kit/recipes/step-form-recipe.tsx

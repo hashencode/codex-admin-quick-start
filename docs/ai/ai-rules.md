@@ -33,6 +33,7 @@
 - 模块标题、多 Card、字段数量偏多、远程下拉、上传字段、富文本或普通字段分组都不构成脱离普通表单的理由；若实现者判断必须升级为复杂/多步骤表单，必须先在计划里说明原因并等待用户确认。
 - 默认不新建详情页，优先复用表单 `readonly` 模式；独立详情页需满足特例条件。
 - 基础 CRUD 表单默认保留必填标识，禁止在基础 recipe 中默认设置 `requiredMark={false}`。
+- 全页面表单校验失败时必须滚动到首个错误字段；`BasicCrudFormRecipe` 已默认处理，业务页面不得重复实现。绕过标准 submit、手动调用 `form.validateFields()` 时必须复用 `validateFieldsWithScroll`；短表单或 Modal 不默认强制滚动。
 - 所有 API 返回结构必须显式定义 TypeScript 类型。
 - 任何新增行为都要补对应测试（最少覆盖 happy path + 1 个失败路径）。
 - 新建任意测试文件前，必须先读取 `docs/testing-standards.md`，并按其中分层、命名和最小覆盖清单执行。
