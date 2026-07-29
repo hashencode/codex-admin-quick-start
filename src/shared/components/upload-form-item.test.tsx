@@ -5,6 +5,35 @@ import { normalizeUploadUrl, UploadFormItem, type UploadFormItemValue } from './
 
 void React
 
+rstest.mock('compressorjs', () => ({
+  default: class CompressorMock {
+    constructor(
+      file: File,
+      options?: {
+        success?: (result: File | Blob) => void
+        error?: (error: Error) => void
+      }
+    ) {
+      if (file.name === 'compression-fails.png') {
+        options?.error?.(new Error('compression failed'))
+        return
+      }
+      if (file.name === 'animated.gif') {
+        throw new Error('GIF should bypass compression')
+      }
+      if (file.name === 'converted-image.png') {
+        options?.success?.(new Blob(['x'], { type: 'image/jpeg' }))
+        return
+      }
+      if (file.name === 'still-large.png') {
+        options?.success?.(new Blob(['01234567890123456789'], { type: 'image/png' }))
+        return
+      }
+      options?.success?.(file)
+    }
+  },
+}))
+
 if (!window.matchMedia) {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
@@ -44,6 +73,92 @@ const getUploadSelect = (container: HTMLElement) => {
 }
 
 describe('UploadFormItem', () => {
+  it('uses card mode only for image-only accept values and supports explicit overrides', () => {
+    const uploadFile = async () => '/uploads/file'
+    const { container, rerender } = render(
+      <UploadFormItem accept=".jpg,image/png" uploadFile={uploadFile} />
+    )
+
+    expect(container.querySelector('.ax-upload-form-item--card')).toBeTruthy()
+    expect(container.querySelector('.ant-upload-list-picture-card')).toBeTruthy()
+
+    rerender(<UploadFormItem accept=".pdf,.jpg" uploadFile={uploadFile} />)
+    expect(container.querySelector('.ax-upload-form-item--button')).toBeTruthy()
+    expect(screen.getByRole('button', { name: '上传文件' })).toBeTruthy()
+
+    rerender(
+      <UploadFormItem
+        accept=".jpg"
+        displayMode="button"
+        uploadFile={uploadFile}
+      />
+    )
+    expect(container.querySelector('.ax-upload-form-item--button')).toBeTruthy()
+  })
+
+  it('compresses supported images and aligns the filename with the output mime type', async () => {
+    let uploadedFile: File | undefined
+    const { container } = render(
+      <UploadFormItem
+        accept="image/*"
+        uploadFile={async (file) => {
+          uploadedFile = file
+          return '/uploads/converted.jpg'
+        }}
+      />
+    )
+
+    fireEvent.change(getUploadInput(container), {
+      target: {
+        files: [
+          new File(['uncompressed'], 'converted-image.png', {
+            type: 'image/png',
+          }),
+        ],
+      },
+    })
+
+    await waitFor(() => expect(uploadedFile).toBeTruthy())
+    expect(uploadedFile?.name).toBe('converted-image.jpg')
+    expect(uploadedFile?.type).toBe('image/jpeg')
+    expect(uploadedFile?.size).toBe(1)
+  })
+
+  it('bypasses GIF compression and blocks upload on compression failures or oversized results', async () => {
+    const uploadedFiles: File[] = []
+    const { container } = render(
+      <UploadFormItem
+        accept="image/*"
+        fileSizeLimitMB={0.00001}
+        maxCount={3}
+        multiple
+        uploadFile={async (file) => {
+          uploadedFiles.push(file)
+          return `/uploads/${file.name}`
+        }}
+      />
+    )
+    const gif = new File(['x'], 'animated.gif', { type: 'image/gif' })
+
+    fireEvent.change(getUploadInput(container), { target: { files: [gif] } })
+    await waitFor(() => expect(uploadedFiles).toEqual([gif]))
+
+    fireEvent.change(getUploadInput(container), {
+      target: {
+        files: [
+          new File(['x'], 'compression-fails.png', { type: 'image/png' }),
+          new File(['x'], 'still-large.png', { type: 'image/png' }),
+        ],
+      },
+    })
+
+    await act(async () => {
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+    expect(uploadedFiles).toEqual([gif])
+  })
+
   it('normalizes host-only upload urls for preview display', () => {
     expect(normalizeUploadUrl('oss.example.com/license.png')).toBe('https://oss.example.com/license.png')
     expect(normalizeUploadUrl('//oss.example.com/license.png')).toBe('https://oss.example.com/license.png')
@@ -61,7 +176,7 @@ describe('UploadFormItem', () => {
       />
     )
 
-    const previewTrigger = container.querySelector('.ant-upload-list-item-thumbnail')
+    const previewTrigger = container.querySelector('.ant-upload-list-item-name')
     expect(previewTrigger).toBeTruthy()
     fireEvent.click(previewTrigger as HTMLElement)
 
@@ -70,7 +185,7 @@ describe('UploadFormItem', () => {
     openSpy.mockRestore()
   })
 
-  it('renders tooltip with upload spacing and no nested button', () => {
+  it('renders tooltip with upload spacing in button mode', () => {
     const tooltip = '请上传格式为jpg、jpeg、png格式，大小不超过10MB的文件'
     const { container } = render(
       <UploadFormItem tooltip={tooltip} uploadFile={async () => 'https://oss.example.com/license.png'} />
@@ -80,7 +195,7 @@ describe('UploadFormItem', () => {
     expect(hint.className.split(/\s+/)).toContain('mt-2')
     expect(hint.className.split(/\s+/)).toContain('text-description')
     expect(container.querySelector('.ax-upload-form-item')?.nextElementSibling).toBe(hint)
-    expect(container.querySelector('.ax-upload-form-item button')).toBeNull()
+    expect(screen.getByRole('button', { name: '上传文件' })).toBeTruthy()
   })
 
   it('writes uploaded url when upload succeeds', async () => {

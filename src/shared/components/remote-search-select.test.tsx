@@ -331,4 +331,73 @@ describe('RemoteSearchSelect', () => {
     fireEvent.click(await screen.findByText('字符串选项'))
     expect(changes).toEqual(['string-id'])
   })
+
+  it('supports multiple selection with array-valued change callbacks', async () => {
+    const changes: number[][] = []
+    render(
+      <RemoteSearchSelect
+        open
+        mode="multiple"
+        defaultOptions={[
+          { label: '选项一', value: 1 },
+          { label: '选项二', value: 2 },
+        ]}
+        fetchOptions={async () => []}
+        loadOnMount={false}
+        onChange={(values) => changes.push(values)}
+      />
+    )
+
+    fireEvent.click(await screen.findByText('选项一'))
+    fireEvent.click(await screen.findByText('选项二'))
+    expect(changes.at(-1)).toEqual([1, 2])
+  })
+
+  it('loads on first open, composes open changes, and keeps default options', async () => {
+    const openChanges: boolean[] = []
+    const fetchCalls: string[] = []
+    const { rerender } = render(
+      <RemoteSearchSelect
+        defaultOptions={[{ label: '已选默认项', value: 99 }]}
+        fetchOptions={async (keyword) => {
+          fetchCalls.push(keyword)
+          return [{ label: '远程首屏项', value: 1 }]
+        }}
+        loadOnMount={false}
+        loadOnOpen
+        onOpenChange={(open) => openChanges.push(open)}
+      />
+    )
+
+    fireEvent.mouseDown(screen.getByRole('combobox'))
+    expect(await screen.findByText('远程首屏项')).toBeTruthy()
+    expect(screen.getByText('已选默认项')).toBeTruthy()
+    expect(fetchCalls).toEqual([''])
+    expect(openChanges).toContain(true)
+
+    rerender(
+      <RemoteSearchSelect
+        open
+        defaultOptions={[{ label: '更新后的默认项', value: 100 }]}
+        fetchOptions={async () => []}
+        loadOnMount={false}
+      />
+    )
+    expect(await screen.findByText('更新后的默认项')).toBeTruthy()
+  })
+
+  it('renders custom empty content and composes external loading state', async () => {
+    const { container } = render(
+      <RemoteSearchSelect
+        open
+        emptyContent={<button type="button">创建选项</button>}
+        fetchOptions={async () => []}
+        loadOnMount={false}
+        loading
+      />
+    )
+
+    expect(await screen.findByRole('button', { name: '创建选项' })).toBeTruthy()
+    expect(container.querySelector('.ant-select-loading')).toBeTruthy()
+  })
 })

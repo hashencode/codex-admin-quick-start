@@ -1,5 +1,5 @@
 version: 1
-updatedAt: "2026-07-28"
+updatedAt: "2026-07-29"
 project: codex-admin-quick-start
 
 pageModules:
@@ -171,8 +171,9 @@ componentCatalog:
     type: form-field
     sharedCapability: remote-search-select
     responsibilities:
-      - 支持远程搜索、分页加载、默认选项回填
-      - 选项值支持 string 或 number
+      - 支持远程搜索、分页加载、按首次打开加载、默认选项合并和自定义空态
+      - 选项值支持 string 或 number，并为 single、multiple、tags 提供匹配的 onChange 类型
+      - 合并内部与外部 loading 状态
       - 隔离过期请求，组合外部事件，并提供可聚焦的失败重试入口
     useWhen:
       - 字段需要按关键字远程检索候选项
@@ -208,8 +209,11 @@ componentCatalog:
     sharedCapability: upload-concurrency
     responsibilities:
       - 渲染表单字段型上传控件
+      - 根据 accept 自动选择卡片或按钮展示，并允许显式覆盖
+      - JPEG、PNG、WebP 默认压缩，GIF 绕过；压缩后统一文件 MIME、扩展名和大小校验
       - 统一上传文件列表、FilePreview 预览、删除、大小限制与 readonly 禁用
       - 通过业务 adapter 注入 uploadFile，避免在通用组件中硬编码接口路径
+      - 组合调用方 beforeUpload 校验，失败或压缩后超限时不发起请求
       - 通过 tooltip 渲染上传说明，保持上传卡片与提示文本的固定间距和样式
       - 原子合并并发上传结果，忽略已删除文件的迟到响应和被父级值替换的上传任务
     useWhen:

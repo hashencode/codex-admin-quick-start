@@ -6,6 +6,13 @@ void React
 
 export type RemoteSearchSelectValue = string | number
 
+type RemoteSearchSelectMode = 'multiple' | 'tags' | undefined
+
+type RemoteSearchSelectedValue<
+  TValue extends RemoteSearchSelectValue,
+  TMode extends RemoteSearchSelectMode,
+> = TMode extends 'multiple' | 'tags' ? TValue[] : TValue
+
 export type RemoteSearchSelectOption<
   TRaw = unknown,
   TValue extends RemoteSearchSelectValue = RemoteSearchSelectValue,
@@ -18,14 +25,21 @@ export type RemoteSearchSelectOption<
 export type RemoteSearchSelectProps<
   TRaw = unknown,
   TValue extends RemoteSearchSelectValue = RemoteSearchSelectValue,
-> = Omit<SelectProps<TValue>, 'options' | 'filterOption' | 'onSearch' | 'notFoundContent'> & {
+  TMode extends RemoteSearchSelectMode = undefined,
+> = Omit<
+  SelectProps<RemoteSearchSelectedValue<TValue, TMode>, RemoteSearchSelectOption<TRaw, TValue>>,
+  'options' | 'filterOption' | 'onSearch' | 'notFoundContent' | 'mode'
+> & {
   defaultOptions?: RemoteSearchSelectOption<TRaw, TValue>[]
+  emptyContent?: React.ReactNode
   fetchOptions: (
     keyword: string,
     current?: number
   ) => Promise<RemoteSearchSelectOption<TRaw, TValue>[]>
   enablePagination?: boolean
   loadOnMount?: boolean
+  loadOnOpen?: boolean
+  mode?: TMode
   onFetchError?: (error: unknown) => void
 }
 
@@ -52,19 +66,25 @@ const uniqueByValue = <TRaw, TValue extends RemoteSearchSelectValue>(
 export const RemoteSearchSelect = <
   TRaw = unknown,
   TValue extends RemoteSearchSelectValue = RemoteSearchSelectValue,
+  TMode extends RemoteSearchSelectMode = undefined,
 >({
   defaultOptions,
+  emptyContent,
   enablePagination = true,
   fetchOptions,
   loadOnMount = true,
+  loadOnOpen = false,
+  loading: externalLoading,
+  mode,
   onChange,
   onClear,
   onFetchError,
+  onOpenChange,
   onPopupScroll,
   allowClear = true,
   showSearch,
   ...props
-}: RemoteSearchSelectProps<TRaw, TValue>) => {
+}: RemoteSearchSelectProps<TRaw, TValue, TMode>) => {
   const [options, setOptions] = useState<RemoteSearchSelectOption<TRaw, TValue>[]>(
     defaultOptions ?? []
   )
@@ -77,17 +97,24 @@ export const RemoteSearchSelect = <
   const loadingRef = useRef(false)
   const hasMore = useRef(true)
   const retryRequest = useRef<RetryRequest | undefined>(undefined)
+  const hasRequested = useRef(false)
   const searchTimer = useRef<number | undefined>(undefined)
   const fetchOptionsRef = useRef(fetchOptions)
   const onFetchErrorRef = useRef(onFetchError)
+  const defaultOptionsRef = useRef(defaultOptions ?? [])
 
-  fetchOptionsRef.current = fetchOptions
-  onFetchErrorRef.current = onFetchError
+  useEffect(() => {
+    fetchOptionsRef.current = fetchOptions
+    onFetchErrorRef.current = onFetchError
+    defaultOptionsRef.current = defaultOptions ?? []
+  }, [defaultOptions, fetchOptions, onFetchError])
 
   const mergeOptions = useCallback(
     (nextOptions: RemoteSearchSelectOption<TRaw, TValue>[], replace = false) => {
       setOptions((current) => {
-        const merged = uniqueByValue(replace ? nextOptions : [...current, ...nextOptions])
+        const merged = uniqueByValue(
+          replace ? [...defaultOptionsRef.current, ...nextOptions] : [...current, ...nextOptions]
+        )
         return merged.length === current.length && merged.every((item, index) => item === current[index])
           ? current
           : merged
@@ -104,6 +131,7 @@ export const RemoteSearchSelect = <
 
       const requestId = activeRequestId.current + 1
       activeRequestId.current = requestId
+      hasRequested.current = true
       loadingRef.current = true
       retryRequest.current = undefined
       setLoading(true)
@@ -142,7 +170,7 @@ export const RemoteSearchSelect = <
 
     const timer = window.setTimeout(() => {
       if (mounted.current) {
-        mergeOptions(defaultOptions, true)
+        mergeOptions(defaultOptions)
       }
     }, 0)
     return () => window.clearTimeout(timer)
@@ -212,6 +240,20 @@ export const RemoteSearchSelect = <
     void loadPage(retry.keyword, retry.page, retry.replace)
   }, [loadPage])
 
+  const handleChange = useCallback<
+    NonNullable<
+      SelectProps<
+        RemoteSearchSelectedValue<TValue, TMode>,
+        RemoteSearchSelectOption<TRaw, TValue>
+      >['onChange']
+    >
+  >(
+    (nextValue, option) => {
+      onChange?.(nextValue, option)
+    },
+    [onChange]
+  )
+
   const handlePopupScroll = useCallback(
     (event: React.UIEvent<HTMLDivElement>) => {
       onPopupScroll?.(event)
@@ -236,6 +278,24 @@ export const RemoteSearchSelect = <
     [enablePagination, loadPage, onPopupScroll]
   )
 
+  const handleOpenChange = useCallback(
+    (open: boolean) => {
+      onOpenChange?.(open)
+      if (
+        open &&
+        loadOnOpen &&
+        (!hasRequested.current || loadError) &&
+        !loadingRef.current
+      ) {
+        currentKeyword.current = ''
+        currentPage.current = DEFAULT_PAGE
+        hasMore.current = true
+        void loadPage('', DEFAULT_PAGE, true)
+      }
+    },
+    [loadError, loadOnOpen, loadPage, onOpenChange]
+  )
+
   const notFoundContent = loading ? (
     <Spin size="small" aria-label="正在加载选项" />
   ) : loadError ? (
@@ -245,11 +305,14 @@ export const RemoteSearchSelect = <
       </Button>
     </Empty>
   ) : (
-    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+    (emptyContent ?? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />)
   )
 
   const externalOnSearch = typeof showSearch === 'object' ? showSearch.onSearch : undefined
-  const resolvedShowSearch: SelectProps<TValue>['showSearch'] =
+  const resolvedShowSearch: SelectProps<
+    RemoteSearchSelectedValue<TValue, TMode>,
+    RemoteSearchSelectOption<TRaw, TValue>
+  >['showSearch'] =
     showSearch === false
       ? false
       : {
@@ -263,13 +326,16 @@ export const RemoteSearchSelect = <
         }
 
   return (
-    <Select<TValue>
+    <Select<RemoteSearchSelectedValue<TValue, TMode>, RemoteSearchSelectOption<TRaw, TValue>>
       {...props}
       allowClear={allowClear}
+      loading={loading || externalLoading}
+      mode={mode}
       showSearch={resolvedShowSearch}
       notFoundContent={notFoundContent}
       onClear={handleClear}
-      onChange={onChange}
+      onChange={handleChange}
+      onOpenChange={handleOpenChange}
       onPopupScroll={handlePopupScroll}
       options={options}
     />
