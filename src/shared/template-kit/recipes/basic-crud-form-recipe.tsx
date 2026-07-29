@@ -9,6 +9,7 @@ import {
 } from '../form/form-content-width'
 import type { BasicCrudFormSpec } from '../specs/basic-crud-form-spec'
 import { TemplateFormStateGate } from '../form/template-form-state-gate'
+import { FORM_ERROR_SCROLL_OPTIONS } from '../form/form-validation-scroll'
 
 void React
 
@@ -62,6 +63,7 @@ export const BasicCrudFormRecipe = <TValues extends object>({
             className="space-y-4"
             disabled={spec.isReadonly || spec.saveLoading}
             onFinish={spec.onSubmit}
+            scrollToFirstError={FORM_ERROR_SCROLL_OPTIONS}
           >
             {sections.map((section) => (
               <Card
@@ -84,6 +86,7 @@ export const BasicCrudFormRecipe = <TValues extends object>({
               className={`${FORM_CONTENT_ALIGN_CLASS_NAME} mt-2 ${resolveFormContentWidthClassName(spec)}`}
               disabled={spec.isReadonly || spec.saveLoading}
               onFinish={spec.onSubmit}
+              scrollToFirstError={FORM_ERROR_SCROLL_OPTIONS}
             >
               {spec.renderFields?.()}
               {spec.renderAfterForm ?? null}

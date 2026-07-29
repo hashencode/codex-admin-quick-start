@@ -13,7 +13,11 @@ import {
 } from 'antd'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { StepFormRecipe, type StepFormSpec } from '../../../shared/template-kit/form'
+import {
+  StepFormRecipe,
+  type StepFormSpec,
+  validateFieldsWithScroll,
+} from '../../../shared/template-kit/form'
 import { stepFormInitialValues, stepFormPayAccountOptions } from '../../../infrastructure/msw/handlers/form'
 
 type StepValues = {
@@ -48,14 +52,20 @@ export const StepFormPage = () => {
 
   const goNext = async () => {
     if (current === 0) {
-      const values = await form.validateFields(['payAccount', 'receiverMode', 'receiverAccount', 'receiverName', 'amount'])
+      const values = await validateFieldsWithScroll(form, [
+        'payAccount',
+        'receiverMode',
+        'receiverAccount',
+        'receiverName',
+        'amount',
+      ])
       setStepData((prev) => ({ ...prev, ...values }))
       setCurrent(1)
       return
     }
 
     if (current === 1) {
-      await form.validateFields(['password'])
+      await validateFieldsWithScroll(form, ['password'])
       setCurrent(2)
     }
   }

@@ -200,4 +200,34 @@ describe('BasicCrudFormRecipe', () => {
     fireEvent.click(await screen.findByRole('button', { name: /确\s*认/ }))
     expect(resetCount).toBe(1)
   })
+
+  it('focuses the first invalid field when submit validation fails', async () => {
+    const Demo = () => {
+      const [form] = Form.useForm<DemoValues>()
+      const spec: BasicCrudFormSpec<DemoValues> = {
+        ...createBaseSpec(form),
+        initialValues: { name: '' },
+        renderFields: () => (
+          <Form.Item label="名称" name="name" rules={[{ required: true, message: '请输入名称' }]}>
+            <Input placeholder="请输入名称" />
+          </Form.Item>
+        ),
+      }
+
+      return <BasicCrudFormRecipe spec={spec} />
+    }
+
+    render(
+      <MemoryRouter>
+        <Demo />
+      </MemoryRouter>
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /保\s*存/ }))
+
+    expect(await screen.findByText('请输入名称')).toBeTruthy()
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByPlaceholderText('请输入名称'))
+    })
+  })
 })
