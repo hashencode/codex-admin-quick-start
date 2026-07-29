@@ -1,5 +1,10 @@
 import axios, { AxiosError } from 'axios'
 
+const NO_REQUEST_TIMEOUT_MS = 0
+
+export const EXPORT_REQUEST_TIMEOUT_MS = NO_REQUEST_TIMEOUT_MS
+export const UPLOAD_REQUEST_TIMEOUT_MS = NO_REQUEST_TIMEOUT_MS
+
 export type ApiErrorCode =
   | 'QUERY_TIMEOUT'
   | 'QUERY_SERVER_ERROR'
@@ -70,7 +75,15 @@ export const normalizeApiError = (error: unknown): ApiError => {
 export const apiClient = axios.create({
   // Prefer env-driven API base; fallback to same-origin.
   baseURL: resolveApiBaseUrl(import.meta.env.PUBLIC_API_BASE),
-  timeout: 5000,
+  timeout: 30_000,
+})
+
+apiClient.interceptors.request.use((config) => {
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+    config.timeout = UPLOAD_REQUEST_TIMEOUT_MS
+  }
+
+  return config
 })
 
 apiClient.interceptors.response.use(

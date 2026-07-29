@@ -1,6 +1,49 @@
 import { describe, expect, it } from '@rstest/core'
 import { AxiosError, AxiosHeaders, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
-import { normalizeApiError, resolveApiBaseUrl, type ApiErrorCode } from './api-client'
+import {
+  apiClient,
+  EXPORT_REQUEST_TIMEOUT_MS,
+  normalizeApiError,
+  resolveApiBaseUrl,
+  UPLOAD_REQUEST_TIMEOUT_MS,
+  type ApiErrorCode,
+} from './api-client'
+
+describe('request timeout policy', () => {
+  it('uses 30 seconds for regular requests and no timeout for exports', () => {
+    expect(apiClient.defaults.timeout).toBe(30_000)
+    expect(EXPORT_REQUEST_TIMEOUT_MS).toBe(0)
+    expect(UPLOAD_REQUEST_TIMEOUT_MS).toBe(0)
+  })
+
+  it('uses no timeout for FormData uploads without changing regular requests', async () => {
+    const createAdapter = () => async (config: InternalAxiosRequestConfig) => ({
+      data: null,
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+      config,
+    })
+    const formData = new FormData()
+    formData.append('file', new File(['content'], 'example.txt'))
+
+    const uploadResponse = await apiClient.request({
+      url: '/upload',
+      method: 'POST',
+      data: formData,
+      adapter: createAdapter(),
+    })
+    const regularResponse = await apiClient.request({
+      url: '/save',
+      method: 'POST',
+      data: { name: 'example' },
+      adapter: createAdapter(),
+    })
+
+    expect(uploadResponse.config.timeout).toBe(0)
+    expect(regularResponse.config.timeout).toBe(30_000)
+  })
+})
 
 type ErrorBody = {
   message?: string
