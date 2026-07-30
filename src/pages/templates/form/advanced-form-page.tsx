@@ -23,6 +23,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PageHeaderWithBack } from '../../../shared/components/form-page-header'
 import { SortActionGroup } from '../../../shared/components/sort-action-group'
+import { FORM_ERROR_SCROLL_OPTIONS } from '../../../shared/template-kit/form'
 
 type MemberItem = {
   key: string
@@ -91,6 +92,7 @@ export const AdvancedFormPage = () => {
       form={form}
       layout="vertical"
       requiredMark={false}
+      scrollToFirstError={FORM_ERROR_SCROLL_OPTIONS}
       initialValues={{
         members: initialMembers,
       }}

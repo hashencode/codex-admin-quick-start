@@ -6,11 +6,18 @@ export const FORM_ERROR_SCROLL_OPTIONS = {
   focus: true,
 } as const
 
-type FormValidationError<TValues extends object> = {
+type ScrollableFormValidationError<TValues extends object> = {
   errorFields?: Array<{
     name?: Parameters<FormInstance<TValues>['scrollToField']>[0]
   }>
 }
+
+type FormValidationError = {
+  errorFields: unknown
+}
+
+export const isFormValidationError = (error: unknown): error is FormValidationError =>
+  error !== null && typeof error === 'object' && 'errorFields' in error
 
 export const validateFieldsWithScroll = async <TValues extends object>(
   form: FormInstance<TValues>,
@@ -19,7 +26,7 @@ export const validateFieldsWithScroll = async <TValues extends object>(
   try {
     return await form.validateFields(...args)
   } catch (error) {
-    const firstErrorName = (error as FormValidationError<TValues>).errorFields?.[0]?.name
+    const firstErrorName = (error as ScrollableFormValidationError<TValues>).errorFields?.[0]?.name
 
     if (firstErrorName) {
       form.scrollToField(firstErrorName, FORM_ERROR_SCROLL_OPTIONS)

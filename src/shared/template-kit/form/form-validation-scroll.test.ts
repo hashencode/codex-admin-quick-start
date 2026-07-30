@@ -1,6 +1,10 @@
 import { describe, expect, it, rs } from '@rstest/core'
 import type { FormInstance } from 'antd'
-import { FORM_ERROR_SCROLL_OPTIONS, validateFieldsWithScroll } from './form-validation-scroll'
+import {
+  FORM_ERROR_SCROLL_OPTIONS,
+  isFormValidationError,
+  validateFieldsWithScroll,
+} from './form-validation-scroll'
 
 type DemoValues = {
   name: string
@@ -33,5 +37,16 @@ describe('validateFieldsWithScroll', () => {
 
     await expect(validateFieldsWithScroll(form)).rejects.toBe(error)
     expect(scrollToField).toHaveBeenCalledWith(['institutionIdList'], FORM_ERROR_SCROLL_OPTIONS)
+  })
+})
+
+describe('isFormValidationError', () => {
+  it('recognizes Ant Design validation errors by structure', () => {
+    expect(isFormValidationError({ errorFields: [] })).toBe(true)
+  })
+
+  it('does not classify request or runtime errors as form validation errors', () => {
+    expect(isFormValidationError(new Error('请求失败'))).toBe(false)
+    expect(isFormValidationError(null)).toBe(false)
   })
 })

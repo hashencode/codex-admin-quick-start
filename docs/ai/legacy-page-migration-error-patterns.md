@@ -109,3 +109,13 @@
 - 旧页 `validateField(nameList)` 后若提交完整 `formData`，新页应先执行局部校验，再读取完整 form store 组装 payload。
 - 禁止直接把 `validateFields(nameList)` / `validateFieldsWithScroll(form, nameList)` 的返回值当完整 payload，除非接口合同明确是局部 patch。
 - 补充请求 payload 全字段精确断言，并覆盖局部校验失败时不发送请求。
+
+## 13. 表单校验失败被误报为请求失败
+
+症状：必填项为空时字段已标红，但页面同时提示“请求失败，请稍后重试”“审核提交失败”等网络或接口异常；长表单也没有滚动到错误位置。
+
+处理：
+- `validateFields()` 的拒绝值是包含 `errorFields` 的普通对象，禁止依赖 `instanceof Error` 或字段文案关键词识别。
+- 校验和请求共用 `try/catch` 时，先用 `isFormValidationError(error)` 分流并结束当前提交，其余异常才进入请求失败处理。
+- 全页面手动校验统一复用 `validateFieldsWithScroll`；标准 submit 使用 `scrollToFirstError={FORM_ERROR_SCROLL_OPTIONS}`。
+- 回归测试同时断言校验失败不调用写接口、不显示请求失败提示；长表单还要断言首个错误字段获得定位或焦点。

@@ -42,3 +42,4 @@
 - 2026-07-17: Rsbuild 配置中手动调用 `loadEnv` 时必须传入 `defineConfig` 回调提供的 `envMode`，否则 `--env-mode test/production` 与资源前缀读取的环境文件可能不一致。
 - 2026-07-17: `ReactNode` 已传入不代表最终有可见内容（空 Fragment、权限包装组件都可能渲染为空）；依赖“是否可见”决定 Divider 等布局时，应由调用方提供显式可见性信号，并在类型层把节点与信号绑定。 #promote
 - 2026-07-28: AntD 的 `scrollToFirstError` 只覆盖 Form 标准 submit 失败流程；页面直接调用 `form.validateFields()` 会绕过该行为。全页面长表单的手动校验必须复用 `validateFieldsWithScroll`，`BasicCrudFormRecipe` 标准提交则无需重复处理。 #promote
+- 2026-07-29: AntD `validateFields()` 的拒绝值不保证是 `Error`；手动校验与 API 请求共用 `try/catch` 时必须用 `isFormValidationError` 按 `errorFields` 结构分流，校验失败直接结束提交，避免误报请求失败。 #promote

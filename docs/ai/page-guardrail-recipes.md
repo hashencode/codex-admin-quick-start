@@ -74,6 +74,28 @@
 - 自定义操作栏、分字段保存等流程若直接调用 `form.validateFields()`，必须改用 `validateFieldsWithScroll(form, ...fields)`，避免绕过 Form 的 `onFinishFailed / scrollToFirstError`
 - 短表单、Modal 或局部表单不默认强制滚动；确有长内容和滚动容器时再显式复用共享工具
 
+校验错误与请求错误分流：
+- AntD 的 `validateFields()` 校验失败值是包含 `errorFields` 的普通对象，不保证满足 `instanceof Error`
+- 手动校验与 API 请求共用一个 `try/catch` 时，必须先用 `isFormValidationError(error)` 识别校验错误并结束当前提交；只有其余异常才能进入请求错误归一化和失败反馈
+- 禁止通过 `error.message` 中是否包含 `required`、`请选择`、`请输入` 等文案判断校验错误
+- 保存回归测试至少覆盖：校验失败不调用写接口、不显示请求失败提示；全页面长表单还要验证首个错误字段获得定位或焦点
+
+页面级最小处理形态：
+
+```ts
+try {
+  await validateFieldsWithScroll(form)
+  await saveForm(form.getFieldsValue(true))
+} catch (error) {
+  if (isFormValidationError(error)) {
+    return
+  }
+
+  const normalizedError = normalizeApiError(error)
+  void message.error(normalizedError.message)
+}
+```
+
 内容宽度：
 - 默认不传 `contentWidthPreset`，等同 `compact` 窄栏单列基线，最大宽度 800px
 - 富文本不单独触发 `wide`；单 Card 内容命中单行表单项超过 3 个的动态表单、多层级动态表单、或列数大于等于 4 个的列表时，才可显式声明 `wide`，最大宽度 1200px

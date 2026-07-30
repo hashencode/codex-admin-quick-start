@@ -14,6 +14,7 @@ import {
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
+  isFormValidationError,
   StepFormRecipe,
   type StepFormSpec,
   validateFieldsWithScroll,
@@ -85,6 +86,10 @@ export const StepFormPage = () => {
       setSubmitting(true)
       try {
         await goNext()
+      } catch (error) {
+        if (!isFormValidationError(error)) {
+          throw error
+        }
       } finally {
         setSubmitting(false)
       }
