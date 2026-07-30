@@ -18,7 +18,6 @@
 | 高级表单页 | `src/pages/templates/form/advanced-form-page.tsx` | `business override` | 明确保留特例 |
 | 默认详情展示 | 优先复用 `readonly` 表单 | `BasicCrudFormRecipe` readonly | 推荐默认路径 |
 | 特殊详情页 | `src/pages/templates/profile/basic-profile-page.tsx` | `business override` 或后续 `ProfileRecipe` | 暂不抽象 |
-| 自定义/业务 override 一级页 | `src/pages/templates/list/list-prompt-generator-page.tsx` | `CustomPageRecipe` | 已接入页头壳 |
 | 结果页 | `src/pages/templates/dashboard/result-*.tsx` | 页面级模板直接复用 | 暂不 recipe 化 |
 | 异常页 | `src/pages/templates/exception/*.tsx` | 页面级模板直接复用 | 暂不 recipe 化 |
 | 仪表盘/分析页 | `src/pages/templates/dashboard/analysis-page.tsx` | `business override` | 暂不 recipe 化 |
@@ -53,9 +52,6 @@
 - 页面挂在一级路由下，但不符合标准列表、基础表单或分步表单
 - 页面需要内容区主标题，并且标题应默认跟随 route `title`
 - 页面内容布局需要业务自定义，但页头、外层间距和标题来源应统一
-
-参考页面：
-- `src/pages/templates/list/list-prompt-generator-page.tsx`
 
 优先复用：
 - `src/shared/template-kit/recipes/custom-page-recipe.tsx`
