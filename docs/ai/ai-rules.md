@@ -16,7 +16,7 @@
 7. `src/infrastructure/auth/permissions.ts`
 
 ## 3. Engineering Constraints
-- 路由、菜单、权限都走已有 route contract。
+- 路由、菜单与页面级权限消费走已有 route contract；具体 `PermissionKey`、角色映射和按钮权限必须来自当前业务权威。`src/infrastructure/auth/permissions.ts` 中的内置矩阵仅用于模板演示，不得视为业务授权事实。
 - 新页面先复用 `src/pages/templates/*` 与 `src/shared/template-kit/*`。
 - 若需求是“从其他项目迁移页面”，优先阅读 `docs/ai/form-migration-rules.md` 或 `docs/ai/list-migration-rules.md`，先做旧新对照清单，再决定是否接入 recipe。
 - 标准列表筛选模板必须优先支持字段：`input`、`select`、`date`、`date-range`；可搜索下拉优先通过 `selectProps.showSearch/filterOption/onSearch` 表达。
@@ -29,6 +29,7 @@
 - 列表查询默认行为为：筛选项变更不自动触发请求，请求仅在点击“查询”后发送，`重置` 除外。
 - 标准列表控制区固定为：筛选动作“搜索设置 → 重置 → 查询”，内容区动作“可见业务动作 → 条件分隔线 → 刷新 → 密度 → 列设置”；刷新按钮必须显示图标和“刷新”文本，分隔线只在前方存在最终可见业务动作时显示。
 - 表单模式必须遵守 `add / modify / readonly`（见 `src/routes/form-route-contract.ts`）。
+- 表单模式的 `read / write` 权限键必须由页面通过 `FormPermissionContract` 显式传入；共享 Hook/Recipe 禁止写死 `form.read / form.write` 等模板示例权限。
 - 表单类型必须按 `docs/ai/page-recipes.yaml#formTemplateDecisionMatrix` 判别，禁止拍脑袋选型；除非用户主动要求复杂表单或多步骤表单，否则一律使用普通三态表单（`BasicCrudFormRecipe`）。
 - 模块标题、多 Card、字段数量偏多、远程下拉、上传字段、富文本或普通字段分组都不构成脱离普通表单的理由；若实现者判断必须升级为复杂/多步骤表单，必须先在计划里说明原因并等待用户确认。
 - 默认不新建详情页，优先复用表单 `readonly` 模式；独立详情页需满足特例条件。

@@ -395,6 +395,7 @@ componentCatalog:
     type: auth-guard
     responsibilities:
       - 基于 PermissionKey 控制可见性
+      - 只承载前端体验守卫，不替代后端授权校验
     useWhen:
       - 新增页面或按钮涉及权限控制
     avoidWhen:
@@ -436,6 +437,6 @@ crossCuttingRules:
   - 列表页优先走 useTemplateListController + TemplateListContent 组合
   - 标准查询列表页分页必须复用 useStandardPagination，禁止散装分页状态实现
   - 表单页优先走 form-route-contract + TemplateFormStateGate 组合
-  - 权限必须走 PermissionKey，不允许硬编码角色分支
+  - 权限消费必须走 PermissionKey，不允许硬编码角色分支；具体权限键与角色映射由业务权威提供，脚手架内置矩阵仅用于模板演示
   - 页面设计先拆模块（筛选区/内容区/反馈区/权限区），再映射组件
   - 静态 OSS 模板/文件链接若使用前端 blob 下载工具包装下载，必须把原始静态链接作为 fallbackUrl；后端同源 blob 下载接口不适用此规则

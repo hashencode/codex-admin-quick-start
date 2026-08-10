@@ -31,7 +31,7 @@ A reusable admin template built with React, TypeScript, Ant Design v6, Tailwind 
 
 - `src/routes` - route config, router builder, and provider
 - `src/routes/form-route-contract.ts` - form route mode contract utilities
-- `src/infrastructure/auth` - role and permission sandbox
+- `src/infrastructure/auth` - replaceable role and permission sandbox for template examples
 - `src/infrastructure/http` - shared HTTP client and error normalization
 - `src/infrastructure/msw` - dev-only MSW bootstrap and handlers (`/dev` routes only)
 - `src/pages/home/*` - public pages
@@ -46,6 +46,7 @@ A reusable admin template built with React, TypeScript, Ant Design v6, Tailwind 
 
 - No Ant Design Pro is used.
 - Routing, permissions, and menu are driven by typed route contracts.
+- The built-in roles and permission matrix are template examples, not business authorization truth. A consuming project must provide permission keys, role mappings, and button rules from its authoritative business contract; frontend guards do not replace server-side authorization.
 - Theme mode supports `light` / `dark` / `system`; avoid hardcoded light-only background colors in new UI code.
 - Form upload fields should reuse `UploadFormItem`; keep API paths, headers, and response parsing inside a business adapter. Upload help text belongs in `tooltip`, not Ant Design `Form.Item extra`, so spacing stays consistent with the upload card.
 

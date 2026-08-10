@@ -5,11 +5,13 @@ import {
   parseFormModeParams,
   type ParsedFormMode,
 } from '../../../routes/form-route-contract'
+import type { FormPermissionContract } from '../contracts/page-permission-contract'
 import type { Role } from '../../types/roles'
 
 type UseFormModeAccessOptions = {
   searchParams: URLSearchParams
   role: Role
+  permissions: FormPermissionContract
 }
 
 type FormModeAccessResult = {
@@ -22,6 +24,7 @@ type FormModeAccessResult = {
 export const useFormModeAccess = ({
   searchParams,
   role,
+  permissions,
 }: UseFormModeAccessOptions): FormModeAccessResult => {
   const parsedMode = useMemo(() => parseFormModeParams(searchParams), [searchParams])
   const modeView = useMemo(
@@ -34,12 +37,9 @@ export const useFormModeAccess = ({
       return false
     }
 
-    if (parsedMode.mode === 'readonly') {
-      return !hasPermission(role, 'form.read')
-    }
-
-    return !hasPermission(role, 'form.write')
-  }, [parsedMode, role])
+    const requiredPermission = parsedMode.mode === 'readonly' ? permissions.read : permissions.write
+    return !hasPermission(role, requiredPermission)
+  }, [parsedMode, permissions, role])
 
   return {
     parsedMode,

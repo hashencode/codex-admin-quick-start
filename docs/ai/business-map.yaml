@@ -1,5 +1,5 @@
 version: 1
-updatedAt: "2026-04-16"
+updatedAt: "2026-08-10"
 project: codex-admin-quick-start
 goal: >
   给 AI 一份业务到页面与组件的路由图，确保新需求先映射业务，再选页面模板，再组装组件。
@@ -130,6 +130,8 @@ businessDomains:
 
 globalConstraints:
   permissionsSource: src/infrastructure/auth/permissions.ts
+  permissionsSourceRole: template-sandbox
+  businessPermissionsAuthority: consuming-project
   routesSource: src/routes/routes.config.ts
   shellLayout: src/shared/layout/app-shell.tsx
   themeContext: src/shared/contexts/theme-context.tsx

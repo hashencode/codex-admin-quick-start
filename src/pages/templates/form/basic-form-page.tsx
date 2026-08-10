@@ -16,6 +16,7 @@ import { useSearchParams } from 'react-router-dom'
 import { normalizeApiError, type ApiError } from '../../../infrastructure/http/api-client'
 import { useAuth } from '../../../infrastructure/auth/use-auth'
 import { LIST_REFRESH_CHANNEL, LIST_REFRESH_EVENT } from '../../../shared/constants/list-refresh-channel'
+import type { FormPermissionContract } from '../../../shared/template-kit/contracts/page-permission-contract'
 import { BasicCrudFormRecipe, useTemplateFormController, type BasicCrudFormSpec } from '../../../shared/template-kit/form'
 import {
   goBackOrCloseWindow,
@@ -26,6 +27,11 @@ import { createForm, fetchFormDetail, type FormEntity, type FormPayload, updateF
 
 const { RangePicker } = DatePicker
 void React
+
+const BASIC_FORM_PERMISSIONS = {
+  read: 'form.read',
+  write: 'form.write',
+} satisfies FormPermissionContract
 
 type BasicFormValues = {
   title: string
@@ -83,6 +89,7 @@ export const BasicFormPage = () => {
   const { parsedMode, modeView, isReadonly, permissionDenied } = useFormModeAccess({
     searchParams,
     role,
+    permissions: BASIC_FORM_PERMISSIONS,
   })
   const {
     detailLoading,
