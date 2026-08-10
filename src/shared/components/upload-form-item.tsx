@@ -28,7 +28,7 @@ export type UploadFormItemProps = Omit<
   displayMode?: UploadFormItemDisplayMode
 }
 
-const DEFAULT_ACCEPT = '.pdf,.jpg,.jpeg,.png'
+const DEFAULT_ACCEPT = '.jpg,.jpeg,.png'
 const DEFAULT_FILE_SIZE_LIMIT_MB = 10
 const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.webp']
 const IMAGE_MIME_TYPE_PATTERN = /^image\/(?:\*|[a-z0-9.+-]+)$/i
@@ -132,6 +132,25 @@ const readAcceptTypes = (accept: UploadProps['accept']) => {
     .filter(Boolean) ?? []
 }
 
+const matchesAcceptedType = (file: File, accept: UploadProps['accept']) => {
+  const acceptTypes = readAcceptTypes(accept).map((item) => item.toLowerCase())
+  if (acceptTypes.length === 0) {
+    return true
+  }
+
+  const fileName = file.name.toLowerCase()
+  const mimeType = file.type.toLowerCase()
+  return acceptTypes.some((item) => {
+    if (item.startsWith('.')) {
+      return fileName.endsWith(item)
+    }
+    if (item.endsWith('/*')) {
+      return mimeType.startsWith(item.slice(0, -1))
+    }
+    return mimeType === item
+  })
+}
+
 const isImageOnlyAccept = (accept: UploadProps['accept']) => {
   const acceptTypes = readAcceptTypes(accept).map((item) => item.toLowerCase())
   return acceptTypes.length > 0 &&
@@ -226,12 +245,17 @@ export const UploadFormItem = ({
 }: UploadFormItemProps) => {
   const multipleMode = Boolean(restProps.multiple) || maxCount > 1
   const effectiveDisabled = readonly || disabled
+  const valueUrls = useMemo(
+    () => normalizeValueToUrls(value, multipleMode),
+    [multipleMode, value]
+  )
+  const hasImageValue = valueUrls.some(isImageAsset)
   const resolvedDisplayMode: Exclude<UploadFormItemDisplayMode, 'auto'> =
     displayMode !== 'auto'
       ? displayMode
       : listType
         ? listType === 'picture-card' ? 'card' : 'button'
-        : isImageOnlyAccept(accept) ? 'card' : 'button'
+        : hasImageValue || isImageOnlyAccept(accept) ? 'card' : 'button'
   const resolvedListType =
     displayMode === 'auto' && listType
       ? listType
@@ -239,7 +263,7 @@ export const UploadFormItem = ({
         ? 'picture-card'
         : 'text'
   const [fileList, setFileList] = useState<UploadFile[]>(() =>
-    normalizeValueToUrls(value, multipleMode).map((url) =>
+    valueUrls.map((url) =>
       toUploadFile(url, resolvedDisplayMode === 'card')
     )
   )
@@ -269,7 +293,7 @@ export const UploadFormItem = ({
   }, [])
 
   useEffect(() => {
-    const valueFiles = normalizeValueToUrls(value, multipleMode).map((url) =>
+    const valueFiles = valueUrls.map((url) =>
       toUploadFile(url, resolvedDisplayMode === 'card')
     )
     const pendingFiles = isSameUploadValue(value, lastEmittedValueRef.current, multipleMode)
@@ -280,7 +304,7 @@ export const UploadFormItem = ({
       ...pendingFiles.filter((pendingFile) => !valueFiles.some((item) => item.uid === pendingFile.uid)),
     ].slice(0, maxCount)
     replaceFileList((current) => areUploadFileListsEqual(current, nextFileList) ? current : nextFileList)
-  }, [maxCount, multipleMode, replaceFileList, resolvedDisplayMode, value])
+  }, [maxCount, multipleMode, replaceFileList, resolvedDisplayMode, value, valueUrls])
 
   const emitChange = useCallback(
     (nextFileList: UploadFile[]) => {
@@ -475,16 +499,23 @@ export const UploadFormItem = ({
               if (externalResult === false || externalResult === Upload.LIST_IGNORE) {
                 return externalResult
               }
-              if (externalResult instanceof Blob) {
-                const transformedFile = new File([externalResult], file.name, {
+              if (externalResult instanceof File) {
+                candidateFile = Object.assign(externalResult, { uid: file.uid }) as RcFile
+              } else if (externalResult instanceof Blob) {
+                const transformedBlob = new File([externalResult], file.name, {
                   type: externalResult.type || file.type,
                   lastModified: file.lastModified,
                 })
-                candidateFile = Object.assign(transformedFile, { uid: file.uid }) as RcFile
+                candidateFile = Object.assign(transformedBlob, { uid: file.uid }) as RcFile
               }
             } catch {
               return false
             }
+          }
+          if (!matchesAcceptedType(candidateFile, accept)) {
+            const acceptedTypes = readAcceptTypes(accept).join('、')
+            void message.error(`文件格式不支持，请上传 ${acceptedTypes} 格式的文件。`)
+            return Upload.LIST_IGNORE
           }
           try {
             const nextFile = await compressImage(candidateFile)

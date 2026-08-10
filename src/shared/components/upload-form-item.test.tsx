@@ -1,9 +1,19 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, rstest } from '@rstest/core'
+import { message } from 'antd'
 import React, { useState } from 'react'
-import { normalizeUploadUrl, UploadFormItem, type UploadFormItemValue } from './upload-form-item'
+import {
+  normalizeUploadUrl,
+  UploadFormItem,
+  type UploadFormItemProps,
+  type UploadFormItemValue,
+} from './upload-form-item'
 
 void React
+
+const compressorMock = rstest.hoisted(() => ({
+  files: [] as File[],
+}))
 
 rstest.mock('compressorjs', () => ({
   default: class CompressorMock {
@@ -14,6 +24,7 @@ rstest.mock('compressorjs', () => ({
         error?: (error: Error) => void
       }
     ) {
+      compressorMock.files.push(file)
       if (file.name === 'compression-fails.png') {
         options?.error?.(new Error('compression failed'))
         return
@@ -72,34 +83,141 @@ const getUploadSelect = (container: HTMLElement) => {
   return uploadSelect as HTMLElement
 }
 
+const displayModeScenarios: Array<{
+  label: string
+  props: Omit<UploadFormItemProps, 'uploadFile'>
+  expectedMode: 'button' | 'card'
+}> = [
+  { label: 'mixed accept without a value', props: { accept: '.pdf,.jpg' }, expectedMode: 'button' },
+  { label: 'mixed accept with a jpg value', props: { accept: '.pdf,.jpg', value: '/uploads/PHOTO.JPG?token=1#preview' }, expectedMode: 'card' },
+  { label: 'mixed accept with a pdf value', props: { accept: '.pdf,.jpg', value: '/uploads/file.pdf' }, expectedMode: 'button' },
+  { label: 'mixed accept with an image in an array', props: { accept: '.pdf,.png', multiple: true, value: ['/uploads/file.pdf', '/uploads/image.png'] }, expectedMode: 'card' },
+  { label: 'mixed accept with an image in a comma value', props: { accept: '.pdf,.png', multiple: true, value: '/uploads/file.pdf,/uploads/image.png' }, expectedMode: 'card' },
+  { label: 'mixed accept with an unknown value', props: { accept: '.pdf,.png', value: '/uploads/unknown' }, expectedMode: 'button' },
+  { label: 'image accept with an unknown value', props: { accept: '.png,image/jpeg', value: '/uploads/unknown' }, expectedMode: 'card' },
+  { label: 'explicit button with an image value', props: { accept: '.pdf,.jpg', displayMode: 'button', value: '/uploads/photo.jpg' }, expectedMode: 'button' },
+  { label: 'legacy text list with an image value', props: { accept: '.pdf,.jpg', listType: 'text', value: '/uploads/photo.jpg' }, expectedMode: 'button' },
+  { label: 'explicit card with a pdf value', props: { accept: '.pdf', displayMode: 'card', value: '/uploads/file.pdf' }, expectedMode: 'card' },
+]
+
+const acceptedFileScenarios: Array<{
+  label: string
+  accept: UploadFormItemProps['accept']
+  fileName: string
+  fileType: string
+}> = [
+  { label: 'empty accept', accept: '', fileName: 'anything.bin', fileType: '' },
+  { label: 'exact mime', accept: 'application/pdf', fileName: 'document.bin', fileType: 'application/pdf' },
+  { label: 'wildcard mime', accept: 'image/*', fileName: 'image.bin', fileType: 'image/jpeg' },
+  { label: 'extension with empty mime', accept: '.pdf,application/pdf', fileName: 'fallback.pdf', fileType: '' },
+  { label: 'object accept format', accept: { format: '.pdf' }, fileName: 'object.pdf', fileType: '' },
+]
+
 describe('UploadFormItem', () => {
-  it('uses card mode only for image-only accept values and supports explicit overrides', () => {
+  it('defaults to an image-only card upload', () => {
     const uploadFile = async () => '/uploads/file'
-    const { container, rerender } = render(
-      <UploadFormItem
-        accept=".jpg,image/png"
-        uploadFile={uploadFile}
-        uploadText="选择图片"
-      />
+    const { container } = render(
+      <UploadFormItem uploadFile={uploadFile} uploadText="选择图片" />
     )
 
+    expect(getUploadInput(container).accept).toBe('.jpg,.jpeg,.png')
     expect(container.querySelector('.ax-upload-form-item--card')).toBeTruthy()
     expect(container.querySelector('.ant-upload-list-picture-card')).toBeTruthy()
     expect(container.querySelector('[aria-label="上传"]')).toBeTruthy()
     expect(container.textContent).not.toContain('选择图片')
+  })
 
-    rerender(<UploadFormItem accept=".pdf,.jpg" uploadFile={uploadFile} />)
-    expect(container.querySelector('.ax-upload-form-item--button')).toBeTruthy()
-    expect(screen.getByRole('button', { name: '上传文件' })).toBeTruthy()
+  it.each(displayModeScenarios)('$label', ({ props, expectedMode }) => {
+    const { container } = render(
+      <UploadFormItem {...props} uploadFile={async () => '/uploads/file'} />
+    )
+    expect(container.querySelector(`.ax-upload-form-item--${expectedMode}`)).toBeTruthy()
+  })
 
-    rerender(
+  it.each(acceptedFileScenarios)('accepts $label', async ({ accept, fileName, fileType }) => {
+    let uploadedFile: File | undefined
+    const { container } = render(
       <UploadFormItem
-        accept=".jpg"
-        displayMode="button"
+        accept={accept}
+        uploadFile={async (file) => {
+          uploadedFile = file
+          return `/uploads/${file.name}`
+        }}
+      />
+    )
+    fireEvent.change(getUploadInput(container), {
+      target: { files: [new File(['x'], fileName, { type: fileType })] },
+    })
+    await waitFor(() => expect(uploadedFile?.name).toBe(fileName))
+  })
+
+  it('rejects unsupported candidates without mutating the controlled upload state', async () => {
+    compressorMock.files = []
+    const uploadFile = rstest.fn(async () => '/uploads/new.png')
+    const onChange = rstest.fn()
+    const beforeUpload = rstest.fn(async (file: File) => file)
+    const errorSpy = rstest.spyOn(message, 'error')
+    const { container } = render(
+      <UploadFormItem
+        accept=".pdf"
+        value="/uploads/existing.pdf"
+        beforeUpload={beforeUpload}
+        uploadFile={uploadFile}
+        onChange={onChange}
+      />
+    )
+
+    fireEvent.change(getUploadInput(container), {
+      target: { files: [new File(['x'], 'notes.png', { type: 'image/png' })] },
+    })
+
+    await waitFor(() => expect(beforeUpload).toHaveBeenCalledTimes(1))
+    expect(errorSpy).toHaveBeenCalledWith('文件格式不支持，请上传 .pdf 格式的文件。')
+    expect(compressorMock.files).toEqual([])
+    expect(uploadFile).not.toHaveBeenCalled()
+    expect(onChange).not.toHaveBeenCalled()
+    expect(container.textContent).not.toContain('notes.png')
+    expect(container.innerHTML).toContain('/uploads/existing.pdf')
+    errorSpy.mockRestore()
+  })
+
+  it('validates the candidate returned by external beforeUpload without renaming blobs', async () => {
+    const uploadedFiles: File[] = []
+    const uploadFile = async (file: File) => {
+      uploadedFiles.push(file)
+      return `/uploads/${file.name}`
+    }
+    const errorSpy = rstest.spyOn(message, 'error')
+    const source = new File(['heic'], 'photo.heic', { type: 'image/heic' })
+    const { container, rerender } = render(
+      <UploadFormItem
+        beforeUpload={() => new File(['jpg'], 'photo.jpg', { type: 'image/jpeg' })}
         uploadFile={uploadFile}
       />
     )
-    expect(container.querySelector('.ax-upload-form-item--button')).toBeTruthy()
+
+    fireEvent.change(getUploadInput(container), { target: { files: [source] } })
+    await waitFor(() => expect(uploadedFiles[0]?.name).toBe('photo.jpg'))
+    expect(uploadedFiles[0]?.type).toBe('image/jpeg')
+
+    rerender(
+      <UploadFormItem
+        beforeUpload={() => new Blob(['jpg'], { type: 'image/jpeg' })}
+        uploadFile={uploadFile}
+      />
+    )
+    fireEvent.change(getUploadInput(container), { target: { files: [source] } })
+    await waitFor(() => expect(errorSpy).toHaveBeenCalled())
+    expect(uploadedFiles).toHaveLength(1)
+
+    const rejectedHook = rstest.fn(() => false as const)
+    const errorCallCount = errorSpy.mock.calls.length
+    rerender(<UploadFormItem beforeUpload={rejectedHook} uploadFile={uploadFile} />)
+    fireEvent.change(getUploadInput(container), { target: { files: [source] } })
+    await waitFor(() => expect(rejectedHook).toHaveBeenCalledTimes(1))
+    expect(uploadedFiles).toHaveLength(1)
+    expect(errorSpy).toHaveBeenCalledTimes(errorCallCount)
+    errorSpy.mockRestore()
   })
 
   it('compresses supported images and aligns the filename with the output mime type', async () => {
@@ -176,6 +294,7 @@ describe('UploadFormItem', () => {
     const openSpy = rstest.spyOn(window, 'open')
     const { container } = render(
       <UploadFormItem
+        accept=".pdf"
         readonly
         value="/uploads/existing.pdf"
         uploadFile={async () => '/uploads/next.pdf'}
@@ -194,7 +313,11 @@ describe('UploadFormItem', () => {
   it('renders tooltip with upload spacing in button mode', () => {
     const tooltip = '请上传格式为jpg、jpeg、png格式，大小不超过10MB的文件'
     const { container } = render(
-      <UploadFormItem tooltip={tooltip} uploadFile={async () => 'https://oss.example.com/license.png'} />
+      <UploadFormItem
+        accept=".pdf,.png"
+        tooltip={tooltip}
+        uploadFile={async () => 'https://oss.example.com/license.png'}
+      />
     )
 
     const hint = screen.getByText(tooltip)
@@ -275,6 +398,7 @@ describe('UploadFormItem', () => {
       const [value, setValue] = useState<string[]>([])
       return (
         <UploadFormItem
+          accept=".pdf"
           multiple
           maxCount={2}
           value={value}
@@ -305,6 +429,7 @@ describe('UploadFormItem', () => {
       new Promise<string>((resolve, reject) => pending.set(file.name, { resolve, reject }))
     const { container } = render(
       <UploadFormItem
+        accept=".pdf"
         multiple
         maxCount={2}
         uploadFile={uploadFile}
@@ -332,6 +457,7 @@ describe('UploadFormItem', () => {
         <>
           <button type="button" onClick={() => setValue(['/uploads/external.pdf'])}>外部更新</button>
           <UploadFormItem
+            accept=".pdf"
             multiple
             maxCount={2}
             value={value}
@@ -361,6 +487,7 @@ describe('UploadFormItem', () => {
     const uploadFile = () => new Promise<string>((resolve) => { resolveUpload = resolve })
     const { container } = render(
       <UploadFormItem
+        accept=".pdf"
         multiple
         maxCount={2}
         uploadFile={uploadFile}
@@ -386,7 +513,11 @@ describe('UploadFormItem', () => {
     let resolveUpload: ((url: string) => void) | undefined
     const uploadFile = () => new Promise<string>((resolve) => { resolveUpload = resolve })
     const { container, unmount } = render(
-      <UploadFormItem uploadFile={uploadFile} onChange={(value) => changes.push(value)} />
+      <UploadFormItem
+        accept=".pdf"
+        uploadFile={uploadFile}
+        onChange={(value) => changes.push(value)}
+      />
     )
 
     fireEvent.change(getUploadInput(container), { target: { files: [new File(['a'], 'a.pdf')] } })

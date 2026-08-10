@@ -41,6 +41,112 @@ const createLargeImage = async () => {
 }
 
 describe('UploadFormItem Browser Mode', () => {
+  it('switches mixed accepts from text to card based on returned values and keeps overrides', async () => {
+    const uploadFile = async () => '/uploads/file'
+    const { rerender } = render(
+      <UploadFormItem
+        accept=".pdf,.png"
+        value="/uploads/file.pdf"
+        uploadFile={uploadFile}
+      />
+    )
+
+    await waitFor(() => {
+      expect(document.querySelector('.ant-upload-list-text')).toBeTruthy()
+    })
+
+    rerender(
+      <UploadFormItem
+        accept=".pdf,.png"
+        value="/uploads/IMAGE.PNG?token=1#preview"
+        uploadFile={uploadFile}
+      />
+    )
+    await waitFor(() => {
+      expect(document.querySelector('.ant-upload-list-picture-card')).toBeTruthy()
+    })
+
+    rerender(
+      <UploadFormItem
+        accept=".pdf,.png"
+        maxCount={2}
+        multiple
+        value={['/uploads/file.pdf', '/uploads/image.png']}
+        uploadFile={uploadFile}
+      />
+    )
+    await waitFor(() => {
+      expect(document.querySelector('.ant-upload-list-picture-card')).toBeTruthy()
+      expect(document.body.textContent).toContain('file.pdf')
+    })
+
+    rerender(
+      <UploadFormItem
+        accept=".pdf,.png"
+        displayMode="button"
+        value="/uploads/image.png"
+        uploadFile={uploadFile}
+      />
+    )
+    await waitFor(() => {
+      expect(document.querySelector('.ant-upload-list-text')).toBeTruthy()
+    })
+
+    rerender(
+      <UploadFormItem
+        accept=".pdf"
+        displayMode="card"
+        value="/uploads/file.pdf"
+        uploadFile={uploadFile}
+      />
+    )
+    await waitFor(() => {
+      expect(document.querySelector('.ant-upload-list-picture-card')).toBeTruthy()
+    })
+  })
+
+  it('ignores unsupported files without replacing existing items or calling the adapter', async () => {
+    let uploadCount = 0
+    const { rerender } = render(
+      <UploadFormItem
+        accept=".png"
+        value="/uploads/existing.png"
+        uploadFile={async () => {
+          uploadCount += 1
+          return '/uploads/new.png'
+        }}
+      />
+    )
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    const transfer = new DataTransfer()
+    transfer.items.add(new File(['x'], 'notes.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }))
+    input.files = transfer.files
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+
+    await expect.element(page.getByText('文件格式不支持，请上传 .png 格式的文件。')).toBeVisible()
+    expect(uploadCount).toBe(0)
+    expect(document.body.textContent).not.toContain('notes.docx')
+    expect(document.querySelectorAll('.ant-upload-list-item')).toHaveLength(1)
+    expect(document.body.innerHTML).toContain('/uploads/existing.png')
+
+    rerender(
+      <UploadFormItem
+        accept=".pdf"
+        uploadFile={async () => {
+          uploadCount += 1
+          return '/uploads/document.pdf'
+        }}
+      />
+    )
+    const pdfInput = document.querySelector('input[type="file"]') as HTMLInputElement
+    const pdfTransfer = new DataTransfer()
+    pdfTransfer.items.add(new File(['pdf'], 'document.pdf', { type: 'application/pdf' }))
+    pdfInput.files = pdfTransfer.files
+    pdfInput.dispatchEvent(new Event('change', { bubbles: true }))
+
+    await waitFor(() => expect(uploadCount).toBe(1))
+  })
+
   it('renders the card trigger and tooltip spacing in a real browser', async () => {
     render(
       <UploadFormItem
