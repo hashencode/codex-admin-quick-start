@@ -76,11 +76,17 @@ describe('UploadFormItem', () => {
   it('uses card mode only for image-only accept values and supports explicit overrides', () => {
     const uploadFile = async () => '/uploads/file'
     const { container, rerender } = render(
-      <UploadFormItem accept=".jpg,image/png" uploadFile={uploadFile} />
+      <UploadFormItem
+        accept=".jpg,image/png"
+        uploadFile={uploadFile}
+        uploadText="选择图片"
+      />
     )
 
     expect(container.querySelector('.ax-upload-form-item--card')).toBeTruthy()
     expect(container.querySelector('.ant-upload-list-picture-card')).toBeTruthy()
+    expect(container.querySelector('[aria-label="上传"]')).toBeTruthy()
+    expect(container.textContent).not.toContain('选择图片')
 
     rerender(<UploadFormItem accept=".pdf,.jpg" uploadFile={uploadFile} />)
     expect(container.querySelector('.ax-upload-form-item--button')).toBeTruthy()

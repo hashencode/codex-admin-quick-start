@@ -444,15 +444,12 @@ export const UploadFormItem = ({
         {uploadLimitReached ? `最多上传${maxCount}个文件` : (uploadText ?? '上传文件')}
       </Button>
     ) : (
-      <>
-        <FileUp
-          aria-label={typeof uploadText === 'string' ? uploadText : '上传'}
-          color="currentColor"
-          size={30}
-          strokeWidth={1.5}
-        />
-        {uploadText}
-      </>
+      <FileUp
+        aria-label="上传"
+        color="currentColor"
+        size={30}
+        strokeWidth={1.5}
+      />
     )
 
   return (
