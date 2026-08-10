@@ -1,5 +1,5 @@
 import React from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, beforeAll, afterAll, afterEach, beforeEach } from '@rstest/core'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
@@ -120,6 +120,37 @@ describe('BasicFormPage', () => {
     await waitFor(() => {
       expect(screen.getByText('公开给')).toBeTruthy()
     })
+  })
+
+  it('silently blocks programmatic submit in readonly mode', async () => {
+    let writeRequestCount = 0
+    server.use(
+      http.post('*/api/template/forms', () => {
+        writeRequestCount += 1
+        return HttpResponse.json({ data: {} })
+      }),
+      http.put('*/api/template/forms/:resourceKey', () => {
+        writeRequestCount += 1
+        return HttpResponse.json({ data: {} })
+      })
+    )
+
+    const { container } = renderPage('/template/list/table/form?mode=readonly&id=1')
+
+    await waitFor(() => {
+      expect((container.querySelector('#title') as HTMLInputElement).value).toBe('TradeCode 0 目标')
+    })
+
+    expect(screen.queryByRole('button', { name: /保\s*存/ })).toBeNull()
+    expect((container.querySelector('#title') as HTMLInputElement).disabled).toBe(true)
+
+    await act(async () => {
+      fireEvent.submit(container.querySelector('form') as HTMLFormElement)
+      await Promise.resolve()
+    })
+
+    expect(screen.queryByText('查看模式不允许提交。')).toBeNull()
+    expect(writeRequestCount).toBe(0)
   })
 
   it('publishes list refresh event after successful add submit', async () => {

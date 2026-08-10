@@ -123,7 +123,6 @@ export const BasicFormPage = () => {
       initialValues: defaultValues,
       title: '基础表单',
       stateCopy: {
-        submitBlockedMessage: '查看模式不允许提交。',
         submitSuccessMessage: isAddMode ? '创建成功' : '保存成功',
       },
       onBackToList: () => goBackOrCloseWindow('/template/list/table'),
@@ -133,7 +132,6 @@ export const BasicFormPage = () => {
       onResetAll: resetFormValues,
       onSubmit: async (values) => {
         if (isReadonly) {
-          message.warning('查看模式不允许提交。')
           return
         }
 

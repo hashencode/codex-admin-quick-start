@@ -51,7 +51,6 @@ const createBaseSpec = (form: ReturnType<typeof Form.useForm<DemoValues>>[0]): B
   initialValues: { name: 'demo' },
   title: '编辑演示',
   stateCopy: {
-    submitBlockedMessage: '查看模式不允许提交。',
     submitSuccessMessage: '保存成功！',
   },
   onBackToList: () => undefined,
@@ -172,7 +171,7 @@ describe('BasicCrudFormRecipe', () => {
 
     expect(screen.queryByText('当前为查看模式，表单内容仅可查看，不可编辑或保存。')).toBeNull()
     expect(screen.queryByRole('button', { name: '保存' })).toBeNull()
-    expect(screen.getByPlaceholderText('请输入名称')).toBeTruthy()
+    expect((screen.getByPlaceholderText('请输入名称') as HTMLInputElement).disabled).toBe(true)
   })
 
   it('calls resetAll from the unified reset action', async () => {
