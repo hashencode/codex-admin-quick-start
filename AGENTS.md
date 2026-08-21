@@ -31,6 +31,13 @@ These principles are merged as cross-task behavior guidelines.
 - For bug fixes, prefer: reproduce first, fix second, verify third.
 - For multi-step work, briefly list steps with corresponding verification checks.
 
+### 5. Proportional Verification
+
+- Before running verification, select `L0-L4` from `docs/testing-standards.md` based on the actual change scope and state it in the implementation plan or progress update.
+- Default to focused verification. Do not upgrade to repository-wide tests, builds, Browser Mode, E2E, or whole-`src` quality checks without a documented escalation condition.
+- Run each required gate once after the relevant code stabilizes. Do not repeat a narrower check after an equivalent broader check, and do not run a standalone typecheck when the selected build command already includes it.
+- Unrelated pre-existing failures may be isolated and reported with evidence; do not repeatedly rerun them hoping for a different result.
+
 ## Root Folder Creation Rule
 
 When organizing files and modules:
