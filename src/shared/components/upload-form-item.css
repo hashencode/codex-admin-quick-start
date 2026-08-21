@@ -76,3 +76,11 @@
   a {
   display: none !important;
 }
+
+.ax-upload-form-item--button .ant-upload-list-item {
+  padding: 12px 6px;
+}
+
+.ant-form-item-control:has(.ax-upload-form-item) .ant-form-item-extra {
+  margin-top: 4px;
+}
