@@ -1,5 +1,5 @@
 version: 1
-updatedAt: "2026-07-29"
+updatedAt: "2026-08-14"
 project: codex-admin-quick-start
 
 pageModules:
@@ -70,6 +70,27 @@ componentCatalog:
     avoidWhen:
       - 表单页面
       - 详情页
+
+  - name: DraggableTable
+    source: src/shared/components/draggable-table.tsx
+    type: sortable-table
+    sharedCapability:
+      capabilityId: draggable-table-handle
+      sourceProject: gmxgy-admin-new
+      localStatus: verified
+      evidence:
+        - src/shared/components/draggable-table.test.ts
+        - src/shared/components/draggable-table.ui.test.tsx
+    responsibilities:
+      - 只通过独立手柄激活表格行拖拽排序
+      - 保持行内输入、选择、按钮和文本选择的原生交互
+      - 使用稳定 rowKey 重排数据并通过 onSort 返回结果
+    useWhen:
+      - 表格需要通过拖拽调整行顺序
+      - 表格行内同时存在可编辑或可点击控件
+    avoidWhen:
+      - 树节点、看板或 CMS 编排使用不同的拖拽状态机
+      - 业务仅需要上移和下移按钮
 
   - name: StandardModalRules
     source: src/shared/template-kit/standard-modal-rules.ts
