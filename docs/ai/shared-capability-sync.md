@@ -21,9 +21,9 @@
 
 | Project | Revision | Role |
 |---|---|---|
-| `gmxgy-admin-new` | `2d4ea351b89be39d931d29867a9bdb5a1c5ea964` | 远程选择、下载、表宽审计、筛选字段、回流治理参考。 |
+| `gmxgy-admin-new` | `1181af7603fea6777f2d7a6f0590c3e693d0371e` | 分页配置、行操作规则、拖拽列配置、403 来源路径及既有回流治理参考。 |
 | `fzzx-admin` | `bfd38516a8dba334d2f7c8420cf46651d5e9ff2d` | 表单 recipe、并发上传、app base、Playwright 运行合同参考。 |
-| `codex-admin-quick-start` baseline | `f209e718c6c9ca4d5f367510fa969324caaf8d1b` | 本次回流前的目标项目基线。 |
+| `codex-admin-quick-start` baseline | `8cdd54fc19d3787ca3e915e5708b2af59d2e9294` | 本次四项回流前的目标项目基线。 |
 
 Revision 用于复核本轮证据，不表示后续自动同步。新的回流必须重新记录来源 revision。
 
@@ -37,13 +37,16 @@ Revision 用于复核本轮证据，不表示后续自动同步。新的回流�
 | `table-width-audit` | `gmxgy-admin-new:src/test/table-width-audit.test.ts` | AST 审计识别操作列 resolver 的密度增量和上限。 | 保留当前项目列宽规则和既有脏文件基线。 | `verified` | 表宽审计单测与 `qa:table-widths`。 |
 | `standard-filter-fields` | `gmxgy-admin-new:src/shared/template-kit/list/template-list-filter-form.test.tsx` | 标准 `number` 与 `remote-select` 字段，筛选变化不自动查询。 | 查询触发仍由页面 controller 管理；普通字段不使用 `custom`。 | `verified` | 筛选组件交互测试与全量测试。 |
 | `standard-list-controls` | `gmxgy-admin-new:docs/ai/shared-capability-sync.md`; `fzzx-admin:src/shared/template-kit/recipes/standard-list-page-recipe.test.tsx` | 搜索设置位于重置/查询前；刷新使用图标加文本；业务动作与列表工具之间仅在业务动作可见时显示分隔线。 | 标准 Recipe 自动继承；`toolbarExtra` 由页面声明权限过滤后的显式可见性；弹窗内局部列表排除。 | `verified` | 17 个聚焦测试、42 文件/208 用例全量测试、typecheck、定向 ESLint 和真实页面布局验证。 |
+| `standard-pagination-all-data-option` | `gmxgy-admin-new@f4a412f0cfc62e552eb6acba49fdf1ccad54cf0d` | 标准分页默认保留“所有数据”；调用方可显式关闭，且自定义选项不能重新引入 `99999`。 | 只扩展通用分页 hook；页面查询参数、接口最大页大小和业务筛选状态留在调用方。 | `verified` | 默认、显式关闭和页大小切换测试、recipe consumer 回归及 typecheck 通过。 |
+| `list-row-danger-confirmation` | `gmxgy-admin-new@24207028764e9a3ec1616c9be92081d21e90afc7` | 表格行危险操作使用 `ListRowActions.confirm` 或行内 `Popconfirm`；页面级发布和不可撤销批量操作使用 Modal。 | 只统一文档所有权；不复制业务动作、权限、确认文案或页面状态机。 | `verified` | 三份规则文档一致；既有 `ListRowActions` 确认回归及 typecheck 通过。 |
 | `standard-modal-rules` | `fzzx-admin:src/shared/template-kit/standard-modal-rules.test.ts` | 标准 Modal 的数值宽度大于等于 `1000px` 时使用 `top: 24px`，窄弹窗保留默认定位。 | 当前暂无业务消费点；`centered`、全屏、显式纵向定位和非数值宽度不自动处理。 | `verified` | 本地阈值边界单测、真实浏览器渲染与 typecheck。 |
 | `modal-list-rules` | `fzzx-admin:src/shared/template-kit/list/modal-list-rules.test.ts` | Modal 表格使用 `middle` 标准密度；分页列表左下角展示“共 N 条数据”。 | 当前暂无业务消费点；模板 recipe 独立持有实现，业务状态机不进入共享层。 | `verified` | helper 与 ModalList recipe 聚焦测试、typecheck。 |
 | `remote-search-select` | `gmxgy-admin-new:src/shared/components/remote-search-select.test.tsx`; `fzzx-admin:src/shared/components/remote-search-select.test.tsx` | stale 隔离、StrictMode、分页耗尽、可聚焦错误重试、string/number 单选、multiple/tags、按打开加载、默认项合并、自定义空态与外部 loading。 | `fetchOptions` 继续由业务 adapter 注入；不复制业务接口。 | `verified` | 本地 12 条聚焦测试、49 文件/237 用例全量测试、typecheck 与构建通过。 |
 | `upload-concurrency` | `fzzx-admin:src/shared/components/upload-form-item.test.tsx`; `gmxgy-admin-new:src/shared/components/upload-form-item.browser.test.tsx` | auto/card/button 展示；JPEG/PNG/WebP 默认压缩、GIF 绕过、格式对齐和压缩失败阻断；并发、删除迟到响应和父级 value 回写一致性。 | 必须注入 `uploadFile`；保留调用方 `beforeUpload`；禁止复制来源项目 endpoint、鉴权和返回码。 | `verified` | 本地 16 条组件测试、2 条 Browser Mode、49 文件/237 用例全量测试、typecheck 与构建通过。 |
 | `download-infrastructure` | `fzzx-admin:src/shared/utils/download.test.ts` | Blob 文件名、JSON 错误、transport-only fallback、安全 URL 与 window features。 | 允许相对路径和无凭据 HTTP(S) 静态文件；业务反馈留在调用方。 | `verified` | 下载工具、URL 边界与 ListExcelActions 测试。 |
 | `file-preview` | `fzzx-admin:src/shared/components/file-preview.test.tsx`; `gmxgy-admin-new:src/shared/components/file-preview.test.tsx` | MIME/文件名/URL 后缀识别图片、PDF、HLS/MP4 视频和未知文件；统一触发、加载/失败、销毁与显式下载合同。 | UploadFormItem 作为本地 adapter；不纳入直播、证书 Canvas、Office 和 HLS 分片合并。 | `verified` | 24 条 FilePreview/VideoPlayer/UploadFormItem 聚焦测试、7 条浏览器测试、222 条全量测试、typecheck 和构建通过。 |
-| `draggable-table-handle` | `gmxgy-admin-new:src/shared/components/draggable-table.tsx`; `gmxgy-admin-new:src/shared/components/draggable-table.ui.test.tsx` | 可排序表格只由独立手柄激活拖拽；行内输入、选择和按钮保持原生交互；关闭拖拽时不渲染手柄；排序回调返回重排后的完整数据。 | 当前脚手架提供通用组件，不绑定保存顺序接口；树节点、看板和 CMS 编排不纳入。 | `verified` | 本地 6 条聚焦测试和 typecheck 通过；全量 271 条中 2 条并发超时，失败集隔离复跑 9/9 通过。 |
+| `draggable-table-handle` | `gmxgy-admin-new@52869764b65bdf7ff791af1529668c1147ee2006` | 可排序表格只由独立手柄激活拖拽；调用方可配置拖拽列标题和数值宽度；默认保持无标题、`48px`；关闭拖拽时不渲染手柄；排序回调返回重排后的完整数据。 | 当前脚手架提供通用组件，不绑定保存顺序接口或来源业务列宽；树节点、看板和 CMS 编排不纳入。 | `verified` | 默认、配置覆盖、关闭拖拽和手柄交互测试及 typecheck 通过。 |
+| `form-permission-denied-source-path` | `gmxgy-admin-new@ef7156a1db07c633e9e01f658657412f75222452` | 通用表单状态 gate 的 403 跳转可接收完整来源路径，并在未配置时使用当前模板表单的准确默认路径。 | 权限判定继续由调用方提供；不引入来源项目的业务路由、权限键或页面 API。 | `verified` | 默认来源、带 query 的调用方覆盖、错误状态优先级、recipe 回归及 typecheck 通过。 |
 | `app-base-navigation` | `fzzx-admin:src/shared/utils/app-base.test.ts` | 可选 basename、资源前缀、内部链接、新窗口和关窗回退一致。 | 只使用 `PUBLIC_APP_BASE`；不复制 `/xxz/` 业务资源后缀。 | `verified` | 纯函数、导航、默认/子路径构建和 smoke。 |
 | `operational-e2e` | `fzzx-admin:playwright.config.ts` | env mode、受管服务、模板排除、失败产物和无凭据 smoke。 | 路由和选择器按当前项目；真实后端旅程与角色账号延期。 | `verified` | discovery、非法 env mode、根路径 smoke、子路径 smoke。 |
 | `standalone-file-action-buttons` | `gmxgy-admin-new:src/shared/components/export-button.tsx`; `fzzx-admin:src/shared/components/download-button.tsx` | 独立导出/下载按钮的 pending 与反馈。 | 当前只有 `ListExcelActions` 一个明确消费者，未满足晋升条件。 | `project-only` | 等出现至少两个额外稳定消费者后再评估。 |

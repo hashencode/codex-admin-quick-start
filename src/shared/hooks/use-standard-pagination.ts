@@ -3,6 +3,7 @@ import type { TablePaginationConfig } from 'antd'
 
 export type StandardPaginationConfig = {
   defaultPageSize?: number
+  includeAllDataOption?: boolean
   maxPageSize?: number
   pageSizeOptions?: number[]
 }
@@ -57,6 +58,7 @@ const getMaxPage = (total: number, pageSize: number) => {
 export const useStandardPagination = ({
   total,
   defaultPageSize = DEFAULT_PAGE_SIZE,
+  includeAllDataOption = true,
   maxPageSize = DEFAULT_MAX_PAGE_SIZE,
   pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
 }: UseStandardPaginationOptions): StandardPaginationResult => {
@@ -65,12 +67,16 @@ export const useStandardPagination = ({
     const merged = new Set(
       pageSizeOptions
         .map((value) => toPositiveInteger(value, safeDefaultPageSize))
-        .filter((value) => value <= maxPageSize)
+        .filter(
+          (value) => value <= maxPageSize && (includeAllDataOption || value !== ALL_DATA_PAGE_SIZE)
+        )
     )
     merged.add(safeDefaultPageSize)
-    merged.add(ALL_DATA_PAGE_SIZE)
+    if (includeAllDataOption) {
+      merged.add(ALL_DATA_PAGE_SIZE)
+    }
     return [...merged].sort((a, b) => a - b)
-  }, [maxPageSize, pageSizeOptions, safeDefaultPageSize])
+  }, [includeAllDataOption, maxPageSize, pageSizeOptions, safeDefaultPageSize])
 
   const sizeChangerProps = useMemo(
     () => buildStandardPageSizeSelectProps(safePageSizeOptions),

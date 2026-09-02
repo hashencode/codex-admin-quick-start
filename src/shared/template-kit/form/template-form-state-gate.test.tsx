@@ -1,11 +1,16 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from '@rstest/core'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { getFormModeViewModel } from '../../../routes/form-route-contract'
 import { TemplateFormStateGate } from './template-form-state-gate'
 
 void React
+
+const PermissionDeniedState = () => {
+  const location = useLocation()
+  return <div>403 from: {String(location.state?.from)}</div>
+}
 
 describe('TemplateFormStateGate', () => {
   it('shows route param error state when parsedMode is invalid', () => {
@@ -130,11 +135,40 @@ describe('TemplateFormStateGate', () => {
               </TemplateFormStateGate>
             }
           />
-          <Route path="/template/exception/403" element={<div>403 forbidden</div>} />
+          <Route path="/template/exception/403" element={<PermissionDeniedState />} />
         </Routes>
       </MemoryRouter>
     )
 
-    expect(screen.getByText('403 forbidden')).toBeTruthy()
+    expect(screen.getByText('403 from: /template/list/table/form')).toBeTruthy()
+  })
+
+  it('uses the caller-provided permission denied source path', () => {
+    render(
+      <MemoryRouter initialEntries={['/template/list/table/form?mode=modify&id=1']}>
+        <Routes>
+          <Route
+            path="/template/list/table/form"
+            element={
+              <TemplateFormStateGate
+                parsedMode={{ ok: true, mode: 'modify', resourceKey: '1' }}
+                modeView={getFormModeViewModel('modify')}
+                permissionDenied
+                permissionDeniedFromPath="/template/list/table/form?mode=modify&id=1"
+                detailLoading={false}
+                detailError={null}
+                onBackToList={() => undefined}
+                onRetryDetail={() => undefined}
+              >
+                <div>content</div>
+              </TemplateFormStateGate>
+            }
+          />
+          <Route path="/template/exception/403" element={<PermissionDeniedState />} />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    expect(screen.getByText('403 from: /template/list/table/form?mode=modify&id=1')).toBeTruthy()
   })
 })

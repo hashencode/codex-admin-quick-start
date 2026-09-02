@@ -83,6 +83,7 @@ componentCatalog:
         - src/shared/components/draggable-table.ui.test.tsx
     responsibilities:
       - 只通过独立手柄激活表格行拖拽排序
+      - 支持按调用方配置拖拽列标题和数值宽度，默认保持无标题和 48px
       - 保持行内输入、选择、按钮和文本选择的原生交互
       - 使用稳定 rowKey 重排数据并通过 onSort 返回结果
     useWhen:
@@ -134,9 +135,15 @@ componentCatalog:
   - name: ListRowActions
     source: src/shared/components/list-row-actions.tsx
     type: list-row-actions
+    sharedCapability:
+      capabilityId: list-row-danger-confirmation
+      sourceProject: gmxgy-admin-new
+      localStatus: verified
+      evidence:
+        - src/shared/components/list-row-actions.test.tsx
     responsibilities:
       - 渲染表格行操作
-      - 统一危险操作确认，并直接展示所有可见操作项
+      - 通过 confirm 配置统一行内 Popconfirm，并直接展示所有可见操作项
       - 为站内根相对链接补齐可选应用部署前缀
     useWhen:
       - 表格行需要查看、编辑、删除等文本动作
@@ -394,8 +401,15 @@ componentCatalog:
   - name: TemplateFormStateGate
     source: src/shared/template-kit/form/template-form-state-gate.tsx
     type: form-state-gate
+    sharedCapability:
+      capabilityId: form-permission-denied-source-path
+      sourceProject: gmxgy-admin-new
+      localStatus: verified
+      evidence:
+        - src/shared/template-kit/form/template-form-state-gate.test.tsx
     responsibilities:
       - 根据模式与请求状态控制表单渲染和兜底态
+      - 在 403 跳转中保留调用方提供的完整来源路径
     useWhen:
       - 表单有 add/modify/readonly 三态
     avoidWhen:

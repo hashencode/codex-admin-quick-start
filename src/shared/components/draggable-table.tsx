@@ -85,6 +85,8 @@ type DraggableTableProps<T extends object> = Omit<TableProps<T>, 'columns' | 'da
   columns: TableColumnsType<T>
   dataSource: T[]
   draggable?: boolean
+  dragColumnTitle?: React.ReactNode
+  dragColumnWidth?: number
   onSort?: (list: T[]) => void
 }
 
@@ -110,6 +112,8 @@ export const DraggableTable = <T extends object>({
   columns,
   dataSource,
   draggable = true,
+  dragColumnTitle,
+  dragColumnWidth = 48,
   onSort,
   rowKey,
   scroll,
@@ -141,14 +145,15 @@ export const DraggableTable = <T extends object>({
         ? [
             {
               key: '__drag_handle__',
-              width: 48,
+              title: dragColumnTitle,
+              width: dragColumnWidth,
               align: 'center',
               render: () => <DragHandle />,
             },
             ...columns,
           ]
         : columns,
-    [columns, draggable]
+    [columns, dragColumnTitle, dragColumnWidth, draggable]
   )
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {

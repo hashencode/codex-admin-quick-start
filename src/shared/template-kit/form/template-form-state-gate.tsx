@@ -11,6 +11,7 @@ type TemplateFormStateGateProps = {
   parsedMode: ParsedFormMode
   modeView: FormModeViewModel | null
   permissionDenied: boolean
+  permissionDeniedFromPath?: string
   detailLoading: boolean
   detailError: ApiError | null
   onBackToList: () => void
@@ -22,6 +23,7 @@ export const TemplateFormStateGate = ({
   parsedMode,
   modeView,
   permissionDenied,
+  permissionDeniedFromPath = '/template/list/table/form',
   detailLoading,
   detailError,
   onBackToList,
@@ -41,7 +43,7 @@ export const TemplateFormStateGate = ({
   }
 
   if (permissionDenied) {
-    return <Navigate to="/template/exception/403" replace state={{ from: '/template/list/table/form' }} />
+    return <Navigate to="/template/exception/403" replace state={{ from: permissionDeniedFromPath }} />
   }
 
   if (modeView?.canFetch && detailLoading) {

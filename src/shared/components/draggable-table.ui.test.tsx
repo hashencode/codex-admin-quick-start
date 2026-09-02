@@ -76,7 +76,23 @@ describe('DraggableTable', () => {
     expect(dataRow?.hasAttribute('tabindex')).toBe(false)
   })
 
-  it('does not render a drag handle when dragging is disabled', () => {
+  it('supports a custom drag column title and width', () => {
+    const { container } = render(
+      <DraggableTable<Row>
+        rowKey="id"
+        columns={columns}
+        dataSource={dataSource}
+        pagination={false}
+        dragColumnTitle="排序"
+        dragColumnWidth={72}
+      />
+    )
+
+    expect(screen.getByRole('columnheader', { name: '排序' })).toBeTruthy()
+    expect(container.querySelector('colgroup col')?.getAttribute('style')).toContain('width: 72px')
+  })
+
+  it('does not render a configured drag column when dragging is disabled', () => {
     render(
       <DraggableTable<Row>
         rowKey="id"
@@ -84,10 +100,13 @@ describe('DraggableTable', () => {
         dataSource={dataSource}
         pagination={false}
         draggable={false}
+        dragColumnTitle="排序"
+        dragColumnWidth={72}
       />
     )
 
     expect(screen.queryByRole('button', { name: '拖拽排序' })).toBeNull()
+    expect(screen.queryByRole('columnheader', { name: '排序' })).toBeNull()
   })
 
   it('sorts rows only after dragging the dedicated handle', () => {
