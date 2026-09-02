@@ -1,5 +1,5 @@
 import React from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '../../test/render-with-antd-app'
 import { describe, expect, it, beforeEach } from '@rstest/core'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AuthContext } from '../../infrastructure/auth/auth-context'

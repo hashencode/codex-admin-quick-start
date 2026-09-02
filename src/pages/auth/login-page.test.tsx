@@ -1,5 +1,5 @@
 import React from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '../../test/render-with-antd-app'
 import { describe, expect, it, beforeEach } from '@rstest/core'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '../../infrastructure/auth/auth-context'
@@ -44,13 +44,14 @@ const HomeProbe = () => {
   )
 }
 
-const renderPage = () =>
+const renderPage = (entry: string | { pathname: string; state?: { from?: string } } = '/login') =>
   render(
     <AuthProvider>
-      <MemoryRouter initialEntries={['/login']}>
+      <MemoryRouter initialEntries={[entry]}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/" element={<HomeProbe />} />
+          <Route path="/template/list" element={<div>RETURN_TARGET</div>} />
         </Routes>
       </MemoryRouter>
     </AuthProvider>
@@ -74,6 +75,26 @@ describe('LoginPage', () => {
       expect(screen.getByText('付小小')).toBeTruthy()
       expect(screen.getByText('alice')).toBeTruthy()
     })
+  })
+
+  it('returns to the validated internal location after login', async () => {
+    renderPage({ pathname: '/login', state: { from: '/template/list?page=2#results' } })
+
+    fireEvent.change(screen.getByPlaceholderText('用户名'), { target: { value: 'alice' } })
+    fireEvent.change(screen.getByPlaceholderText('密码'), { target: { value: '12345678' } })
+    fireEvent.click(screen.getByRole('button', { name: '登 录' }))
+
+    expect(await screen.findByText('RETURN_TARGET')).toBeTruthy()
+  })
+
+  it('falls back to root when the return location is unsafe', async () => {
+    renderPage({ pathname: '/login', state: { from: '//evil.example/path' } })
+
+    fireEvent.change(screen.getByPlaceholderText('用户名'), { target: { value: 'alice' } })
+    fireEvent.change(screen.getByPlaceholderText('密码'), { target: { value: '12345678' } })
+    fireEvent.click(screen.getByRole('button', { name: '登 录' }))
+
+    expect(await screen.findByText('AUTHED')).toBeTruthy()
   })
 
   it('shows required validation errors in phone mode when form is empty', async () => {

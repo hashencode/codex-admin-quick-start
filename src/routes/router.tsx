@@ -1,3 +1,4 @@
+import React from 'react'
 import { Navigate, createBrowserRouter, useLocation } from 'react-router-dom'
 import { LoginPage } from '../pages/auth/login-page'
 import { PermissionGuard } from '../shared/components/permission-guard'
@@ -7,6 +8,8 @@ import { lazyPage } from '../shared/components/lazy-page.tsx'
 import { APP_BASE_PATH } from '../shared/utils/app-base'
 import { RedirectIfAuthenticated, RequireAuth } from './auth-route-guards'
 import { templateRoutes, type TemplateRoute } from './routes.config'
+
+void React
 
 type RouteIssue = {
   code: 'ROUTE_DUPLICATE_KEY' | 'ROUTE_DUPLICATE_PATH' | 'ROUTE_INVALID'

@@ -1,8 +1,11 @@
-import { ConfigProvider, theme } from 'antd'
+import React from 'react'
+import { App, ConfigProvider, theme } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
 import { RouterProvider } from 'react-router-dom'
 import { useTheme } from '../shared/contexts/theme-context'
 import { router } from './router'
+
+void React
 
 export const AppRouter = () => {
   const { resolvedTheme } = useTheme()
@@ -21,7 +24,9 @@ export const AppRouter = () => {
         },
       }}
     >
-      <RouterProvider router={router} />
+      <App className="min-h-full">
+        <RouterProvider router={router} />
+      </App>
     </ConfigProvider>
   )
 }

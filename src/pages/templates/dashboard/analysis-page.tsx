@@ -17,9 +17,18 @@ import {
 import dayjs from 'dayjs'
 import ReactECharts from 'echarts-for-react'
 import { useState } from 'react'
-import { getPieSource, rankingStores, searchData, type SalesType } from '../../../infrastructure/msw/handlers/dashboard'
+import {
+  getPieSource,
+  rankingStores,
+  searchData,
+  type SalesType,
+} from '../../../infrastructure/msw/handlers/dashboard'
 import { useStandardPagination } from '../../../shared/hooks/use-standard-pagination'
 import { useTheme } from '../../../shared/contexts/theme-context'
+import { exceedsDateTimeRangeMaximum } from '../../../shared/utils/date-time-range'
+import { CardSectionTitle } from '../../../shared/components/card-section-title'
+
+const ANALYSIS_DATE_TIME_RANGE_MAX_MS = 365 * 24 * 60 * 60_000
 
 const metrics = {
   dailyActiveUsers: 1248,
@@ -83,7 +92,12 @@ export const AnalysisPage = () => {
   }
 
   const tinyAreaOption = {
-    xAxis: { type: 'category', show: false, boundaryGap: false, data: visitsData.map((item) => item.date) },
+    xAxis: {
+      type: 'category',
+      show: false,
+      boundaryGap: false,
+      data: visitsData.map((item) => item.date),
+    },
     yAxis: { type: 'value', show: false },
     series: [
       {
@@ -99,7 +113,12 @@ export const AnalysisPage = () => {
   }
 
   const tinyBarOption = {
-    xAxis: { type: 'category', show: false, boundaryGap: true, data: visitsData.map((item) => item.date) },
+    xAxis: {
+      type: 'category',
+      show: false,
+      boundaryGap: true,
+      data: visitsData.map((item) => item.date),
+    },
     yAxis: { type: 'value', show: false },
     series: [
       {
@@ -113,7 +132,12 @@ export const AnalysisPage = () => {
   }
 
   const onlineAreaOption = {
-    xAxis: { type: 'category', show: false, boundaryGap: false, data: onlineTrend.map((item) => item.date) },
+    xAxis: {
+      type: 'category',
+      show: false,
+      boundaryGap: false,
+      data: onlineTrend.map((item) => item.date),
+    },
     yAxis: { type: 'value', show: false },
     series: [
       {
@@ -150,12 +174,14 @@ export const AnalysisPage = () => {
             className="w-full [&_.ant-card-body]:!flex [&_.ant-card-body]:!min-h-[188px] [&_.ant-card-body]:!flex-col [&_.ant-card-body]:!px-5 [&_.ant-card-body]:!py-[18px] [&_.ant-card-head]:!px-5 [&_.ant-statistic-title]:!text-[var(--text-secondary)]"
             variant="borderless"
             title={
-              <Space size={6}>
-                总销售额
-                <Tooltip title="指标说明">
-                  <InfoCircleOutlined />
-                </Tooltip>
-              </Space>
+              <CardSectionTitle id="total-sales-heading">
+                <Space size={6}>
+                  总销售额
+                  <Tooltip title="指标说明">
+                    <InfoCircleOutlined />
+                  </Tooltip>
+                </Space>
+              </CardSectionTitle>
             }
           >
             <div className="flex flex-grow flex-col">
@@ -183,13 +209,17 @@ export const AnalysisPage = () => {
           <Card
             className="w-full [&_.ant-card-body]:!flex [&_.ant-card-body]:!min-h-[188px] [&_.ant-card-body]:!flex-col [&_.ant-card-body]:!px-5 [&_.ant-card-body]:!py-[18px] [&_.ant-card-head]:!px-5 [&_.ant-statistic-title]:!text-[var(--text-secondary)]"
             variant="borderless"
-            title="访问量"
+            title={<CardSectionTitle id="visits-heading">访问量</CardSectionTitle>}
           >
             <div className="flex flex-grow flex-col">
               <div className={'flex-grow flex flex-col justify-between'}>
                 <Statistic value={metrics.dailyActiveUsers} />
                 <div>
-                  <ReactECharts option={tinyAreaOption} style={{ height: 46 }} theme={resolvedTheme === 'dark' ? 'dark' : undefined} />
+                  <ReactECharts
+                    option={tinyAreaOption}
+                    style={{ height: 46 }}
+                    theme={resolvedTheme === 'dark' ? 'dark' : undefined}
+                  />
                 </div>
               </div>
               <Divider className="!my-3" />
@@ -204,13 +234,17 @@ export const AnalysisPage = () => {
           <Card
             className="w-full [&_.ant-card-body]:!flex [&_.ant-card-body]:!min-h-[188px] [&_.ant-card-body]:!flex-col [&_.ant-card-body]:!px-5 [&_.ant-card-body]:!py-[18px] [&_.ant-card-head]:!px-5 [&_.ant-statistic-title]:!text-[var(--text-secondary)]"
             variant="borderless"
-            title="支付笔数"
+            title={<CardSectionTitle id="payments-heading">支付笔数</CardSectionTitle>}
           >
             <div className="flex flex-grow flex-col">
               <div className={'flex-grow flex flex-col justify-between'}>
                 <Statistic value={6560} />
                 <div>
-                  <ReactECharts option={tinyBarOption} style={{ height: 46 }} theme={resolvedTheme === 'dark' ? 'dark' : undefined} />
+                  <ReactECharts
+                    option={tinyBarOption}
+                    style={{ height: 46 }}
+                    theme={resolvedTheme === 'dark' ? 'dark' : undefined}
+                  />
                 </div>
               </div>
               <Divider className="!my-3" />
@@ -225,7 +259,7 @@ export const AnalysisPage = () => {
           <Card
             className="w-full [&_.ant-card-body]:!flex [&_.ant-card-body]:!min-h-[188px] [&_.ant-card-body]:!flex-col [&_.ant-card-body]:!px-5 [&_.ant-card-body]:!py-[18px] [&_.ant-card-head]:!px-5 [&_.ant-statistic-title]:!text-[var(--text-secondary)]"
             variant="borderless"
-            title="运营活动效果"
+            title={<CardSectionTitle id="operations-heading">运营活动效果</CardSectionTitle>}
           >
             <div className="flex flex-grow flex-col">
               <div className={'flex-grow flex flex-col justify-between'}>
@@ -298,13 +332,27 @@ export const AnalysisPage = () => {
             >
               本年
             </Button>
-            <DatePicker.RangePicker variant={'filled'} value={[dayjs().subtract(6, 'day'), dayjs()]} />
+            <DatePicker.RangePicker
+              variant="filled"
+              value={[dayjs().subtract(6, 'day'), dayjs()]}
+              disabledDate={(current, info) =>
+                exceedsDateTimeRangeMaximum(
+                  current.valueOf(),
+                  info.from?.valueOf(),
+                  ANALYSIS_DATE_TIME_RANGE_MAX_MS
+                )
+              }
+            />
           </Space>
         }
       >
         <Row gutter={[48, 16]}>
           <Col xs={24} lg={16}>
-            <ReactECharts option={salesOption} style={{ height: 300 }} theme={resolvedTheme === 'dark' ? 'dark' : undefined} />
+            <ReactECharts
+              option={salesOption}
+              style={{ height: 300 }}
+              theme={resolvedTheme === 'dark' ? 'dark' : undefined}
+            />
           </Col>
           <Col xs={24} lg={8}>
             <Typography.Title level={5}>
@@ -312,7 +360,11 @@ export const AnalysisPage = () => {
             </Typography.Title>
             <ul className="mt-2.5 list-none p-0">
               {rankingStores.map((item) => (
-                <li key={item.rank} className="mt-4 flex items-center gap-2" style={{ color: token.colorText }}>
+                <li
+                  key={item.rank}
+                  className="mt-4 flex items-center gap-2"
+                  style={{ color: token.colorText }}
+                >
                   <span
                     className="inline-flex h-5 w-5 items-center justify-center rounded-full text-xs"
                     style={
@@ -341,15 +393,26 @@ export const AnalysisPage = () => {
 
       <Row gutter={[24, 16]}>
         <Col xs={24} xl={12}>
-          <Card title="线上热门搜索" variant="borderless">
+          <Card
+            title={<CardSectionTitle id="popular-searches-heading">线上热门搜索</CardSectionTitle>}
+            variant="borderless"
+          >
             <Row gutter={[24, 16]}>
               <Col span={12}>
                 <Statistic title="搜索用户数" value={12321} />
-                <ReactECharts option={onlineAreaOption} style={{ height: 48 }} theme={resolvedTheme === 'dark' ? 'dark' : undefined} />
+                <ReactECharts
+                  option={onlineAreaOption}
+                  style={{ height: 48 }}
+                  theme={resolvedTheme === 'dark' ? 'dark' : undefined}
+                />
               </Col>
               <Col span={12}>
                 <Statistic title="人均搜索次数" value={2.7} />
-                <ReactECharts option={onlineAreaOption} style={{ height: 48 }} theme={resolvedTheme === 'dark' ? 'dark' : undefined} />
+                <ReactECharts
+                  option={onlineAreaOption}
+                  style={{ height: 48 }}
+                  theme={resolvedTheme === 'dark' ? 'dark' : undefined}
+                />
               </Col>
             </Row>
             <Table
@@ -381,7 +444,7 @@ export const AnalysisPage = () => {
 
         <Col xs={24} xl={12}>
           <Card
-            title="销售额类别占比"
+            title={<CardSectionTitle id="sales-category-heading">销售额类别占比</CardSectionTitle>}
             variant="borderless"
             extra={
               <Segmented
@@ -395,7 +458,11 @@ export const AnalysisPage = () => {
               />
             }
           >
-            <ReactECharts option={proportionOption} style={{ height: 340 }} theme={resolvedTheme === 'dark' ? 'dark' : undefined} />
+            <ReactECharts
+              option={proportionOption}
+              style={{ height: 340 }}
+              theme={resolvedTheme === 'dark' ? 'dark' : undefined}
+            />
           </Card>
         </Col>
       </Row>

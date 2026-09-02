@@ -1,5 +1,5 @@
 version: 1
-updatedAt: "2026-08-14"
+updatedAt: '2026-09-02'
 project: codex-admin-quick-start
 
 pageModules:
@@ -51,6 +51,7 @@ componentCatalog:
       - 渲染筛选条件并提交过滤参数
       - 内置 text、number、select、remote-select 与日期类标准字段
       - 字段变化只更新表单值，仍由“查询”动作触发列表请求
+      - 依赖选项加载时展示 loading，失败时提供可聚焦重试入口并隔离过期请求
     useWhen:
       - 页面目标是“列表查询”
       - 需要 name/status/date 等过滤项
@@ -244,6 +245,7 @@ componentCatalog:
       - 组合调用方 beforeUpload 校验，失败或压缩后超限时不发起请求
       - 通过 tooltip 渲染上传说明，保持上传卡片与提示文本的固定间距和样式
       - 原子合并并发上传结果，忽略已删除文件的迟到响应和被父级值替换的上传任务
+      - 单文件替换开始时清空旧值，失败后恢复最近一次稳定文件，连续替换不恢复中间态
     useWhen:
       - 表单字段需要上传文件并把 URL 写回表单值
       - 上传成功结果是 string 或 string[] 类型的文件地址
@@ -252,6 +254,25 @@ componentCatalog:
       - Excel 导入、批量导入、论文合并等上传后触发业务动作和列表刷新的流程
       - 视频 SDK、富文本内容上传等有独立上传协议或进度状态机的场景
       - 上传说明仅为了视觉提示却准备放到 AntD Form.Item extra 的场景；应使用 UploadFormItem.tooltip
+
+  - name: CardSectionTitle
+    source: src/shared/components/card-section-title.tsx
+    type: semantic-heading
+    sharedCapability:
+      capabilityId: semantic-card-section-title
+      sourceProject: sentry-lite
+      localStatus: verified
+      evidence:
+        - src/shared/components/card-section-title.test.tsx
+    responsibilities:
+      - 在 Ant Design Card title 槽位中渲染真实 Typography heading
+      - 支持 heading level、id 与 tabIndex，并清除默认标题外边距
+    useWhen:
+      - Card 标题承担页面区块层级语义
+      - 错误聚焦或锚点导航需要稳定标题 id
+    avoidWhen:
+      - Card title 只是状态标签或不构成文档层级的短文本
+      - 页面主标题已有专用 PageHeader 组件
 
   - name: ListExcelActions
     source: src/shared/components/list-excel-actions.tsx

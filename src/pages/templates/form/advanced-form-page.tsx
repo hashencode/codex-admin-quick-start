@@ -1,8 +1,6 @@
+import { CloseCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import {
-  CloseCircleOutlined,
-  PlusOutlined,
-} from '@ant-design/icons'
-import {
+  App,
   Button,
   Card,
   Col,
@@ -15,15 +13,18 @@ import {
   Space,
   Table,
   TimePicker,
-  message,
   theme,
 } from 'antd'
 import type { Dayjs } from 'dayjs'
-import { useMemo, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PageHeaderWithBack } from '../../../shared/components/form-page-header'
+import { CardSectionTitle } from '../../../shared/components/card-section-title'
 import { SortActionGroup } from '../../../shared/components/sort-action-group'
 import { FORM_ERROR_SCROLL_OPTIONS } from '../../../shared/template-kit/form'
+import { normalizeDateTimeRange } from '../../../shared/utils/date-time-range'
+
+void React
 
 type MemberItem = {
   key: string
@@ -69,7 +70,10 @@ const initialMembers: MemberItem[] = [
   { key: '3', name: 'Joe Black', workId: '00003', department: 'Sydney No. 1 Lake Park' },
 ]
 
+const ADVANCED_FORM_DATE_TIME_RANGE_MAX_MS = 365 * 24 * 60 * 60_000
+
 export const AdvancedFormPage = () => {
+  const { message } = App.useApp()
   const navigate = useNavigate()
   const [form] = Form.useForm<AdvancedValues>()
   const [errorFields, setErrorFields] = useState<{ name: string; errors: string[] }[]>([])
@@ -112,7 +116,14 @@ export const AdvancedFormPage = () => {
     >
       <div className="space-y-4 pb-20">
         <PageHeaderWithBack title="高级表单" onBack={() => navigate('/template/list/table')} />
-        <Card title="仓库管理" variant="borderless">
+        <Card
+          title={
+            <CardSectionTitle id="repository-management-heading" level={5}>
+              仓库管理
+            </CardSectionTitle>
+          }
+          variant="borderless"
+        >
           <Row gutter={16}>
             <Col lg={6} md={12} xs={24}>
               <Form.Item
@@ -169,7 +180,18 @@ export const AdvancedFormPage = () => {
               <Form.Item
                 label="生效日期"
                 name="dateRange"
-                rules={[{ required: true, message: '请选择生效日期' }]}
+                rules={[
+                  { required: true, message: '请选择生效日期' },
+                  {
+                    validator: (_, value: [Dayjs, Dayjs] | undefined) =>
+                      normalizeDateTimeRange(
+                        value?.map((item) => item?.toDate()) as [Date, Date] | undefined,
+                        ADVANCED_FORM_DATE_TIME_RANGE_MAX_MS
+                      )
+                        ? Promise.resolve()
+                        : Promise.reject(new Error('生效日期必须有效、不能相同且最长为 365 天')),
+                  },
+                ]}
               >
                 <DatePicker.RangePicker className="w-full" />
               </Form.Item>
@@ -192,7 +214,14 @@ export const AdvancedFormPage = () => {
           </Row>
         </Card>
 
-        <Card title="任务管理" variant="borderless">
+        <Card
+          title={
+            <CardSectionTitle id="task-management-heading" level={5}>
+              任务管理
+            </CardSectionTitle>
+          }
+          variant="borderless"
+        >
           <Row gutter={16}>
             <Col lg={6} md={12} xs={24}>
               <Form.Item
@@ -269,7 +298,14 @@ export const AdvancedFormPage = () => {
           </Row>
         </Card>
 
-        <Card title="成员管理" variant="borderless">
+        <Card
+          title={
+            <CardSectionTitle id="member-management-heading" level={5}>
+              成员管理
+            </CardSectionTitle>
+          }
+          variant="borderless"
+        >
           <Form.List name="members">
             {(fields, { add, remove, move }) => (
               <>

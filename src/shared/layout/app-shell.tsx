@@ -8,17 +8,7 @@ import {
   SmileOutlined,
   SunOutlined,
 } from '@ant-design/icons'
-import {
-  Avatar,
-  Breadcrumb,
-  Dropdown,
-  Layout,
-  Menu,
-  Switch,
-  message,
-  theme,
-  Typography,
-} from 'antd'
+import { App, Avatar, Breadcrumb, Dropdown, Layout, Menu, Switch, theme, Typography } from 'antd'
 import type { MenuProps } from 'antd'
 import React, { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -29,10 +19,7 @@ import {
   isMswGlobalToggleAvailable,
   setStoredMswEnabled,
 } from '../../infrastructure/msw/config'
-import {
-  RoutePageMetaProvider,
-  type RouteBreadcrumbItem,
-} from './route-page-meta-context'
+import { RoutePageMetaProvider, type RouteBreadcrumbItem } from './route-page-meta-context'
 import { useTheme, type FormContentAlign, type ThemeMode } from '../contexts/theme-context'
 import { getDisplayNameAvatarText, normalizeDisplayName } from '../utils/display-name'
 
@@ -76,21 +63,40 @@ type AppShellProps = {
 }
 
 export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
+  const { message } = App.useApp()
   const navigate = useNavigate()
   const location = useLocation()
   const { role, displayName, accountName, logout } = useAuth()
-  const {
-    formContentAlign,
-    mode,
-    resolvedTheme,
-    setFormContentAlign,
-    setMode,
-  } = useTheme()
+  const { formContentAlign, mode, resolvedTheme, setFormContentAlign, setMode } = useTheme()
   const { token } = theme.useToken()
 
   const [collapsed, setCollapsed] = useState(false)
   const [mswEnabled, setMswEnabled] = useState(getStoredMswEnabled)
   const [switchLoading, setSwitchLoading] = useState(false)
+  const pendingPreferenceAnnouncementRef = React.useRef<
+    | { kind: 'theme'; expected: ThemeMode }
+    | { kind: 'alignment'; expected: FormContentAlign }
+    | undefined
+  >(undefined)
+
+  React.useEffect(() => {
+    const pendingPreferenceAnnouncement = pendingPreferenceAnnouncementRef.current
+    if (!pendingPreferenceAnnouncement) return
+    if (
+      (pendingPreferenceAnnouncement.kind === 'theme' &&
+        mode !== pendingPreferenceAnnouncement.expected) ||
+      (pendingPreferenceAnnouncement.kind === 'alignment' &&
+        formContentAlign !== pendingPreferenceAnnouncement.expected)
+    )
+      return
+
+    const content =
+      pendingPreferenceAnnouncement.kind === 'theme'
+        ? `已切换到${THEME_MODE_LABEL[pendingPreferenceAnnouncement.expected]}`
+        : `表单已切换为${FORM_CONTENT_ALIGN_LABEL[pendingPreferenceAnnouncement.expected]}`
+    void message.success(content)
+    pendingPreferenceAnnouncementRef.current = undefined
+  }, [formContentAlign, message, mode])
 
   const menuRoutes = useMemo(() => {
     return routes.filter(
@@ -326,15 +332,15 @@ export const AppShell = ({ routes = [], headerExtra }: AppShellProps) => {
 
     if (key === 'theme-light' || key === 'theme-dark' || key === 'theme-system') {
       const nextMode = key.replace('theme-', '') as ThemeMode
+      pendingPreferenceAnnouncementRef.current = { kind: 'theme', expected: nextMode }
       setMode(nextMode)
-      void message.success(`已切换到${THEME_MODE_LABEL[nextMode]}`)
       return
     }
 
     if (key === 'form-align-left' || key === 'form-align-center' || key === 'form-align-right') {
       const nextAlign = key.replace('form-align-', '') as FormContentAlign
+      pendingPreferenceAnnouncementRef.current = { kind: 'alignment', expected: nextAlign }
       setFormContentAlign(nextAlign)
-      void message.success(`表单已切换为${FORM_CONTENT_ALIGN_LABEL[nextAlign]}`)
     }
   }
 

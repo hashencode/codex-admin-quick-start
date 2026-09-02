@@ -1,6 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '../../test/render-with-antd-app'
 import { describe, expect, it, rstest } from '@rstest/core'
-import { message } from 'antd'
 import React, { useState } from 'react'
 import {
   normalizeUploadUrl,
@@ -89,15 +88,55 @@ const displayModeScenarios: Array<{
   expectedMode: 'button' | 'card'
 }> = [
   { label: 'mixed accept without a value', props: { accept: '.pdf,.jpg' }, expectedMode: 'button' },
-  { label: 'mixed accept with a jpg value', props: { accept: '.pdf,.jpg', value: '/uploads/PHOTO.JPG?token=1#preview' }, expectedMode: 'card' },
-  { label: 'mixed accept with a pdf value', props: { accept: '.pdf,.jpg', value: '/uploads/file.pdf' }, expectedMode: 'button' },
-  { label: 'mixed accept with an image in an array', props: { accept: '.pdf,.png', multiple: true, value: ['/uploads/file.pdf', '/uploads/image.png'] }, expectedMode: 'card' },
-  { label: 'mixed accept with an image in a comma value', props: { accept: '.pdf,.png', multiple: true, value: '/uploads/file.pdf,/uploads/image.png' }, expectedMode: 'card' },
-  { label: 'mixed accept with an unknown value', props: { accept: '.pdf,.png', value: '/uploads/unknown' }, expectedMode: 'button' },
-  { label: 'image accept with an unknown value', props: { accept: '.png,image/jpeg', value: '/uploads/unknown' }, expectedMode: 'card' },
-  { label: 'explicit button with an image value', props: { accept: '.pdf,.jpg', displayMode: 'button', value: '/uploads/photo.jpg' }, expectedMode: 'button' },
-  { label: 'legacy text list with an image value', props: { accept: '.pdf,.jpg', listType: 'text', value: '/uploads/photo.jpg' }, expectedMode: 'button' },
-  { label: 'explicit card with a pdf value', props: { accept: '.pdf', displayMode: 'card', value: '/uploads/file.pdf' }, expectedMode: 'card' },
+  {
+    label: 'mixed accept with a jpg value',
+    props: { accept: '.pdf,.jpg', value: '/uploads/PHOTO.JPG?token=1#preview' },
+    expectedMode: 'card',
+  },
+  {
+    label: 'mixed accept with a pdf value',
+    props: { accept: '.pdf,.jpg', value: '/uploads/file.pdf' },
+    expectedMode: 'button',
+  },
+  {
+    label: 'mixed accept with an image in an array',
+    props: {
+      accept: '.pdf,.png',
+      multiple: true,
+      value: ['/uploads/file.pdf', '/uploads/image.png'],
+    },
+    expectedMode: 'card',
+  },
+  {
+    label: 'mixed accept with an image in a comma value',
+    props: { accept: '.pdf,.png', multiple: true, value: '/uploads/file.pdf,/uploads/image.png' },
+    expectedMode: 'card',
+  },
+  {
+    label: 'mixed accept with an unknown value',
+    props: { accept: '.pdf,.png', value: '/uploads/unknown' },
+    expectedMode: 'button',
+  },
+  {
+    label: 'image accept with an unknown value',
+    props: { accept: '.png,image/jpeg', value: '/uploads/unknown' },
+    expectedMode: 'card',
+  },
+  {
+    label: 'explicit button with an image value',
+    props: { accept: '.pdf,.jpg', displayMode: 'button', value: '/uploads/photo.jpg' },
+    expectedMode: 'button',
+  },
+  {
+    label: 'legacy text list with an image value',
+    props: { accept: '.pdf,.jpg', listType: 'text', value: '/uploads/photo.jpg' },
+    expectedMode: 'button',
+  },
+  {
+    label: 'explicit card with a pdf value',
+    props: { accept: '.pdf', displayMode: 'card', value: '/uploads/file.pdf' },
+    expectedMode: 'card',
+  },
 ]
 
 const acceptedFileScenarios: Array<{
@@ -107,18 +146,31 @@ const acceptedFileScenarios: Array<{
   fileType: string
 }> = [
   { label: 'empty accept', accept: '', fileName: 'anything.bin', fileType: '' },
-  { label: 'exact mime', accept: 'application/pdf', fileName: 'document.bin', fileType: 'application/pdf' },
+  {
+    label: 'exact mime',
+    accept: 'application/pdf',
+    fileName: 'document.bin',
+    fileType: 'application/pdf',
+  },
   { label: 'wildcard mime', accept: 'image/*', fileName: 'image.bin', fileType: 'image/jpeg' },
-  { label: 'extension with empty mime', accept: '.pdf,application/pdf', fileName: 'fallback.pdf', fileType: '' },
-  { label: 'object accept format', accept: { format: '.pdf' }, fileName: 'object.pdf', fileType: '' },
+  {
+    label: 'extension with empty mime',
+    accept: '.pdf,application/pdf',
+    fileName: 'fallback.pdf',
+    fileType: '',
+  },
+  {
+    label: 'object accept format',
+    accept: { format: '.pdf' },
+    fileName: 'object.pdf',
+    fileType: '',
+  },
 ]
 
 describe('UploadFormItem', () => {
   it('defaults to an image-only card upload', () => {
     const uploadFile = async () => '/uploads/file'
-    const { container } = render(
-      <UploadFormItem uploadFile={uploadFile} uploadText="选择图片" />
-    )
+    const { container } = render(<UploadFormItem uploadFile={uploadFile} uploadText="选择图片" />)
 
     expect(getUploadInput(container).accept).toBe('.jpg,.jpeg,.png')
     expect(container.querySelector('.ax-upload-form-item--card')).toBeTruthy()
@@ -156,7 +208,6 @@ describe('UploadFormItem', () => {
     const uploadFile = rstest.fn(async () => '/uploads/new.png')
     const onChange = rstest.fn()
     const beforeUpload = rstest.fn(async (file: File) => file)
-    const errorSpy = rstest.spyOn(message, 'error')
     const { container } = render(
       <UploadFormItem
         accept=".pdf"
@@ -172,13 +223,12 @@ describe('UploadFormItem', () => {
     })
 
     await waitFor(() => expect(beforeUpload).toHaveBeenCalledTimes(1))
-    expect(errorSpy).toHaveBeenCalledWith('文件格式不支持，请上传 .pdf 格式的文件。')
+    expect(await screen.findByText('文件格式不支持，请上传 .pdf 格式的文件。')).toBeTruthy()
     expect(compressorMock.files).toEqual([])
     expect(uploadFile).not.toHaveBeenCalled()
     expect(onChange).not.toHaveBeenCalled()
     expect(container.textContent).not.toContain('notes.png')
     expect(container.innerHTML).toContain('/uploads/existing.pdf')
-    errorSpy.mockRestore()
   })
 
   it('validates the candidate returned by external beforeUpload without renaming blobs', async () => {
@@ -187,7 +237,6 @@ describe('UploadFormItem', () => {
       uploadedFiles.push(file)
       return `/uploads/${file.name}`
     }
-    const errorSpy = rstest.spyOn(message, 'error')
     const source = new File(['heic'], 'photo.heic', { type: 'image/heic' })
     const { container, rerender } = render(
       <UploadFormItem
@@ -207,17 +256,18 @@ describe('UploadFormItem', () => {
       />
     )
     fireEvent.change(getUploadInput(container), { target: { files: [source] } })
-    await waitFor(() => expect(errorSpy).toHaveBeenCalled())
+    expect(
+      await screen.findByText('文件格式不支持，请上传 .jpg、.jpeg、.png 格式的文件。')
+    ).toBeTruthy()
     expect(uploadedFiles).toHaveLength(1)
 
     const rejectedHook = rstest.fn(() => false as const)
-    const errorCallCount = errorSpy.mock.calls.length
+    const errorMessageCount = screen.getAllByText(/文件格式不支持/).length
     rerender(<UploadFormItem beforeUpload={rejectedHook} uploadFile={uploadFile} />)
     fireEvent.change(getUploadInput(container), { target: { files: [source] } })
     await waitFor(() => expect(rejectedHook).toHaveBeenCalledTimes(1))
     expect(uploadedFiles).toHaveLength(1)
-    expect(errorSpy).toHaveBeenCalledTimes(errorCallCount)
-    errorSpy.mockRestore()
+    expect(screen.getAllByText(/文件格式不支持/)).toHaveLength(errorMessageCount)
   })
 
   it('compresses supported images and aligns the filename with the output mime type', async () => {
@@ -284,8 +334,12 @@ describe('UploadFormItem', () => {
   })
 
   it('normalizes host-only upload urls for preview display', () => {
-    expect(normalizeUploadUrl('oss.example.com/license.png')).toBe('https://oss.example.com/license.png')
-    expect(normalizeUploadUrl('//oss.example.com/license.png')).toBe('https://oss.example.com/license.png')
+    expect(normalizeUploadUrl('oss.example.com/license.png')).toBe(
+      'https://oss.example.com/license.png'
+    )
+    expect(normalizeUploadUrl('//oss.example.com/license.png')).toBe(
+      'https://oss.example.com/license.png'
+    )
     expect(normalizeUploadUrl('/uploads/license.png')).toBe('/uploads/license.png')
     expect(normalizeUploadUrl('uploads/license.png')).toBe('uploads/license.png')
   })
@@ -350,12 +404,12 @@ describe('UploadFormItem', () => {
     })
 
     await waitFor(() => {
-      expect(changes[0]).toBe('https://oss.example.com/license.png')
+      expect(changes).toEqual([undefined, 'https://oss.example.com/license.png'])
     })
     expect(uploadedFileName).toBe('license.png')
   })
 
-  it('keeps current value when upload fails', async () => {
+  it('temporarily clears and restores the current single value when replacement fails', async () => {
     const changes: Array<UploadFormItemValue | undefined> = []
     let rejectUpload: ((error: Error) => void) | undefined
     const uploadFile = () =>
@@ -387,13 +441,83 @@ describe('UploadFormItem', () => {
     await waitFor(() => {
       expect(container.textContent).toContain('existing.pdf')
     })
-    expect(changes.length).toBe(0)
+    expect(changes).toEqual([undefined, '/uploads/existing.pdf'])
+  })
+
+  it('restores the last stable single file after consecutive replacement failures', async () => {
+    const pending = new Map<string, { reject: (error: Error) => void }>()
+    const uploadFile = (file: File) =>
+      new Promise<string>((_resolve, reject) => pending.set(file.name, { reject }))
+    const { container } = render(
+      <UploadFormItem
+        accept=".pdf"
+        listType="picture-card"
+        value="/uploads/existing.pdf"
+        uploadFile={uploadFile}
+      />
+    )
+
+    fireEvent.change(getUploadInput(container), {
+      target: { files: [new File(['a'], 'a.pdf', { type: 'application/pdf' })] },
+    })
+    await waitFor(() => expect(pending.has('a.pdf')).toBe(true))
+    fireEvent.change(getUploadInput(container), {
+      target: { files: [new File(['b'], 'b.pdf', { type: 'application/pdf' })] },
+    })
+    await waitFor(() => expect(pending.has('b.pdf')).toBe(true))
+
+    await act(async () => {
+      pending.get('a.pdf')?.reject(new Error('a failed'))
+      await Promise.resolve()
+      pending.get('b.pdf')?.reject(new Error('b failed'))
+      await Promise.resolve()
+    })
+
+    await waitFor(() => expect(container.textContent).toContain('existing.pdf'))
+  })
+
+  it('keeps the stable file when a controlled parent accepts replacement clear events', async () => {
+    const pending = new Map<string, { reject: (error: Error) => void }>()
+    const uploadFile = (file: File) =>
+      new Promise<string>((_resolve, reject) => pending.set(file.name, { reject }))
+    const Wrapper = () => {
+      const [value, setValue] = useState<UploadFormItemValue | undefined>('/uploads/existing.pdf')
+      return (
+        <UploadFormItem
+          accept=".pdf"
+          listType="picture-card"
+          value={value}
+          onChange={setValue}
+          uploadFile={uploadFile}
+        />
+      )
+    }
+    const { container } = render(<Wrapper />)
+
+    fireEvent.change(getUploadInput(container), {
+      target: { files: [new File(['a'], 'a.pdf', { type: 'application/pdf' })] },
+    })
+    await waitFor(() => expect(pending.has('a.pdf')).toBe(true))
+    fireEvent.change(getUploadInput(container), {
+      target: { files: [new File(['b'], 'b.pdf', { type: 'application/pdf' })] },
+    })
+    await waitFor(() => expect(pending.has('b.pdf')).toBe(true))
+
+    await act(async () => {
+      pending.get('a.pdf')?.reject(new Error('a failed'))
+      await Promise.resolve()
+      pending.get('b.pdf')?.reject(new Error('b failed'))
+      await Promise.resolve()
+    })
+
+    await waitFor(() => expect(container.textContent).toContain('existing.pdf'))
   })
 
   it('keeps both files when concurrent uploads finish out of order', async () => {
     const changes: Array<UploadFormItemValue | undefined> = []
     const pending = new Map<string, (url: string) => void>()
-    const uploadFile = (file: File) => new Promise<string>((resolve) => pending.set(file.name, resolve))
+    const uploadFile = (file: File) =>
+      new Promise<string>((resolve) => pending.set(file.name, resolve))
     const Wrapper = () => {
       const [value, setValue] = useState<string[]>([])
       return (
@@ -419,12 +543,17 @@ describe('UploadFormItem', () => {
     pending.get('b.pdf')?.('/uploads/b.pdf')
     pending.get('a.pdf')?.('/uploads/a.pdf')
 
-    await waitFor(() => expect([...(changes.at(-1) as string[])].sort()).toEqual(['/uploads/a.pdf', '/uploads/b.pdf']))
+    await waitFor(() =>
+      expect([...(changes.at(-1) as string[])].sort()).toEqual(['/uploads/a.pdf', '/uploads/b.pdf'])
+    )
   })
 
   it('does not roll back a successful sibling when another concurrent upload fails', async () => {
     const changes: Array<UploadFormItemValue | undefined> = []
-    const pending = new Map<string, { resolve: (url: string) => void; reject: (error: Error) => void }>()
+    const pending = new Map<
+      string,
+      { resolve: (url: string) => void; reject: (error: Error) => void }
+    >()
     const uploadFile = (file: File) =>
       new Promise<string>((resolve, reject) => pending.set(file.name, { resolve, reject }))
     const { container } = render(
@@ -450,12 +579,17 @@ describe('UploadFormItem', () => {
   it('keeps an external controlled value authoritative while an upload is pending', async () => {
     const changes: Array<UploadFormItemValue | undefined> = []
     let resolveUpload: ((url: string) => void) | undefined
-    const uploadFile = () => new Promise<string>((resolve) => { resolveUpload = resolve })
+    const uploadFile = () =>
+      new Promise<string>((resolve) => {
+        resolveUpload = resolve
+      })
     const Wrapper = () => {
       const [value, setValue] = useState<string[]>([])
       return (
         <>
-          <button type="button" onClick={() => setValue(['/uploads/external.pdf'])}>外部更新</button>
+          <button type="button" onClick={() => setValue(['/uploads/external.pdf'])}>
+            外部更新
+          </button>
           <UploadFormItem
             accept=".pdf"
             multiple
@@ -484,7 +618,10 @@ describe('UploadFormItem', () => {
   it('does not restore a removed in-flight file after its upload succeeds', async () => {
     const changes: Array<UploadFormItemValue | undefined> = []
     let resolveUpload: ((url: string) => void) | undefined
-    const uploadFile = () => new Promise<string>((resolve) => { resolveUpload = resolve })
+    const uploadFile = () =>
+      new Promise<string>((resolve) => {
+        resolveUpload = resolve
+      })
     const { container } = render(
       <UploadFormItem
         accept=".pdf"
@@ -493,7 +630,9 @@ describe('UploadFormItem', () => {
         uploadFile={uploadFile}
         onChange={(value) => changes.push(value)}
         itemRender={(_, __, ___, actions) => (
-          <button type="button" onClick={actions.remove}>移除上传文件</button>
+          <button type="button" onClick={actions.remove}>
+            移除上传文件
+          </button>
         )}
       />
     )
@@ -511,7 +650,10 @@ describe('UploadFormItem', () => {
   it('does not emit a late upload result after unmount', async () => {
     const changes: Array<UploadFormItemValue | undefined> = []
     let resolveUpload: ((url: string) => void) | undefined
-    const uploadFile = () => new Promise<string>((resolve) => { resolveUpload = resolve })
+    const uploadFile = () =>
+      new Promise<string>((resolve) => {
+        resolveUpload = resolve
+      })
     const { container, unmount } = render(
       <UploadFormItem
         accept=".pdf"
@@ -528,7 +670,7 @@ describe('UploadFormItem', () => {
       await Promise.resolve()
     })
 
-    expect(changes).toEqual([])
+    expect(changes).toEqual([undefined])
   })
 
   it('rejects files over size limit before calling upload', () => {

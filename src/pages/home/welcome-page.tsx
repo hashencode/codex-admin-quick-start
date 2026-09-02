@@ -1,4 +1,7 @@
+import React from 'react'
 import { Card, Typography } from 'antd'
+
+void React
 
 export const WelcomePage = () => {
   return (

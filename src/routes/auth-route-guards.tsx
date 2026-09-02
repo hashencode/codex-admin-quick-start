@@ -2,6 +2,7 @@ import React from 'react'
 import type { PropsWithChildren } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../infrastructure/auth/use-auth'
+import { resolveInternalReturnPath } from '../shared/utils/internal-return-path'
 void React
 
 export const RequireAuth = ({ children }: PropsWithChildren) => {
@@ -9,7 +10,8 @@ export const RequireAuth = ({ children }: PropsWithChildren) => {
   const location = useLocation()
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+    const from = resolveInternalReturnPath(`${location.pathname}${location.search}${location.hash}`)
+    return <Navigate to="/login" replace state={{ from }} />
   }
 
   return children

@@ -1,32 +1,32 @@
-import {
-  DatePicker,
-  Form,
-  Input,
-  InputNumber,
-  Radio,
-  Select,
-  Tooltip,
-  message,
-  theme,
-} from 'antd'
+import { App, DatePicker, Form, Input, InputNumber, Radio, Select, Tooltip, theme } from 'antd'
 import type { RadioChangeEvent } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import React, { useEffect, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { normalizeApiError, type ApiError } from '../../../infrastructure/http/api-client'
 import { useAuth } from '../../../infrastructure/auth/use-auth'
-import { LIST_REFRESH_CHANNEL, LIST_REFRESH_EVENT } from '../../../shared/constants/list-refresh-channel'
+import {
+  LIST_REFRESH_CHANNEL,
+  LIST_REFRESH_EVENT,
+} from '../../../shared/constants/list-refresh-channel'
 import type { FormPermissionContract } from '../../../shared/template-kit/contracts/page-permission-contract'
-import { BasicCrudFormRecipe, useTemplateFormController, type BasicCrudFormSpec } from '../../../shared/template-kit/form'
+import {
+  BasicCrudFormRecipe,
+  useTemplateFormController,
+  type BasicCrudFormSpec,
+} from '../../../shared/template-kit/form'
 import {
   goBackOrCloseWindow,
   useFormModeAccess,
   useListRefreshChannel,
 } from '../../../shared/template-kit/hooks'
 import { createForm, fetchFormDetail, type FormEntity, type FormPayload, updateForm } from './api'
+import { normalizeDateTimeRange } from '../../../shared/utils/date-time-range'
 
 const { RangePicker } = DatePicker
 void React
+
+const BASIC_FORM_DATE_TIME_RANGE_MAX_MS = 365 * 24 * 60 * 60_000
 
 const BASIC_FORM_PERMISSIONS = {
   read: 'form.read',
@@ -62,20 +62,29 @@ const toFormValues = (entity: FormEntity): BasicFormValues => ({
   publicUsers: entity.publicUsers,
 })
 
-const toFormPayload = (values: BasicFormValues): FormPayload => ({
-  title: values.title,
-  dateRangeStart: values.dateRange[0].toISOString(),
-  dateRangeEnd: values.dateRange[1].toISOString(),
-  goal: values.goal,
-  standard: values.standard,
-  client: values.client,
-  invites: values.invites,
-  weight: values.weight,
-  publicType: values.publicType,
-  publicUsers: values.publicUsers,
-})
+const toFormPayload = (values: BasicFormValues): FormPayload => {
+  const normalizedRange = normalizeDateTimeRange(
+    values.dateRange.map((item) => item.toDate()) as [Date, Date],
+    BASIC_FORM_DATE_TIME_RANGE_MAX_MS
+  )
+  if (!normalizedRange) throw new Error('起止日期无效。')
+
+  return {
+    title: values.title,
+    dateRangeStart: normalizedRange.from,
+    dateRangeEnd: normalizedRange.to,
+    goal: values.goal,
+    standard: values.standard,
+    client: values.client,
+    invites: values.invites,
+    weight: values.weight,
+    publicType: values.publicType,
+    publicUsers: values.publicUsers,
+  }
+}
 
 export const BasicFormPage = () => {
+  const { message } = App.useApp()
   const [form] = Form.useForm<BasicFormValues>()
   const [searchParams] = useSearchParams()
   const { role } = useAuth()
@@ -156,22 +165,48 @@ export const BasicFormPage = () => {
             <Input placeholder="给目标起个名字" />
           </Form.Item>
 
-          <Form.Item label="起止日期" name="dateRange" rules={[{ required: true, message: '请选择起止日期' }]}>
+          <Form.Item
+            label="起止日期"
+            name="dateRange"
+            rules={[
+              { required: true, message: '请选择起止日期' },
+              {
+                validator: (_, value: [Dayjs, Dayjs] | undefined) =>
+                  normalizeDateTimeRange(
+                    value?.map((item) => item?.toDate()) as [Date, Date] | undefined,
+                    BASIC_FORM_DATE_TIME_RANGE_MAX_MS
+                  )
+                    ? Promise.resolve()
+                    : Promise.reject(new Error('起止日期必须有效、不能相同且最长为 365 天')),
+              },
+            ]}
+          >
             <RangePicker className="w-full" />
           </Form.Item>
 
-          <Form.Item label="目标描述" name="goal" rules={[{ required: true, message: '请输入目标描述' }]}>
+          <Form.Item
+            label="目标描述"
+            name="goal"
+            rules={[{ required: true, message: '请输入目标描述' }]}
+          >
             <Input.TextArea rows={4} placeholder="请输入你的阶段性工作目标" />
           </Form.Item>
 
-          <Form.Item label="衡量标准" name="standard" rules={[{ required: true, message: '请输入衡量标准' }]}>
+          <Form.Item
+            label="衡量标准"
+            name="standard"
+            rules={[{ required: true, message: '请输入衡量标准' }]}
+          >
             <Input.TextArea rows={4} placeholder="请输入衡量标准" />
           </Form.Item>
 
           <Form.Item
             label={
               <span>
-                客户 <em className="ml-1 text-xs not-italic" style={{ color: token.colorTextTertiary }}>(选填)</em>
+                客户{' '}
+                <em className="ml-1 text-xs not-italic" style={{ color: token.colorTextTertiary }}>
+                  (选填)
+                </em>
               </span>
             }
             tooltip="目标的服务对象"
@@ -183,7 +218,10 @@ export const BasicFormPage = () => {
           <Form.Item
             label={
               <span>
-                邀评人 <em className="ml-1 text-xs not-italic" style={{ color: token.colorTextTertiary }}>(选填)</em>
+                邀评人{' '}
+                <em className="ml-1 text-xs not-italic" style={{ color: token.colorTextTertiary }}>
+                  (选填)
+                </em>
               </span>
             }
             name="invites"
@@ -194,7 +232,10 @@ export const BasicFormPage = () => {
           <Form.Item
             label={
               <span>
-                权重 <em className="ml-1 text-xs not-italic" style={{ color: token.colorTextTertiary }}>(选填)</em>
+                权重{' '}
+                <em className="ml-1 text-xs not-italic" style={{ color: token.colorTextTertiary }}>
+                  (选填)
+                </em>
               </span>
             }
             name="weight"
@@ -220,7 +261,9 @@ export const BasicFormPage = () => {
                 { value: '2', label: '部分公开' },
                 { value: '3', label: '不公开' },
               ]}
-              onChange={(event: RadioChangeEvent) => form.setFieldValue('publicType', event.target.value)}
+              onChange={(event: RadioChangeEvent) =>
+                form.setFieldValue('publicType', event.target.value)
+              }
             />
           </Form.Item>
 
@@ -262,6 +305,7 @@ export const BasicFormPage = () => {
       isAddMode,
       isReadonly,
       loadDetail,
+      message,
       modeView,
       parsedMode,
       permissionDenied,

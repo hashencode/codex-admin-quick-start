@@ -1,5 +1,5 @@
 import React from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '../../test/render-with-antd-app'
 import { describe, expect, it, rstest } from '@rstest/core'
 import { FilePreview } from './file-preview'
 

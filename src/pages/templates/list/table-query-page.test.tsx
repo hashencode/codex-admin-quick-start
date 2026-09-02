@@ -1,5 +1,5 @@
 import React from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '../../../test/render-with-antd-app'
 import { describe, expect, it, beforeAll, afterAll, afterEach } from '@rstest/core'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
@@ -123,7 +123,7 @@ describe('TableQueryPage', () => {
 
     await waitFor(() => {
       expect(screen.getByText('规则列表加载失败')).toBeTruthy()
-      expect(screen.getByText('请求失败，请稍后重试。')).toBeTruthy()
+      expect(screen.getByText('服务异常')).toBeTruthy()
     })
   })
 

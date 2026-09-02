@@ -2,7 +2,7 @@ import './upload-form-item.css'
 
 import { CloudUploadOutlined } from '@ant-design/icons'
 import { FileUp } from 'lucide-react'
-import { Button, Upload, message } from 'antd'
+import { App, Button, Upload } from 'antd'
 import classNames from 'classnames'
 import type { UploadFile, UploadProps } from 'antd'
 import type { RcFile } from 'antd/es/upload'
@@ -126,10 +126,12 @@ const isImageAsset = (value: string) => {
 
 const readAcceptTypes = (accept: UploadProps['accept']) => {
   const acceptFormat = typeof accept === 'string' ? accept : accept?.format
-  return acceptFormat
-    ?.split(',')
-    .map((item) => item.trim())
-    .filter(Boolean) ?? []
+  return (
+    acceptFormat
+      ?.split(',')
+      .map((item) => item.trim())
+      .filter(Boolean) ?? []
+  )
 }
 
 const matchesAcceptedType = (file: File, accept: UploadProps['accept']) => {
@@ -153,10 +155,12 @@ const matchesAcceptedType = (file: File, accept: UploadProps['accept']) => {
 
 const isImageOnlyAccept = (accept: UploadProps['accept']) => {
   const acceptTypes = readAcceptTypes(accept).map((item) => item.toLowerCase())
-  return acceptTypes.length > 0 &&
+  return (
+    acceptTypes.length > 0 &&
     acceptTypes.every(
       (item) => IMAGE_EXTENSIONS.includes(item) || IMAGE_MIME_TYPE_PATTERN.test(item)
     )
+  )
 }
 
 const toUploadFile = (url: string, hideImageName: boolean): UploadFile => {
@@ -192,7 +196,10 @@ const normalizeValueToUrls = (value: UploadFormItemValue | undefined, multipleMo
     .filter(Boolean)
 }
 
-const toUploadValue = (fileList: UploadFile[], multipleMode: boolean): UploadFormItemValue | undefined => {
+const toUploadValue = (
+  fileList: UploadFile[],
+  multipleMode: boolean
+): UploadFormItemValue | undefined => {
   const urls = fileList
     .map((item) => item.url)
     .filter((item): item is string => typeof item === 'string' && item.length > 0)
@@ -211,7 +218,10 @@ const isSameUploadValue = (
 ) => {
   const leftUrls = normalizeValueToUrls(left, multipleMode).map(normalizeUploadUrl).sort()
   const rightUrls = normalizeValueToUrls(right, multipleMode).map(normalizeUploadUrl).sort()
-  return leftUrls.length === rightUrls.length && leftUrls.every((item, index) => item === rightUrls[index])
+  return (
+    leftUrls.length === rightUrls.length &&
+    leftUrls.every((item, index) => item === rightUrls[index])
+  )
 }
 
 const normalizeUploadError = (error: unknown) => {
@@ -219,9 +229,15 @@ const normalizeUploadError = (error: unknown) => {
 }
 
 const areUploadFileListsEqual = (left: UploadFile[], right: UploadFile[]) =>
-  left.length === right.length && left.every((item, index) => {
+  left.length === right.length &&
+  left.every((item, index) => {
     const other = right[index]
-    return item.uid === other?.uid && item.name === other.name && item.status === other.status && item.url === other.url
+    return (
+      item.uid === other?.uid &&
+      item.name === other.name &&
+      item.status === other.status &&
+      item.url === other.url
+    )
   })
 
 export const UploadFormItem = ({
@@ -243,19 +259,21 @@ export const UploadFormItem = ({
   children,
   ...restProps
 }: UploadFormItemProps) => {
+  const { message } = App.useApp()
   const multipleMode = Boolean(restProps.multiple) || maxCount > 1
   const effectiveDisabled = readonly || disabled
-  const valueUrls = useMemo(
-    () => normalizeValueToUrls(value, multipleMode),
-    [multipleMode, value]
-  )
+  const valueUrls = useMemo(() => normalizeValueToUrls(value, multipleMode), [multipleMode, value])
   const hasImageValue = valueUrls.some(isImageAsset)
   const resolvedDisplayMode: Exclude<UploadFormItemDisplayMode, 'auto'> =
     displayMode !== 'auto'
       ? displayMode
       : listType
-        ? listType === 'picture-card' ? 'card' : 'button'
-        : hasImageValue || isImageOnlyAccept(accept) ? 'card' : 'button'
+        ? listType === 'picture-card'
+          ? 'card'
+          : 'button'
+        : hasImageValue || isImageOnlyAccept(accept)
+          ? 'card'
+          : 'button'
   const resolvedListType =
     displayMode === 'auto' && listType
       ? listType
@@ -263,11 +281,10 @@ export const UploadFormItem = ({
         ? 'picture-card'
         : 'text'
   const [fileList, setFileList] = useState<UploadFile[]>(() =>
-    valueUrls.map((url) =>
-      toUploadFile(url, resolvedDisplayMode === 'card')
-    )
+    valueUrls.map((url) => toUploadFile(url, resolvedDisplayMode === 'card'))
   )
   const fileListRef = useRef(fileList)
+  const stableFileListRef = useRef(fileList)
   const lastEmittedValueRef = useRef<UploadFormItemValue | undefined>(value)
   const mountedRef = useRef(true)
   const [previewOpen, setPreviewOpen] = useState(false)
@@ -293,17 +310,23 @@ export const UploadFormItem = ({
   }, [])
 
   useEffect(() => {
-    const valueFiles = valueUrls.map((url) =>
-      toUploadFile(url, resolvedDisplayMode === 'card')
-    )
-    const pendingFiles = isSameUploadValue(value, lastEmittedValueRef.current, multipleMode)
+    const valueFiles = valueUrls.map((url) => toUploadFile(url, resolvedDisplayMode === 'card'))
+    const reflectsInternalChange = isSameUploadValue(value, lastEmittedValueRef.current, multipleMode)
+    const pendingFiles = reflectsInternalChange
       ? fileListRef.current.filter((item) => item.status === 'uploading')
       : []
     const nextFileList = [
       ...valueFiles,
-      ...pendingFiles.filter((pendingFile) => !valueFiles.some((item) => item.uid === pendingFile.uid)),
+      ...pendingFiles.filter(
+        (pendingFile) => !valueFiles.some((item) => item.uid === pendingFile.uid)
+      ),
     ].slice(0, maxCount)
-    replaceFileList((current) => areUploadFileListsEqual(current, nextFileList) ? current : nextFileList)
+    if (!reflectsInternalChange) {
+      stableFileListRef.current = valueFiles
+    }
+    replaceFileList((current) =>
+      areUploadFileListsEqual(current, nextFileList) ? current : nextFileList
+    )
   }, [maxCount, multipleMode, replaceFileList, resolvedDisplayMode, value, valueUrls])
 
   const emitChange = useCallback(
@@ -351,7 +374,10 @@ export const UploadFormItem = ({
         return false
       }
 
-      const nextFileList = replaceFileList((current) => current.filter((item) => item.uid !== target.uid))
+      const nextFileList = replaceFileList((current) =>
+        current.filter((item) => item.uid !== target.uid)
+      )
+      stableFileListRef.current = nextFileList.filter((item) => item.status !== 'uploading')
       emitChange(nextFileList)
       return true
     },
@@ -363,7 +389,7 @@ export const UploadFormItem = ({
       const rawFile = file as File & { uid?: string }
       const fileSizeLimitBytes = fileSizeLimitMB * 1024 * 1024
       const fileUid = readUploadFileUid(rawFile)
-      const previousFileList = fileListRef.current
+      const previousStableFileList = stableFileListRef.current
 
       if (rawFile.size > fileSizeLimitBytes) {
         const error = new Error(`文件大小不能超过 ${fileSizeLimitMB}MB。`)
@@ -372,15 +398,20 @@ export const UploadFormItem = ({
         return
       }
 
-      replaceFileList((current) => {
+      const uploadingFileList = replaceFileList((current) => {
         const uploadingItem: UploadFile = {
           uid: fileUid,
           name: rawFile.name,
           status: 'uploading',
         }
         const withoutCurrentFile = current.filter((item) => item.uid !== fileUid)
-        return multipleMode ? [...withoutCurrentFile, uploadingItem].slice(0, maxCount) : [uploadingItem]
+        return multipleMode
+          ? [...withoutCurrentFile, uploadingItem].slice(0, maxCount)
+          : [uploadingItem]
       })
+      if (!multipleMode) {
+        emitChange(uploadingFileList)
+      }
 
       try {
         const uploadedUrl = await uploadFile(rawFile)
@@ -408,9 +439,12 @@ export const UploadFormItem = ({
           }
 
           committed = true
-          return multipleMode ? current.map((item) => (item.uid === fileUid ? doneFile : item)) : [doneFile]
+          return multipleMode
+            ? current.map((item) => (item.uid === fileUid ? doneFile : item))
+            : [doneFile]
         })
         if (committed) {
+          stableFileListRef.current = nextFileList.filter((item) => item.status !== 'uploading')
           emitChange(nextFileList)
           onSuccess?.({ url: uploadedUrl })
         }
@@ -419,16 +453,22 @@ export const UploadFormItem = ({
           return
         }
         const normalized = normalizeUploadError(error)
-        let handled = false
-        replaceFileList((current) => {
+        let restored = false
+        const restoredFileList = replaceFileList((current) => {
           if (!current.some((item) => item.uid === fileUid)) {
             return current
           }
 
-          handled = true
-          return multipleMode ? current.filter((item) => item.uid !== fileUid) : previousFileList
+          restored = true
+          return multipleMode
+            ? current.filter((item) => item.uid !== fileUid)
+            : previousStableFileList
         })
-        if (handled) {
+        if (restored) {
+          if (!multipleMode) {
+            stableFileListRef.current = previousStableFileList
+            emitChange(restoredFileList)
+          }
           void message.error(normalized.message)
           onError?.(normalized)
         }
@@ -438,6 +478,7 @@ export const UploadFormItem = ({
       emitChange,
       fileSizeLimitMB,
       maxCount,
+      message,
       multipleMode,
       replaceFileList,
       resolvedDisplayMode,
@@ -468,12 +509,7 @@ export const UploadFormItem = ({
         {uploadLimitReached ? `最多上传${maxCount}个文件` : (uploadText ?? '上传文件')}
       </Button>
     ) : (
-      <FileUp
-        aria-label="上传"
-        color="currentColor"
-        size={30}
-        strokeWidth={1.5}
-      />
+      <FileUp aria-label="上传" color="currentColor" size={30} strokeWidth={1.5} />
     )
 
   return (
@@ -533,7 +569,7 @@ export const UploadFormItem = ({
         onPreview={handlePreview}
         onRemove={handleRemove}
       >
-        {shouldShowTrigger ? children ?? defaultTrigger : null}
+        {shouldShowTrigger ? (children ?? defaultTrigger) : null}
       </Upload>
       {helperText ? <div className="mt-2 text-description">{helperText}</div> : null}
       {previewFile?.url ? (

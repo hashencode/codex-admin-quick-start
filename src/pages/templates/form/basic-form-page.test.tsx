@@ -1,5 +1,5 @@
 import React from 'react'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '../../../test/render-with-antd-app'
 import { describe, expect, it, beforeAll, afterAll, afterEach, beforeEach } from '@rstest/core'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
@@ -154,6 +154,13 @@ describe('BasicFormPage', () => {
   })
 
   it('publishes list refresh event after successful add submit', async () => {
+    let submittedPayload: Record<string, unknown> | undefined
+    server.use(
+      http.post('*/api/template/forms', async ({ request }) => {
+        submittedPayload = (await request.json()) as Record<string, unknown>
+        return HttpResponse.json({ data: { ...submittedPayload, resourceKey: 'created' } })
+      })
+    )
     const { container } = renderPage('/template/list/table/form?mode=add')
 
     await waitFor(() => {
@@ -180,15 +187,14 @@ describe('BasicFormPage', () => {
         )
       ).toBe(true)
     })
+    expect(submittedPayload?.dateRangeStart).toMatch(/:00\.000Z$/)
+    expect(submittedPayload?.dateRangeEnd).toMatch(/:00\.000Z$/)
   })
 
   it('does not publish list refresh when add submit fails', async () => {
     server.use(
       http.post('*/api/template/forms', () =>
-        HttpResponse.json(
-          { errorCode: 'QUERY_SERVER_ERROR', message: '提交失败' },
-          { status: 500 }
-        )
+        HttpResponse.json({ errorCode: 'QUERY_SERVER_ERROR', message: '提交失败' }, { status: 500 })
       )
     )
 

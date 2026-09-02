@@ -1,5 +1,5 @@
 import { PlusOutlined } from '@ant-design/icons'
-import { Button, Drawer, Space, Table, Tag, Typography, message } from 'antd'
+import { App, Button, Drawer, Space, Table, Tag, Typography } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { normalizeApiError, type ApiError } from '../../../infrastructure/http/api-client'
@@ -91,6 +91,7 @@ const toFilters = (values: RuleSearchFormValues): RuleListFilters => ({
 })
 
 export const TableQueryPage = () => {
+  const { message } = App.useApp()
   const [selectedRows, setSelectedRows] = useState<RuleItem[]>([])
   const [drawerRow, setDrawerRow] = useState<RuleItem | null>(null)
   const [deletedRuleKeys, setDeletedRuleKeys] = useState<string[]>([])
@@ -120,7 +121,7 @@ export const TableQueryPage = () => {
       await reload()
       void message.success(`已删除规则：${rule.name}`)
     },
-    [deletedRuleKeys]
+    [deletedRuleKeys, message]
   )
 
   const filterFields = useMemo<TemplateListFilterField<RuleSearchFormValues>[]>(

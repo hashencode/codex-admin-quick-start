@@ -2,7 +2,7 @@ import '../../index.css'
 
 import { expect, it, describe } from '@rstest/core'
 import { page } from '@rstest/browser'
-import { render, waitFor } from '@testing-library/react'
+import { render, waitFor } from '../../test/render-with-antd-app'
 import React from 'react'
 import { UploadFormItem } from './upload-form-item'
 
@@ -44,11 +44,7 @@ describe('UploadFormItem Browser Mode', () => {
   it('switches mixed accepts from text to card based on returned values and keeps overrides', async () => {
     const uploadFile = async () => '/uploads/file'
     const { rerender } = render(
-      <UploadFormItem
-        accept=".pdf,.png"
-        value="/uploads/file.pdf"
-        uploadFile={uploadFile}
-      />
+      <UploadFormItem accept=".pdf,.png" value="/uploads/file.pdf" uploadFile={uploadFile} />
     )
 
     await waitFor(() => {
@@ -119,7 +115,11 @@ describe('UploadFormItem Browser Mode', () => {
     )
     const input = document.querySelector('input[type="file"]') as HTMLInputElement
     const transfer = new DataTransfer()
-    transfer.items.add(new File(['x'], 'notes.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }))
+    transfer.items.add(
+      new File(['x'], 'notes.docx', {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      })
+    )
     input.files = transfer.files
     input.dispatchEvent(new Event('change', { bubbles: true }))
 
@@ -157,7 +157,9 @@ describe('UploadFormItem Browser Mode', () => {
     )
 
     await expect.element(page.locator('.ax-upload-form-item .ant-upload-select')).toBeVisible()
-    await expect.element(page.getByText('请上传格式为jpg、jpeg、png格式，大小不超过10MB的文件')).toBeVisible()
+    await expect
+      .element(page.getByText('请上传格式为jpg、jpeg、png格式，大小不超过10MB的文件'))
+      .toBeVisible()
 
     const uploadSelect = document.querySelector('.ax-upload-form-item .ant-upload-select')
     const tooltip = document.querySelector('.mt-2.text-description')
@@ -197,5 +199,36 @@ describe('UploadFormItem Browser Mode', () => {
     expect(uploadedFile?.size).toBeLessThan(originalFile.size)
     expect(uploadedFile?.name).toBe('large-image.jpg')
     expect(uploadedFile?.type).toBe('image/jpeg')
+  })
+
+  it('clears a single replacement and restores the last stable file after failure', async () => {
+    const changes: Array<string | string[] | undefined> = []
+    let rejectUpload!: (error: Error) => void
+    render(
+      <UploadFormItem
+        accept=".pdf"
+        value="/uploads/existing.pdf"
+        onChange={(value) => changes.push(value)}
+        uploadFile={() =>
+          new Promise<string>((_resolve, reject) => {
+            rejectUpload = reject
+          })
+        }
+      />
+    )
+
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    const transfer = new DataTransfer()
+    transfer.items.add(new File(['replacement'], 'replacement.pdf', { type: 'application/pdf' }))
+    input.files = transfer.files
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+
+    await waitFor(() => expect(changes).toEqual([undefined]))
+    rejectUpload(new Error('上传失败'))
+
+    await waitFor(() => {
+      expect(changes).toEqual([undefined, '/uploads/existing.pdf'])
+      expect(document.body.textContent).toContain('existing.pdf')
+    })
   })
 })

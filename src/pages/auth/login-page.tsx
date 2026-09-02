@@ -1,24 +1,10 @@
 import React from 'react'
-import {
-  LockOutlined,
-  MobileOutlined,
-  UserOutlined,
-} from '@ant-design/icons'
-import {
-  Alert,
-  Button,
-  Checkbox,
-  Form,
-  Input,
-  Space,
-  Tabs,
-  Typography,
-  message,
-  theme,
-} from 'antd'
+import { LockOutlined, MobileOutlined, UserOutlined } from '@ant-design/icons'
+import { Alert, App, Button, Checkbox, Form, Input, Space, Tabs, Typography, theme } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../infrastructure/auth/use-auth'
+import { resolveInternalReturnPath } from '../../shared/utils/internal-return-path'
 void React
 
 type LoginType = 'phone' | 'account'
@@ -36,6 +22,7 @@ type LoginLocationState = {
 }
 
 export const LoginPage = () => {
+  const { message } = App.useApp()
   const navigate = useNavigate()
   const location = useLocation()
   const { login } = useAuth()
@@ -45,7 +32,7 @@ export const LoginPage = () => {
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [captchaCount, setCaptchaCount] = useState(0)
 
-  const from = ((location.state as LoginLocationState | null)?.from || '/') as string
+  const from = resolveInternalReturnPath((location.state as LoginLocationState | null)?.from)
 
   useEffect(() => {
     if (captchaCount <= 0) {
