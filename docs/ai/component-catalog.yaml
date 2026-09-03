@@ -255,25 +255,6 @@ componentCatalog:
       - 视频 SDK、富文本内容上传等有独立上传协议或进度状态机的场景
       - 上传说明仅为了视觉提示却准备放到 AntD Form.Item extra 的场景；应使用 UploadFormItem.tooltip
 
-  - name: CardSectionTitle
-    source: src/shared/components/card-section-title.tsx
-    type: semantic-heading
-    sharedCapability:
-      capabilityId: semantic-card-section-title
-      sourceProject: sentry-lite
-      localStatus: verified
-      evidence:
-        - src/shared/components/card-section-title.test.tsx
-    responsibilities:
-      - 在 Ant Design Card title 槽位中渲染真实 Typography heading
-      - 支持 heading level、id 与 tabIndex，并清除默认标题外边距
-    useWhen:
-      - Card 标题承担页面区块层级语义
-      - 错误聚焦或锚点导航需要稳定标题 id
-    avoidWhen:
-      - Card title 只是状态标签或不构成文档层级的短文本
-      - 页面主标题已有专用 PageHeader 组件
-
   - name: ListExcelActions
     source: src/shared/components/list-excel-actions.tsx
     type: list-toolbar-action

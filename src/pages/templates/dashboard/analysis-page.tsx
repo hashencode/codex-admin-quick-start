@@ -26,7 +26,6 @@ import {
 import { useStandardPagination } from '../../../shared/hooks/use-standard-pagination'
 import { useTheme } from '../../../shared/contexts/theme-context'
 import { exceedsDateTimeRangeMaximum } from '../../../shared/utils/date-time-range'
-import { CardSectionTitle } from '../../../shared/components/card-section-title'
 
 const ANALYSIS_DATE_TIME_RANGE_MAX_MS = 365 * 24 * 60 * 60_000
 
@@ -174,14 +173,12 @@ export const AnalysisPage = () => {
             className="w-full [&_.ant-card-body]:!flex [&_.ant-card-body]:!min-h-[188px] [&_.ant-card-body]:!flex-col [&_.ant-card-body]:!px-5 [&_.ant-card-body]:!py-[18px] [&_.ant-card-head]:!px-5 [&_.ant-statistic-title]:!text-[var(--text-secondary)]"
             variant="borderless"
             title={
-              <CardSectionTitle id="total-sales-heading">
-                <Space size={6}>
-                  总销售额
-                  <Tooltip title="指标说明">
-                    <InfoCircleOutlined />
-                  </Tooltip>
-                </Space>
-              </CardSectionTitle>
+              <Space size={6}>
+                总销售额
+                <Tooltip title="指标说明">
+                  <InfoCircleOutlined />
+                </Tooltip>
+              </Space>
             }
           >
             <div className="flex flex-grow flex-col">
@@ -209,7 +206,7 @@ export const AnalysisPage = () => {
           <Card
             className="w-full [&_.ant-card-body]:!flex [&_.ant-card-body]:!min-h-[188px] [&_.ant-card-body]:!flex-col [&_.ant-card-body]:!px-5 [&_.ant-card-body]:!py-[18px] [&_.ant-card-head]:!px-5 [&_.ant-statistic-title]:!text-[var(--text-secondary)]"
             variant="borderless"
-            title={<CardSectionTitle id="visits-heading">访问量</CardSectionTitle>}
+            title="访问量"
           >
             <div className="flex flex-grow flex-col">
               <div className={'flex-grow flex flex-col justify-between'}>
@@ -234,7 +231,7 @@ export const AnalysisPage = () => {
           <Card
             className="w-full [&_.ant-card-body]:!flex [&_.ant-card-body]:!min-h-[188px] [&_.ant-card-body]:!flex-col [&_.ant-card-body]:!px-5 [&_.ant-card-body]:!py-[18px] [&_.ant-card-head]:!px-5 [&_.ant-statistic-title]:!text-[var(--text-secondary)]"
             variant="borderless"
-            title={<CardSectionTitle id="payments-heading">支付笔数</CardSectionTitle>}
+            title="支付笔数"
           >
             <div className="flex flex-grow flex-col">
               <div className={'flex-grow flex flex-col justify-between'}>
@@ -259,7 +256,7 @@ export const AnalysisPage = () => {
           <Card
             className="w-full [&_.ant-card-body]:!flex [&_.ant-card-body]:!min-h-[188px] [&_.ant-card-body]:!flex-col [&_.ant-card-body]:!px-5 [&_.ant-card-body]:!py-[18px] [&_.ant-card-head]:!px-5 [&_.ant-statistic-title]:!text-[var(--text-secondary)]"
             variant="borderless"
-            title={<CardSectionTitle id="operations-heading">运营活动效果</CardSectionTitle>}
+            title="运营活动效果"
           >
             <div className="flex flex-grow flex-col">
               <div className={'flex-grow flex flex-col justify-between'}>
@@ -393,10 +390,7 @@ export const AnalysisPage = () => {
 
       <Row gutter={[24, 16]}>
         <Col xs={24} xl={12}>
-          <Card
-            title={<CardSectionTitle id="popular-searches-heading">线上热门搜索</CardSectionTitle>}
-            variant="borderless"
-          >
+          <Card title="线上热门搜索" variant="borderless">
             <Row gutter={[24, 16]}>
               <Col span={12}>
                 <Statistic title="搜索用户数" value={12321} />
@@ -444,7 +438,7 @@ export const AnalysisPage = () => {
 
         <Col xs={24} xl={12}>
           <Card
-            title={<CardSectionTitle id="sales-category-heading">销售额类别占比</CardSectionTitle>}
+            title="销售额类别占比"
             variant="borderless"
             extra={
               <Segmented

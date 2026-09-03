@@ -16,6 +16,7 @@ approved_rows:
   - SL-QS-07
   - SL-QS-08
   - SL-QS-09
+withdrawn_rows:
   - SL-QS-12
 ---
 
@@ -27,8 +28,8 @@ approved_rows:
 
 - 业务分类：shared admin infrastructure；不新增业务域、菜单或 API。
 - 页面 recipe：沿用 StandardList、Basic/Advanced form 与现有 shell。
-- 模块：筛选区、反馈区、认证回跳、HTTP 错误和 Card 标题语义；不改变表单选型。
-- 表单类型：不新增表单；Basic/Advanced 只作为日期范围与 Card heading 的现有消费者。
+- 模块：筛选区、反馈区、认证回跳和 HTTP 错误；不改变表单选型。
+- 表单类型：不新增表单；Basic/Advanced 只作为日期范围的现有消费者。
 - Reuse：现有 auth guards、TemplateListFilterForm、UploadFormItem、api-client/download、Ant ConfigProvider 与页面 Card。
 - Tail：本计划只授权本地实施与验证；commit/push 另行授权，不创建 PR。
 - 停止条件：需要真实后端 session/proof、业务错误码、跨 origin 回跳或无法界定静态反馈消费者时停止并复核。
@@ -72,25 +73,26 @@ approved_rows:
 - 修改 `src/pages/templates/dashboard/analysis-page.tsx`、`src/pages/templates/form/basic-form-page.tsx`、`advanced-form-page.tsx` 及已有相关测试。
 - 拒绝不完整/非法/相等范围；正反顺序归一；输出分钟精度 ISO；最大跨度由 consumer 配置；覆盖 UTC、上海、洛杉矶 DST gap/fold。
 
-### Q-U7. 固化 Card section heading 语义（SL-QS-12）
+### Q-U7. 撤回 Card section heading 语义（SL-QS-12）
 
-- 新增 `src/shared/components/card-section-title.tsx` 与 `.test.tsx`，只封装 Typography heading 的 level/id/tabIndex 与 margin reset，不包装 Card。
-- 修改 Analysis 与 AdvancedForm 的代表性 Card title，验证 heading hierarchy、light/dark 和键盘焦点语义。
+- 2026-09-02 用户复核后否决该借鉴项：Card 标题不应统一获得 heading 语义。
+- 删除 `CardSectionTitle` 及其测试，Analysis 与 AdvancedForm 恢复原生 Card title，避免 Typography heading 改变既有字号、行高与布局。
+- `SL-QS-12` 从 `approved_rows` 移入 `withdrawn_rows`，后续下游审计不得传播该能力。
 
 ### Q-U8. 来源登记与收口
 
-- 修改 `docs/ai/component-catalog.yaml`、`docs/ai/shared-capability-sync.md`，为九条批准行登记来源 SHA、generic contract、本地排除和验证证据。
+- 修改 `docs/ai/component-catalog.yaml`、`docs/ai/shared-capability-sync.md`，为八条保留的批准行登记来源 SHA、generic contract、本地排除和验证证据，并移除已撤回能力。
 - 反向扫描所有新增 export/consumer，禁止留下未消费的 helper 或 Sentry/Shoppp 产品常量。
 
 ## Verification
 
 - 总体选 `L4`：SL-QS-07 触及根 provider 与广泛生产反馈消费者；其余单元先按 L3 focused 执行，最终较广检查只运行一次。
-- focused：auth guard/login、filter form、upload jsdom+Browser、api-client+download、date range、Card heading 及受影响页面 tests。
-- Browser/E2E：登录完整回跳与恶意外链拒绝；provider portal/theme；上传替换；Card light/dark。
+- focused：auth guard/login、filter form、upload jsdom+Browser、api-client+download、date range 及受影响页面 tests。
+- Browser/E2E：登录完整回跳与恶意外链拒绝；provider portal/theme；上传替换。
 - 最终运行一次 `bun run test` 与 `bun run build:test`；build 已含 typecheck，不再单独运行 `bun run typecheck`。
 
 ## Definition of done
 
-- 九条批准行均有行为实现、focused evidence、来源登记和本地排除；B-Q-02/SL-QS-08 只有一套 validator。
+- 八条保留的批准行均有行为实现、focused evidence、来源登记和本地排除；B-Q-02/SL-QS-08 只有一套 validator；SL-QS-12 已撤回且无残留实现或目录登记。
 - 默认脚手架路由、主题、权限演示和 API base 不变；未引入任何来源项目业务合同。
 - 工作树只包含本计划文件和计划内实现；提交与推送仍待用户授权。

@@ -19,7 +19,6 @@ import type { Dayjs } from 'dayjs'
 import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PageHeaderWithBack } from '../../../shared/components/form-page-header'
-import { CardSectionTitle } from '../../../shared/components/card-section-title'
 import { SortActionGroup } from '../../../shared/components/sort-action-group'
 import { FORM_ERROR_SCROLL_OPTIONS } from '../../../shared/template-kit/form'
 import { normalizeDateTimeRange } from '../../../shared/utils/date-time-range'
@@ -116,14 +115,7 @@ export const AdvancedFormPage = () => {
     >
       <div className="space-y-4 pb-20">
         <PageHeaderWithBack title="高级表单" onBack={() => navigate('/template/list/table')} />
-        <Card
-          title={
-            <CardSectionTitle id="repository-management-heading" level={5}>
-              仓库管理
-            </CardSectionTitle>
-          }
-          variant="borderless"
-        >
+        <Card title="仓库管理" variant="borderless">
           <Row gutter={16}>
             <Col lg={6} md={12} xs={24}>
               <Form.Item
@@ -214,14 +206,7 @@ export const AdvancedFormPage = () => {
           </Row>
         </Card>
 
-        <Card
-          title={
-            <CardSectionTitle id="task-management-heading" level={5}>
-              任务管理
-            </CardSectionTitle>
-          }
-          variant="borderless"
-        >
+        <Card title="任务管理" variant="borderless">
           <Row gutter={16}>
             <Col lg={6} md={12} xs={24}>
               <Form.Item
@@ -298,14 +283,7 @@ export const AdvancedFormPage = () => {
           </Row>
         </Card>
 
-        <Card
-          title={
-            <CardSectionTitle id="member-management-heading" level={5}>
-              成员管理
-            </CardSectionTitle>
-          }
-          variant="borderless"
-        >
+        <Card title="成员管理" variant="borderless">
           <Form.List name="members">
             {(fields, { add, remove, move }) => (
               <>
