@@ -20,9 +20,16 @@
 2. new revision 的构建与对应能力验证已经通过。
 3. `git diff old..new` 只包含本轮批准的能力差量；若实施前已有 WIP 被带入 new commit，停止审计。
 4. 目标仓库身份可验证，并能解析 `targetRef`；来源不明的相似目录不进入矩阵。
-5. 记录目标仓审计前 `git status --short`。dirty 文件与目标能力可能修改的文件重叠时，保存冲突证据并停止该能力结论，不读取工作树差异后猜测采用状态。
+5. 记录目标仓审计前 `git status --short`。只有 dirty 文件与目标能力可能修改的文件重叠时，才保存冲突证据并停止该能力结论；不重叠的 WIP 不要求先固化，也不得阻塞其他能力审计。
 
 本轮实施前 quick-start 基线为 `5b732ffd17fac02cd10088ba0a1b5ff456e819a7`。实施开始时已存在的文档 WIP patch SHA-256 为 `3199299f0c52fab30ba5485e592220f092de087b01eb17dc6ded7b31df6022e5`；冻结新 revision 前必须证明这些既有差量没有被本轮 commit 意外吸收。
+
+### 2.1 Dirty overlap 判定
+
+- 先从 capability delta、目标 consumer 闭包和计划中的显式文件清单形成“可能修改路径集合”，再与目标仓 dirty 路径求交集；不得因为仓库整体 dirty 就要求先固化全部 WIP。
+- 交集为空时，审计 committed `targetRef`，忽略工作树差量，并在 `dirtyState` 记录“unrelated WIP excluded”；后续实施只暂存和提交能力计划拥有的显式路径。
+- 交集非空时，只阻断与交集相关的 capability；同仓其他不重叠能力仍可继续审计。不得读取重叠 WIP 来推断未来消费者或采用状态。
+- 非管理后台目录中的产品、API、storefront 或文档 WIP，只要不进入目标 consumer 闭包和可能修改路径集合，就不构成管理后台能力采用的阻塞条件。
 
 ## 3. 审计记录字段
 
@@ -53,6 +60,7 @@
 - `blocked-dirty-overlap`：目标 dirty 文件与能力落点重叠，无法在不覆盖用户工作时形成可靠结论。
 - `blocked-identity-or-ref`：项目身份、old/new quick-start ref 或 target ref 不可验证。
 - `candidate-only`：能力仍位于“未准入候选经验”，只记录适用性，不进入采用实施。
+- `retired-project`：项目已明确删除或退出维护，不再属于衍生项目清单；保留历史记录，但不进入后续审计、计划或实施。
 
 `already-equivalent` 必须有目标侧实现和验证证据；“看起来类似”不构成等价。`adopt-via-separate-plan` 也不授权在本次审计中修改目标仓。
 
@@ -61,7 +69,7 @@
 1. 冻结并记录 old/new quick-start SHA，列出 `git diff --name-status old..new`。
 2. 将差量按 capability ID 分组，忽略不属于批准范围的内容；发现混入项立即停止。
 3. 对每个目标仓做只读身份、HEAD、status、import/reference 和对应实现/测试搜索。
-4. 只比较该 capability 的消费者闭包、adapter 和 exclusions；不做全仓泛化重构建议。
+4. 只比较该 capability 的消费者闭包、adapter 和 exclusions；按 2.1 的路径交集规则排除无关 WIP，不做全仓泛化重构建议。
 5. 按字段模板写入矩阵，复核审计前后目标仓 status 完全一致。
 6. 需要修改的每个目标仓各自创建计划并重新选择 `L0-L4`；不得批量套用 quick-start 实现。
 
@@ -77,3 +85,4 @@
 - 所有目标仓审计前后 `git status --short` 一致。
 - 没有修改、提交、推送或创建衍生仓 PR。
 - 无法通过硬门禁的目标明确标记 blocked，不生成采用结论。
+- 已确认删除的项目标记 `retired-project` 并从未来目标清单移除，不再反复生成 identity/ref blocker。

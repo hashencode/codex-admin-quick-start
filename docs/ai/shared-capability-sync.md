@@ -156,7 +156,7 @@ Revision 用于复核本轮证据，不表示后续自动同步。新的回流�
 ### WIP 固化与边界
 
 - `gmxgy-admin-new` 原重叠 WIP 已先固化到 `835c9a4c24df254637f3e10e82947d38d42bc43e`；`fzzx-admin` 原文档 WIP 已先固化到 `8a2a5ace22bdaaec27a109f2830f5bcef048dd90`。后续能力提交不包含这些既有差量。
-- `shoppp` 的 catalog/settings/API/storefront/contracts/db/product-plan 等 WIP 保持在工作树，能力提交使用显式路径集合排除；未读取或提交这些差量来推断候选能力。
+- `shoppp` 的既有 WIP 保持在工作树；按能力落点逐项求 dirty 路径交集，不重叠的管理后台能力继续审计和实施，提交只使用显式路径集合。只有当时与 catalog form/API 重叠的聚合嵌套编辑器候选被单项阻断，未读取或提交 WIP 来推断候选能力。
 - `sentry-lite` 从 clean `757cbf8bc0d5ec26d202d2e67c009e593ba94349` 开始，保留固定 source + local adaptation patch 的 provenance 模型。
 - 全部交付为现有分支的本地提交；没有创建 worktree、推送或 PR。
 
@@ -179,12 +179,13 @@ Revision 用于复核本轮证据，不表示后续自动同步。新的回流�
 | `sentry-lite/web`   | `bounded-row-action-layout`                                               | `verified`                         | `3984db8`；Accounts 的 420px 操作列收敛为 279px 连续双行，固定 source provenance 可完整重建。5 条聚焦单测、全量 typecheck/build、foundation/fidelity 和真实 management Chromium 流程通过。                                       |
 | `sentry-lite/web`   | `file-preview`                                                            | `not-applicable`                   | 无 FilePreview、react-pdf 或 PDF 上传预览消费者。                                                                                                                                                                                |
 | `sentry-lite/web`   | `directory-batch-upload-contract` / `aggregate-nested-editor-concurrency` | `candidate-only / not-applicable`  | 均无真实消费者，不创建占位抽象。                                                                                                                                                                                                 |
-| `oooooa/apps/pc`    | 本轮全部能力                                                              | `blocked-identity-or-ref`          | 路径仍不可访问，未实施。                                                                                                                                                                                                         |
+| `oooooa/apps/pc`    | 本轮全部能力                                                              | `retired-project`                  | 项目已确认删除；历史不可访问记录保留为审计快照，但该项目退出后续下游清单，不再创建计划或重复审计。                                                                                                                               |
 
 ### 收口判断
 
 - 本轮有真实消费者且风险收益明确的运行时能力已经在四个可访问目标仓完成；候选合同仍按适用性门禁保留，没有为了“同步”而制造无消费者抽象。
 - 下游实现均保留自己的 endpoint、payload、权限、菜单、路由、品牌、国际化、recent-auth 与领域状态机；没有跨仓运行时依赖。
+- dirty 状态按 capability 可能修改路径与实际 dirty 路径的交集判断；不重叠 WIP 不要求预先固化，也不延后管理后台能力采用。`oooooa/apps/pc` 已删除并退出未来审计清单。
 - quick-start 本身的 8 个既有文档 WIP 在下游提交之后按 L0 单独复核和固化，因此不会污染 `2a28631bb5954c5514bc0885d174ab38de8632e5` 的 old→new 能力差量。
 
 ## 回流完成规则
