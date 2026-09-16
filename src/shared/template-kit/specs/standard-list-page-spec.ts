@@ -6,6 +6,7 @@ import type { ListStateCopyContract } from '../contracts/page-state-contract'
 import type { TemplateListFilterField } from '../list/template-list-filter-form'
 import type { StandardPaginationConfig } from '../../hooks/use-standard-pagination'
 import type { PermissionKey } from '../../../infrastructure/auth/permissions'
+import type { ActionColumnLayout } from '../list/resolve-action-column-width'
 
 type StandardListToolbarExtra =
   | {
@@ -52,6 +53,9 @@ export type StandardListPageSpec<
     openFormPage: (mode: 'add' | 'modify' | 'readonly', resourceKey?: string) => void
     reload: () => Promise<void>
     resolveActionColumnWidth: (baseWidth: number, maxWidth?: number) => number
+    resolveActionColumnLayout: (
+      reachableContentWidthCombinations: ReadonlyArray<ReadonlyArray<number>>
+    ) => ActionColumnLayout
   }) => ColumnsType<TItem>
   createAction?: {
     label: string

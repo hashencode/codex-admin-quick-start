@@ -1,5 +1,5 @@
 version: 1
-updatedAt: '2026-09-02'
+updatedAt: '2026-09-16'
 project: codex-admin-quick-start
 
 pageModules:
@@ -137,14 +137,18 @@ componentCatalog:
     source: src/shared/components/list-row-actions.tsx
     type: list-row-actions
     sharedCapability:
-      capabilityId: list-row-danger-confirmation
-      sourceProject: gmxgy-admin-new
+      capabilityId: bounded-row-action-layout
+      sourceProject: combined
       localStatus: verified
       evidence:
         - src/shared/components/list-row-actions.test.tsx
+        - src/shared/components/list-row-actions.browser.test.tsx
+        - src/shared/template-kit/list/resolve-action-column-layout.test.ts
+        - src/test/table-width-audit.test.ts
     responsibilities:
       - 渲染表格行操作
       - 通过 confirm 配置统一行内 Popconfirm，并直接展示所有可见操作项
+      - 根据静态 layout 结果渲染不超过 280px 的单行或连续双行操作，并保持动作顺序与行内分隔
       - 为站内根相对链接补齐可选应用部署前缀
     useWhen:
       - 表格行需要查看、编辑、删除等文本动作
@@ -220,12 +224,16 @@ componentCatalog:
       localStatus: verified
       evidence:
         - src/shared/components/file-preview.test.tsx
+        - src/shared/components/file-preview-pdf-load-error.test.tsx
+        - src/shared/components/pdf-preview-fallback.test.ts
         - src/shared/components/file-preview.browser.test.tsx
         - src/shared/components/video-player.test.tsx
         - src/shared/components/upload-form-item.test.tsx
     responsibilities:
       - 按 MIME、文件名和 URL 后缀统一识别图片、PDF、HLS/MP4 视频和未知文件
       - 统一弹窗、加载/失败反馈、播放器销毁和显式下载动作
+      - PDF 按 PDF.js、浏览器原生预览、下载三级恢复，并按 source/session 隔离迟到事件
+      - 原生 PDF 使用可中止 fetch、Blob URL 对称清理和先监听后赋值的 iframe；iframe load 不被宣称为已成功绘制
       - PDF worker 独立产出、视频播放器在打开时按需加载；下载复用 shared download 合同，仅在传输失败时打开安全原文件地址
     useWhen:
       - 业务页面、上传字段或资源列表需要统一预览并下载文件

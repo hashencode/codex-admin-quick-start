@@ -6,6 +6,7 @@ import type { ColumnsType } from 'antd/es/table'
 import { AuthProvider } from '../../../infrastructure/auth/auth-context'
 import { useAuth } from '../../../infrastructure/auth/use-auth'
 import { ThemeProvider } from '../../contexts/theme-context'
+import { ListRowActions } from '../../components/list-row-actions'
 import type { Role } from '../../types/roles'
 import { StandardListPageRecipe } from './standard-list-page-recipe'
 import type { StandardListPageSpec } from '../specs/standard-list-page-spec'
@@ -480,11 +481,10 @@ describe('StandardListPageRecipe', () => {
     const refreshButton = screen.getByRole('button', { name: '刷新' })
     const divider = document.querySelector('.ant-card-extra .ant-divider-vertical')
     const createBeforeDivider = Boolean(
-      divider &&
-        (createButton.compareDocumentPosition(divider) & Node.DOCUMENT_POSITION_FOLLOWING)
+      divider && createButton.compareDocumentPosition(divider) & Node.DOCUMENT_POSITION_FOLLOWING
     )
     const dividerBeforeRefresh = Boolean(
-      divider && (divider.compareDocumentPosition(refreshButton) & Node.DOCUMENT_POSITION_FOLLOWING)
+      divider && divider.compareDocumentPosition(refreshButton) & Node.DOCUMENT_POSITION_FOLLOWING
     )
 
     expect(divider).toBeTruthy()
@@ -535,7 +535,9 @@ describe('StandardListPageRecipe', () => {
     expect(
       searchSettingsButton.compareDocumentPosition(resetButton) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy()
-    expect(resetButton.compareDocumentPosition(queryButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(
+      resetButton.compareDocumentPosition(queryButton) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
 
     await act(async () => {
       fireEvent.click(searchSettingsButton)
@@ -580,8 +582,12 @@ describe('StandardListPageRecipe', () => {
     const divider = document.querySelector('.ant-card-extra .ant-divider-vertical')
 
     expect(divider).toBeTruthy()
-    expect(exportButton.compareDocumentPosition(divider!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(divider!.compareDocumentPosition(refreshButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(
+      exportButton.compareDocumentPosition(divider!) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(
+      divider!.compareDocumentPosition(refreshButton) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
 
     unmount()
 
@@ -945,5 +951,117 @@ describe('StandardListPageRecipe', () => {
 
     expect(requestCalls).toHaveLength(1)
     expect(screen.getAllByText('已选 1 项')).toHaveLength(1)
+  })
+
+  it('rebuilds action layout, row budget, column width, and scroll together when density crosses the threshold', async () => {
+    const snapshots: Array<{
+      size: 'large' | 'middle' | 'small'
+      mode: 'single' | 'wrapped'
+      maxRowContentWidth: number
+      actionWidth: number
+      tableScrollX: number
+    }> = []
+    const widths = { first: 120, second: 112 } as const
+    const combinations = [[widths.first, widths.second]] as const
+    const spec: StandardListPageSpec<
+      FilterValues,
+      RequestFilters,
+      Response,
+      { id: number; name: string },
+      Error
+    > = {
+      pageTitle: '密度测试',
+      tableId: 'density-action-layout',
+      formRoute: '/test/form',
+      initialFilters: {},
+      toFilters: () => ({}),
+      request: async () => ({ data: [{ id: 1, name: 'demo' }], current: 1, size: 10, total: 1 }),
+      selectItems: (response) => response?.data ?? [],
+      filterFields: [],
+      densityItems: [
+        { key: 'large', label: '宽松' },
+        { key: 'middle', label: '默认' },
+      ],
+      buildColumns: ({ resolveActionColumnLayout }) => {
+        const actionLayout = resolveActionColumnLayout(combinations)
+
+        return [
+          { key: 'name', title: '名称', dataIndex: 'name', width: 1100 },
+          {
+            key: 'action',
+            title: '操作',
+            width: actionLayout.columnWidth,
+            render: () => (
+              <ListRowActions
+                actions={[
+                  { key: 'first', label: '第一项', contentWidth: widths.first },
+                  { key: 'second', label: '第二项', contentWidth: widths.second },
+                ]}
+                layoutMode={actionLayout.mode}
+                maxRowContentWidth={actionLayout.maxRowContentWidth}
+              />
+            ),
+          },
+        ] satisfies ColumnsType<{ id: number; name: string }>
+      },
+      buildTableNode: ({ columns, tableSize, virtualScroll }) => {
+        const actionColumn = columns.find((column) => column.key === 'action') as {
+          width?: number
+          render?: (
+            _: unknown,
+            record: { id: number; name: string },
+            index: number
+          ) => React.ReactNode
+        }
+        const actionWidth = Number(actionColumn.width)
+        const actionNode = actionColumn.render?.(undefined, { id: 1, name: 'demo' }, 0)
+        const rowActions = actionNode as React.ReactElement<{
+          layoutMode: 'single' | 'wrapped'
+          maxRowContentWidth: number
+        }>
+        snapshots.push({
+          size: tableSize,
+          mode: rowActions.props.layoutMode,
+          maxRowContentWidth: rowActions.props.maxRowContentWidth,
+          actionWidth,
+          tableScrollX: virtualScroll.scroll.x,
+        })
+
+        return (
+          <div>
+            <output data-testid="density-snapshot">
+              {`${tableSize}:${rowActions.props.layoutMode}:${rowActions.props.maxRowContentWidth}:${actionWidth}:${virtualScroll.scroll.x}`}
+            </output>
+            <div data-testid="density-actions">{actionNode}</div>
+          </div>
+        )
+      },
+    }
+
+    renderWithTheme(<StandardListPageRecipe spec={spec} />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('density-snapshot').textContent).toBe('middle:single:249:265:1365')
+    })
+    expect(
+      screen.getByTestId('density-actions').querySelectorAll('[data-list-row-actions-row]').length
+    ).toBe(1)
+
+    fireEvent.click(screen.getByRole('button', { name: '密度' }))
+    fireEvent.click(await screen.findByText('宽松'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('density-snapshot').textContent).toBe('large:wrapped:120:152:1252')
+    })
+    expect(
+      screen.getByTestId('density-actions').querySelectorAll('[data-list-row-actions-row]').length
+    ).toBe(2)
+    expect(snapshots.at(-1)).toEqual({
+      size: 'large',
+      mode: 'wrapped',
+      maxRowContentWidth: 120,
+      actionWidth: 152,
+      tableScrollX: 1252,
+    })
   })
 })

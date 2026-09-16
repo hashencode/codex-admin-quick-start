@@ -23,9 +23,14 @@ import {
 
 void React
 
-// 操作列固定宽度：全部操作直出后，按“查看 + 编辑 + 删除”计算：
-// 28 * 3 + 13 * 2 + 16 = 126。
-const ACTION_COLUMN_WIDTH = 126
+const ACTION_CONTENT_WIDTHS = {
+  view: 30,
+  edit: 30,
+  delete: 30,
+} as const
+const ACTION_LAYOUT_COMBINATIONS = [
+  [ACTION_CONTENT_WIDTHS.view, ACTION_CONTENT_WIDTHS.edit, ACTION_CONTENT_WIDTHS.delete],
+] as const
 
 const statusMap: Record<RuleStatus, { text: string; color: string }> = {
   0: { text: '关闭', color: 'default' },
@@ -226,80 +231,90 @@ export const TableQueryPage = () => {
         eventType: LIST_REFRESH_EVENT.REFRESH_LIST,
       },
       filterFields,
-      buildColumns: ({ openFormPage, reload }) => [
-        {
-          key: 'name',
-          title: '规则名称',
-          dataIndex: 'name',
-          width: 220,
-          render: (_, record) => (
-            <Button type="link" className="!p-0" onClick={() => setDrawerRow(record)}>
-              {record.name}
-            </Button>
-          ),
-        },
-        { key: 'desc', title: '描述', dataIndex: 'desc', width: 120 },
-        {
-          key: 'callNo',
-          title: '服务调用次数',
-          dataIndex: 'callNo',
-          width: 100,
-          sorter: (a, b) => a.callNo - b.callNo,
-        },
-        {
-          key: 'status',
-          title: '状态',
-          dataIndex: 'status',
-          width: 110,
-          render: (value: RuleStatus) => (
-            <Tag color={statusMap[value].color}>{statusMap[value].text}</Tag>
-          ),
-        },
-        {
-          key: 'updatedAt',
-          title: '上次调度时间',
-          dataIndex: 'updatedAt',
-          width: 180,
-          render: (value: string) => dayjs(value).format('YYYY-MM-DD HH:mm:ss'),
-        },
-        {
-          title: '操作',
-          key: 'action',
-          width: ACTION_COLUMN_WIDTH,
-          render: (_, record) => (
-            <ListRowActions
-              actions={[
-                {
-                  key: 'view',
-                  label: '查看',
-                  onClick: () => openFormPage('readonly', record.key),
-                },
-                {
-                  key: 'edit',
-                  label: '编辑',
-                  onClick: () => openFormPage('modify', record.key),
-                },
-                {
-                  key: 'delete',
-                  label: '删除',
-                  danger: true,
-                  confirm: {
-                    title: '确认删除这条规则吗？',
-                    description: '删除后将从当前列表中移除。',
-                    okText: '确认删除',
-                    cancelText: '取消',
+      buildColumns: ({ openFormPage, reload, resolveActionColumnLayout }) => {
+        const actionLayout = resolveActionColumnLayout(ACTION_LAYOUT_COMBINATIONS)
+
+        return [
+          {
+            key: 'name',
+            title: '规则名称',
+            dataIndex: 'name',
+            width: 220,
+            render: (_, record) => (
+              <Button type="link" className="!p-0" onClick={() => setDrawerRow(record)}>
+                {record.name}
+              </Button>
+            ),
+          },
+          { key: 'desc', title: '描述', dataIndex: 'desc', width: 120 },
+          {
+            key: 'callNo',
+            title: '服务调用次数',
+            dataIndex: 'callNo',
+            width: 100,
+            sorter: (a, b) => a.callNo - b.callNo,
+          },
+          {
+            key: 'status',
+            title: '状态',
+            dataIndex: 'status',
+            width: 110,
+            render: (value: RuleStatus) => (
+              <Tag color={statusMap[value].color}>{statusMap[value].text}</Tag>
+            ),
+          },
+          {
+            key: 'updatedAt',
+            title: '上次调度时间',
+            dataIndex: 'updatedAt',
+            width: 180,
+            render: (value: string) => dayjs(value).format('YYYY-MM-DD HH:mm:ss'),
+          },
+          {
+            title: '操作',
+            key: 'action',
+            width: actionLayout.columnWidth,
+            fixed: 'right',
+            render: (_, record) => (
+              <ListRowActions
+                actions={[
+                  {
+                    key: 'view',
+                    contentWidth: ACTION_CONTENT_WIDTHS.view,
+                    label: '查看',
+                    onClick: () => openFormPage('readonly', record.key),
                   },
-                  onClick: () => {
-                    void handleDeleteRule(record, async () => {
-                      await reload()
-                    })
+                  {
+                    key: 'edit',
+                    contentWidth: ACTION_CONTENT_WIDTHS.edit,
+                    label: '编辑',
+                    onClick: () => openFormPage('modify', record.key),
                   },
-                },
-              ]}
-            />
-          ),
-        },
-      ],
+                  {
+                    key: 'delete',
+                    contentWidth: ACTION_CONTENT_WIDTHS.delete,
+                    label: '删除',
+                    danger: true,
+                    confirm: {
+                      title: '确认删除这条规则吗？',
+                      description: '删除后将从当前列表中移除。',
+                      okText: '确认删除',
+                      cancelText: '取消',
+                    },
+                    onClick: () => {
+                      void handleDeleteRule(record, async () => {
+                        await reload()
+                      })
+                    },
+                  },
+                ]}
+                layoutMode={actionLayout.mode}
+                maxRowContentWidth={actionLayout.maxRowContentWidth}
+              />
+            ),
+          },
+        ]
+      },
       buildTableNode: ({
         columns,
         dataSource,

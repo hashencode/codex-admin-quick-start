@@ -4,19 +4,32 @@ import type { ModalProps } from 'antd'
 import React, {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
+  useReducer,
+  useRef,
   useState,
   type ComponentType,
   type MouseEvent,
   type ReactNode,
 } from 'react'
 import { downloadBlob } from '../utils/download'
-import { FilePreviewPdfContent } from './file-preview-pdf-content'
+import {
+  buildNativePdfUrl,
+  createPdfPreviewFallbackState,
+  reducePdfPreviewFallbackState,
+  supportsNativePdfPreview,
+} from './pdf-preview-fallback'
 
 void React
 
 type FilePreviewType = 'image' | 'pdf' | 'video' | 'unknown'
 type VideoSourceKind = 'hls' | 'mp4'
+
+type LazyPdfContentProps = {
+  source: string
+  onError: () => void
+}
 
 type LazyVideoPlayerProps = {
   source: string
@@ -58,6 +71,7 @@ const MP4_CONTENT_TYPES = new Set([
 ])
 const HLS_CONTENT_TYPES = new Set(['application/vnd.apple.mpegurl', 'application/x-mpegurl'])
 const GENERIC_CONTENT_TYPES = new Set(['application/octet-stream', 'binary/octet-stream'])
+const NATIVE_PDF_FETCH_TIMEOUT_MS = 15_000
 
 const stripQueryAndHash = (value: string) => value.split(/[?#]/)[0] || value
 
@@ -228,6 +242,180 @@ const FilePreviewUnavailable = ({ title, description }: { title: string; descrip
   </div>
 )
 
+class PdfRendererErrorBoundary extends React.Component<
+  { children: ReactNode; onError: () => void },
+  { hasError: boolean }
+> {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  componentDidCatch() {
+    this.props.onError()
+  }
+
+  render() {
+    return this.state.hasError ? null : this.props.children
+  }
+}
+
+const FilePreviewPdfContentLoader = ({ source, onError }: LazyPdfContentProps) => {
+  const [PdfContent, setPdfContent] = useState<ComponentType<LazyPdfContentProps> | null>(null)
+
+  useEffect(() => {
+    let active = true
+
+    void import('./file-preview-pdf-content')
+      .then((module) => {
+        if (active) {
+          setPdfContent(() => module.FilePreviewPdfContent)
+        }
+      })
+      .catch(() => {
+        if (active) {
+          onError()
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [onError])
+
+  if (!PdfContent) {
+    return (
+      <div className="flex min-h-[360px] items-center justify-center" role="status">
+        <Spin description="正在加载 PDF 预览" />
+      </div>
+    )
+  }
+
+  return (
+    <PdfRendererErrorBoundary onError={onError}>
+      <PdfContent source={source} onError={onError} />
+    </PdfRendererErrorBoundary>
+  )
+}
+
+const NativePdfFrame = ({ source, onError }: { source: string; onError: () => void }) => {
+  const frameRef = useRef<HTMLIFrameElement>(null)
+  const [frameSource, setFrameSource] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let objectUrl = ''
+    let abortReason: 'cleanup' | 'timeout' | null = null
+    const timeoutId = window.setTimeout(() => {
+      abortReason = 'timeout'
+      controller.abort()
+      onError()
+    }, NATIVE_PDF_FETCH_TIMEOUT_MS)
+
+    void fetch(source, { credentials: 'include', signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`PDF request failed with status ${response.status}`)
+        }
+        return response.blob()
+      })
+      .then((blob) => {
+        if (controller.signal.aborted) {
+          return
+        }
+
+        const pdfBlob =
+          blob.type === 'application/pdf' ? blob : blob.slice(0, blob.size, 'application/pdf')
+        objectUrl = URL.createObjectURL(pdfBlob)
+        setFrameSource(buildNativePdfUrl(objectUrl))
+      })
+      .catch(() => {
+        if (abortReason === null) {
+          onError()
+        }
+      })
+      .finally(() => window.clearTimeout(timeoutId))
+
+    return () => {
+      window.clearTimeout(timeoutId)
+      abortReason = 'cleanup'
+      controller.abort()
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl)
+      }
+    }
+  }, [onError, source])
+
+  useLayoutEffect(() => {
+    const frame = frameRef.current
+    if (!frame || !frameSource) {
+      return
+    }
+
+    frame.addEventListener('error', onError)
+    frame.src = frameSource
+
+    return () => frame.removeEventListener('error', onError)
+  }, [frameSource, onError])
+
+  if (!frameSource) {
+    return (
+      <div className="flex min-h-[360px] items-center justify-center" role="status">
+        <Spin description="正在准备 PDF 原生预览" />
+      </div>
+    )
+  }
+
+  return (
+    <iframe
+      ref={frameRef}
+      title="PDF 原生预览"
+      className="h-[70vh] min-h-[480px] w-full rounded-md border-0"
+    />
+  )
+}
+
+const FilePreviewPdf = ({ source, session }: { source: string; session: number }) => {
+  const [rendererState, dispatchRendererEvent] = useReducer(
+    reducePdfPreviewFallbackState,
+    undefined,
+    () => createPdfPreviewFallbackState(source, session)
+  )
+
+  const handlePdfRendererError = useCallback(() => {
+    dispatchRendererEvent({
+      type: 'pdfjs-error',
+      source,
+      session,
+      nativeSupported: supportsNativePdfPreview(),
+    })
+  }, [session, source])
+
+  const handleNativePdfError = useCallback(() => {
+    dispatchRendererEvent({
+      type: 'native-error',
+      source,
+      session,
+    })
+  }, [session, source])
+
+  if (rendererState.renderer === 'native') {
+    return <NativePdfFrame source={source} onError={handleNativePdfError} />
+  }
+
+  if (rendererState.renderer === 'download') {
+    return (
+      <FilePreviewUnavailable
+        title="PDF 预览加载失败"
+        description="当前浏览器无法在线预览该 PDF，请下载后查看。"
+      />
+    )
+  }
+
+  return <FilePreviewPdfContentLoader source={source} onError={handlePdfRendererError} />
+}
+
 const FilePreviewVideoContent = ({
   source,
   sourceKind,
@@ -290,6 +478,7 @@ export const FilePreview = ({
   const [downloadLoadingKey, setDownloadLoadingKey] = useState('')
   const [rendererErrorState, setRendererErrorState] = useState<RendererErrorState | null>(null)
   const [previewSession, setPreviewSession] = useState(0)
+  const previousControlledOpen = useRef(controlledOpen)
   const normalizedSource = useMemo(() => normalizeSource(source), [source])
   const previewType = useMemo(
     () => resolveFilePreviewType({ contentType, fileName, source: normalizedSource.source }),
@@ -320,16 +509,27 @@ export const FilePreview = ({
     (nextOpen: boolean) => {
       if (controlledOpen === undefined) {
         setInnerOpen(nextOpen)
+        if (!nextOpen) {
+          setDownloadLoadingKey('')
+          setRendererErrorState(null)
+          setPreviewSession((current) => current + 1)
+        }
       }
       onOpenChange?.(nextOpen)
-      if (!nextOpen) {
-        setDownloadLoadingKey('')
-        setRendererErrorState(null)
-        setPreviewSession((current) => current + 1)
-      }
     },
     [controlledOpen, onOpenChange]
   )
+
+  useEffect(() => {
+    const wasOpen = previousControlledOpen.current
+    previousControlledOpen.current = controlledOpen
+
+    if (wasOpen === true && controlledOpen === false) {
+      setDownloadLoadingKey('')
+      setRendererErrorState(null)
+      setPreviewSession((current) => current + 1)
+    }
+  }, [controlledOpen])
 
   const handleRendererError = useCallback(
     (messageText: string) => setRendererErrorState({ previewKey, message: messageText }),
@@ -452,10 +652,10 @@ export const FilePreview = ({
             />
           ) : null}
           {modalOpen && !rendererError && previewType === 'pdf' ? (
-            <FilePreviewPdfContent
-              key={`${normalizedSource.source}:${previewSession}`}
-              open={modalOpen}
+            <FilePreviewPdf
+              key={`${previewKey}:${previewSession}`}
               source={normalizedSource.source}
+              session={previewSession}
             />
           ) : null}
           {modalOpen && !rendererError && previewType === 'video' ? (

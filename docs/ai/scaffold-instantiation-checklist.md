@@ -5,6 +5,8 @@
 
 ## 项目身份
 
+- [ ] 已记录实例化所采用的 `codex-admin-quick-start` 不可变 commit SHA；不能只写分支名、tag 显示名或“最新版”。
+- [ ] 若基于已包含目标能力的新 revision 创建，已注明无需补做该能力的历史增量审计；若项目早于目标 revision，后续采用按 `downstream-capability-audit.md` 执行。
 - [ ] `package.json` 的 `name` 已改为新项目名称。
 - [ ] README、`AGENTS.md`、项目记忆中的项目名称和用途已核对。
 - [ ] 页面标题、应用名称、favicon、logo 与品牌资源已替换或明确保留。
@@ -36,3 +38,4 @@
 - [ ] `bun run typecheck`、`bun run test`、`bun run build:test` 通过。
 - [ ] 至少人工打开登录入口和一个标准页面，核对标题、品牌、路由、主题和浏览器存储。
 - [ ] 检查结果记录在项目计划、初始化 issue 或交付说明中。
+- [ ] quick-start revision、能力清单、adapter/exclusions 与本项目验证证据已写入可追溯记录；不得用来源项目测试代替本项目验证。

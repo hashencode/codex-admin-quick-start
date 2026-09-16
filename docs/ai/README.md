@@ -27,6 +27,8 @@
   - 页面级 guardrail
 - [shared-capability-sync.md](./shared-capability-sync.md)
   - 跨项目通用能力的准入、适配边界和本地验证记录
+- [downstream-capability-audit.md](./downstream-capability-audit.md)
+  - 新建/既有衍生项目的 revision 记录、changed-only 采用审计和 dirty overlap 停止条件
 
 ## 列表 / 表单迁移规则
 
@@ -84,9 +86,13 @@
 和排除项。代码、依赖、测试和文档必须在目标项目本地落地；禁止跨仓 import、复制业务 endpoint、
 权限键、菜单或品牌。
 
+回流完成后需要传播到衍生项目时，再读 [downstream-capability-audit.md](./downstream-capability-audit.md)。
+新建项目记录实际采用的 immutable quick-start revision；既有项目只在 old/new revision 都可解析且
+目标 dirty overlap 已排除时做 changed-only 审计。审计本身不授权修改目标仓。
+
 ### 从脚手架创建项目
 
-完成 [scaffold-instantiation-checklist.md](./scaffold-instantiation-checklist.md) 后再开始业务开发。
+先记录采用的 quick-start commit SHA，再完成 [scaffold-instantiation-checklist.md](./scaffold-instantiation-checklist.md) 后开始业务开发。
 
 ## 推荐使用顺序
 

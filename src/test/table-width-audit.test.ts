@@ -161,6 +161,120 @@ describe('table width audit', () => {
     expect(result.columnGroups[0]?.columns.map((column) => column.width)).toEqual([100, 142, 140])
   })
 
+  it('should accept a complete action layout contract', () => {
+    const result = auditSourceText(
+      'src/pages/example.tsx',
+      `
+        import { Table } from 'antd'
+        const ACTION_CONTENT_WIDTHS = { view: 40, edit: 50 } as const
+        const ACTION_LAYOUT_COMBINATIONS = [[ACTION_CONTENT_WIDTHS.view, ACTION_CONTENT_WIDTHS.edit]] as const
+        const actions = [
+          { key: 'view', label: '查看', contentWidth: ACTION_CONTENT_WIDTHS.view },
+          { key: 'edit', label: '编辑', contentWidth: ACTION_CONTENT_WIDTHS.edit },
+        ]
+        const TABLE_SCROLL_X = 139
+        const buildColumns = ({ resolveActionColumnLayout }) => {
+          const actionLayout = resolveActionColumnLayout(ACTION_LAYOUT_COMBINATIONS)
+          return [{ key: 'action', title: '操作', width: actionLayout.columnWidth, render: () => actions }]
+        }
+        const columns = buildColumns({ resolveActionColumnLayout })
+        export const Page = () => <Table columns={columns} scroll={{ x: TABLE_SCROLL_X }} />
+      `
+    )
+
+    expect(result.issues).toEqual([])
+    expect(result.actionLayouts[0]?.layout).toMatchObject({ mode: 'single', columnWidth: 139 })
+  })
+
+  it('should reject reachable ListRowActions entries without a named static content width', () => {
+    const result = auditSourceText(
+      'src/pages/example.tsx',
+      `
+        const ACTION_CONTENT_WIDTHS = { view: 40, edit: 50 } as const
+        const dynamicWidth = getActionWidth()
+        const actions = [
+          { key: 'view', label: '查看' },
+          { key: 'edit', label: '编辑', contentWidth: dynamicWidth },
+        ]
+        export const Page = () => <ListRowActions actions={actions} />
+      `
+    )
+
+    expect(
+      result.issues.filter(({ type }) => type === 'action-layout-manual-review')
+    ).toMatchObject([
+      { severity: 'error', message: expect.stringContaining("key: 'view'") },
+      { severity: 'error', message: expect.stringContaining('contentWidth: dynamicWidth') },
+    ])
+  })
+
+  it('should reject legacy action widths in standard list pages', () => {
+    const result = auditSourceText(
+      'src/pages/example.tsx',
+      `
+        const TABLE_SCROLL_X = 240
+        const ACTION_COLUMN_WIDTH = 230
+        const columns = [
+          { key: 'action', title: '操作', width: resolveActionColumnWidth(ACTION_COLUMN_WIDTH, 'middle', 240), render: () => null },
+        ]
+        export const Page = () => <><StandardListPageRecipe spec={{}} /><Table columns={columns} scroll={{ x: TABLE_SCROLL_X }} /></>
+      `
+    )
+
+    expect(result.issues).toContainEqual(
+      expect.objectContaining({ type: 'legacy-action-width', severity: 'error' })
+    )
+  })
+
+  it('should reject unsupported two-row layouts', () => {
+    const result = auditSourceText(
+      'src/pages/example.tsx',
+      `
+        const ACTION_CONTENT_WIDTHS = { first: 200, second: 200, third: 200 } as const
+        const ACTION_LAYOUT_COMBINATIONS = [[ACTION_CONTENT_WIDTHS.first, ACTION_CONTENT_WIDTHS.second, ACTION_CONTENT_WIDTHS.third]] as const
+        const actions = [
+          { key: 'first', contentWidth: ACTION_CONTENT_WIDTHS.first },
+          { key: 'second', contentWidth: ACTION_CONTENT_WIDTHS.second },
+          { key: 'third', contentWidth: ACTION_CONTENT_WIDTHS.third },
+        ]
+        const TABLE_SCROLL_X = 700
+        const buildColumns = ({ resolveActionColumnLayout }) => {
+          const actionLayout = resolveActionColumnLayout(ACTION_LAYOUT_COMBINATIONS)
+          return [{ key: 'action', title: '操作', width: actionLayout.columnWidth, render: () => actions }]
+        }
+        const columns = buildColumns({ resolveActionColumnLayout })
+        export const Page = () => <Table columns={columns} scroll={{ x: TABLE_SCROLL_X }} />
+      `
+    )
+
+    expect(result.issues).toContainEqual(
+      expect.objectContaining({ type: 'unsupported-action-layout', severity: 'error' })
+    )
+  })
+
+  it('should reject mismatched and uncovered action keys', () => {
+    const result = auditSourceText(
+      'src/pages/example.tsx',
+      `
+        const ACTION_CONTENT_WIDTHS = { view: 40, edit: 50, ghost: 30 } as const
+        const ACTION_LAYOUT_COMBINATIONS = [[ACTION_CONTENT_WIDTHS.view, ACTION_CONTENT_WIDTHS.ghost]] as const
+        const actions = [
+          { key: 'view', contentWidth: ACTION_CONTENT_WIDTHS.edit },
+          { key: 'edit', contentWidth: ACTION_CONTENT_WIDTHS.edit },
+        ]
+        const actionLayout = resolveActionColumnLayout(ACTION_LAYOUT_COMBINATIONS)
+      `
+    )
+
+    expect(result.issues.map(({ type }) => type)).toEqual(
+      expect.arrayContaining([
+        'action-key-width-mismatch',
+        'unknown-action-layout-key',
+        'uncovered-action-key',
+      ])
+    )
+  })
+
   it('should suggest widths from column semantics', () => {
     expect(suggestColumnWidth('身份证号')).toBe(190)
     expect(suggestColumnWidth('创建时间')).toBe(180)

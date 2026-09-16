@@ -1,6 +1,6 @@
 import { ConfigProvider, theme } from 'antd'
 import { page } from '@rstest/browser'
-import { afterEach, describe, expect, it } from '@rstest/core'
+import { afterEach, describe, expect, it, rstest } from '@rstest/core'
 import { cleanup, fireEvent, render, screen, waitFor } from '../../test/render-with-antd-app'
 import React from 'react'
 import { FilePreview } from './file-preview'
@@ -16,7 +16,28 @@ const IMAGE_SOURCE =
 const HLS_SOURCE =
   'data:application/vnd.apple.mpegurl;base64,I0VYVE0zVQojRVhULVgtVkVSU0lPTjozCiNFWFQtWC1FTkRMSVNUCg=='
 
+const INVALID_PDF_SOURCE = 'data:application/pdf;base64,bm90IGEgcGRm'
+const OTHER_INVALID_PDF_SOURCE = 'data:application/pdf;base64,c3RpbGwgbm90IGEgcGRm'
+const originalPromiseWithResolversDescriptor = Object.getOwnPropertyDescriptor(
+  Promise,
+  'withResolvers'
+)
+const originalPdfViewerEnabledDescriptor = Object.getOwnPropertyDescriptor(
+  navigator,
+  'pdfViewerEnabled'
+)
+
 afterEach(() => {
+  if (originalPromiseWithResolversDescriptor) {
+    Object.defineProperty(Promise, 'withResolvers', originalPromiseWithResolversDescriptor)
+  } else {
+    Reflect.deleteProperty(Promise, 'withResolvers')
+  }
+  if (originalPdfViewerEnabledDescriptor) {
+    Object.defineProperty(navigator, 'pdfViewerEnabled', originalPdfViewerEnabledDescriptor)
+  } else {
+    Reflect.deleteProperty(navigator, 'pdfViewerEnabled')
+  }
   cleanup()
 })
 
@@ -42,7 +63,12 @@ describe('FilePreview browser rendering', () => {
   it('keeps unsupported feedback readable in a responsive dark-theme modal', async () => {
     render(
       <ConfigProvider theme={{ algorithm: theme.darkAlgorithm }}>
-        <FilePreview title="附件预览" source="/uploads/archive.zip" fileName="资料.zip" />
+        <FilePreview
+          title="附件预览"
+          source="/uploads/archive.zip"
+          fileName="资料.zip"
+          modalStyles={{ body: { backgroundColor: 'rgb(1, 2, 3)' } }}
+        />
       </ConfigProvider>
     )
 
@@ -53,10 +79,144 @@ describe('FilePreview browser rendering', () => {
     await expect.element(page.getByText('暂不支持在线预览', { exact: true })).toBeVisible()
 
     const modal = document.querySelector<HTMLElement>('.ant-modal')
+    const modalBody = document.querySelector<HTMLElement>('.ant-modal-body')
     expect(modal).toBeTruthy()
+    expect(modalBody).toBeTruthy()
     expect(modal?.getBoundingClientRect().width).toBeLessThanOrEqual(window.innerWidth)
     expect(getComputedStyle(modal as HTMLElement).color).not.toBe('')
+    expect(getComputedStyle(modalBody as HTMLElement).backgroundColor).toBe('rgb(1, 2, 3)')
   })
+
+  it('recreates native PDF resources across source changes and a controlled same-source reopen', async () => {
+    Object.defineProperty(Promise, 'withResolvers', {
+      configurable: true,
+      writable: true,
+      value: undefined,
+    })
+    Object.defineProperty(navigator, 'pdfViewerEnabled', {
+      configurable: true,
+      value: true,
+    })
+    const originalRevokeObjectURL = window.URL.revokeObjectURL
+    const revokedObjectUrls: string[] = []
+    window.URL.revokeObjectURL = (url) => {
+      revokedObjectUrls.push(String(url))
+      originalRevokeObjectURL.call(window.URL, url)
+    }
+    const preview = (open: boolean, source: string) => (
+      <FilePreview
+        open={open}
+        onOpenChange={() => undefined}
+        trigger={null}
+        title="PDF 会话预览"
+        source={source}
+        fileName="会话课件.pdf"
+      />
+    )
+
+    try {
+      const view = render(preview(true, INVALID_PDF_SOURCE))
+      const firstFrame = await screen.findByTitle('PDF 原生预览', undefined, {
+        timeout: 10_000,
+      })
+
+      view.rerender(preview(true, OTHER_INVALID_PDF_SOURCE))
+      expect(screen.queryByTitle('PDF 原生预览')).toBeNull()
+      const secondFrame = await screen.findByTitle('PDF 原生预览', undefined, {
+        timeout: 10_000,
+      })
+      expect(secondFrame).not.toBe(firstFrame)
+      await waitFor(() => expect(revokedObjectUrls.length).toBeGreaterThanOrEqual(1))
+      fireEvent.error(firstFrame)
+      expect(screen.getByTitle('PDF 原生预览')).toBe(secondFrame)
+
+      view.rerender(preview(true, INVALID_PDF_SOURCE))
+      const returnedSourceFrame = await screen.findByTitle('PDF 原生预览', undefined, {
+        timeout: 10_000,
+      })
+      expect(returnedSourceFrame).not.toBe(firstFrame)
+
+      view.rerender(preview(false, INVALID_PDF_SOURCE))
+      await waitFor(() => expect(screen.queryByTitle('PDF 原生预览')).toBeNull())
+      await waitFor(() => expect(revokedObjectUrls.length).toBeGreaterThanOrEqual(3))
+      fireEvent.error(returnedSourceFrame)
+
+      view.rerender(preview(true, INVALID_PDF_SOURCE))
+      const reopenedFrame = await screen.findByTitle('PDF 原生预览', undefined, {
+        timeout: 10_000,
+      })
+      expect(reopenedFrame).not.toBe(returnedSourceFrame)
+      expect(screen.queryByText('PDF 预览加载失败')).toBeNull()
+    } finally {
+      window.URL.revokeObjectURL = originalRevokeObjectURL
+    }
+  }, 30_000)
+
+  it('keeps one live native error listener and one failure result in StrictMode', async () => {
+    Object.defineProperty(Promise, 'withResolvers', {
+      configurable: true,
+      writable: true,
+      value: undefined,
+    })
+    Object.defineProperty(navigator, 'pdfViewerEnabled', {
+      configurable: true,
+      value: true,
+    })
+    const originalAddEventListener = HTMLIFrameElement.prototype.addEventListener
+    const originalRemoveEventListener = HTMLIFrameElement.prototype.removeEventListener
+    const activeErrorListeners = new Set<EventListenerOrEventListenerObject>()
+    const addEventListenerSpy = rstest
+      .spyOn(HTMLIFrameElement.prototype, 'addEventListener')
+      .mockImplementation(function addEventListener(
+        this: HTMLIFrameElement,
+        type: string,
+        listener: EventListenerOrEventListenerObject,
+        options?: boolean | AddEventListenerOptions
+      ) {
+        if (type === 'error') activeErrorListeners.add(listener)
+        return originalAddEventListener.call(this, type, listener, options)
+      })
+    const removeEventListenerSpy = rstest
+      .spyOn(HTMLIFrameElement.prototype, 'removeEventListener')
+      .mockImplementation(function removeEventListener(
+        this: HTMLIFrameElement,
+        type: string,
+        listener: EventListenerOrEventListenerObject,
+        options?: boolean | EventListenerOptions
+      ) {
+        if (type === 'error') activeErrorListeners.delete(listener)
+        return originalRemoveEventListener.call(this, type, listener, options)
+      })
+
+    try {
+      render(
+        <React.StrictMode>
+          <FilePreview
+            open
+            onOpenChange={() => undefined}
+            trigger={null}
+            title="StrictMode PDF 预览"
+            source={INVALID_PDF_SOURCE}
+            fileName="严格模式课件.pdf"
+          />
+        </React.StrictMode>
+      )
+
+      const nativeFrame = await screen.findByTitle('PDF 原生预览', undefined, {
+        timeout: 10_000,
+      })
+      expect(activeErrorListeners.size).toBe(1)
+      fireEvent.error(nativeFrame)
+
+      await waitFor(() => {
+        expect(screen.queryAllByText('PDF 预览加载失败')).toHaveLength(1)
+        expect(activeErrorListeners.size).toBe(0)
+      })
+    } finally {
+      addEventListenerSpy.mockRestore()
+      removeEventListenerSpy.mockRestore()
+    }
+  }, 20_000)
 
   it('mounts the video player only while open and destroys it after close', async () => {
     render(

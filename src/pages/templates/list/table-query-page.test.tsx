@@ -84,6 +84,17 @@ describe('TableQueryPage', () => {
       expect(screen.getByText('TradeCode 0')).toBeTruthy()
       expect(screen.getByText('规则列表')).toBeTruthy()
     })
+
+    const actionButtons = ['查看', '编辑', '删除'].map(
+      (name) => screen.getAllByRole('button', { name })[0]
+    )
+    const actionRow = actionButtons[0]?.closest('[data-list-row-actions-row]')
+
+    expect(actionRow).toBeTruthy()
+    expect(actionRow?.querySelectorAll('.ant-divider-vertical')).toHaveLength(2)
+    expect(
+      actionButtons.every((button) => button.closest('[data-list-row-actions-row]') === actionRow)
+    ).toBe(true)
   })
 
   it('opens add form page when clicking 新增规则', async () => {
