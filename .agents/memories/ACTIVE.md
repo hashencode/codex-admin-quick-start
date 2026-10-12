@@ -17,7 +17,8 @@
 - PDF 预览策略：按 PDF.js → native iframe → download 降级，并以 source/session 隔离迟到事件；native fetch 和 Blob URL 必须对称 abort/revoke，iframe load 不代表已成功绘制。
 - 旧页迁移核心动作策略：删除、编辑、营销设置、审核等核心动作必须拆开冻结 `visible 条件 / disabled 条件 / execute key / fallback key`；禁止因为缺少通用 `id` 或 legacy 可空字段缺失就把按钮整体隐藏。
 - 按钮权限依据策略：没有后端按钮 ID、`isBtn` 或明确按钮权限契约时，禁止自行按“写操作”或 `*.write` 推导前端按钮隐藏/禁用；若后端按本项目契约明确页内无按钮权限控制（如按钮权限列表为空、无按钮权限字段、或约定的空值语义），前端默认不加页内按钮权限控制。
-- 模板同步策略：列表相关共享能力升级时，模板页与业务页必须同步迁移，避免模板落后后把新页面带回散装实现。
+- 模板目录策略：按 `docs/ai/ai-rules.md` 第 6 节区分参考示例、业务目录和运行时共享依赖。
+- 模板同步策略：列表相关共享能力升级时，参考示例与业务消费者同步适配；业务模块保持在业务目录，避免把模板示例当作公共依赖。
 - Modal 位置策略：所有标准 Modal 只要数值宽度大于等于 `1000px` 就统一设置 `top: 24px`，不以是否包含列表为前提；`centered`、全屏、显式纵向定位和非数值宽度除外。
 - Modal 表格密度策略：Modal 内表格统一使用 `middle` 标准密度，不使用 `small` 紧凑密度；分页列表继续在左下角展示总数据量。
 - 标题策略：标准列表页走 `StandardListPageRecipe.pageTitle`，一级业务 override / 自定义页走 `CustomPageRecipe` 默认读取 route title；面包屑只由 `AppShell` 渲染。

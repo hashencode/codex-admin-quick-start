@@ -121,6 +121,7 @@ Behavior expectations:
 7. Risk list (permission/params/state/theme)
 
 ## Hard Constraints
+- Follow `docs/ai/ai-rules.md` section 6 for page placement and dependencies: templates are reference examples; business modules belong in their business directories.
 - Default to form readonly reuse for detail display; no standalone detail page unless special-case criteria are met.
 - Avoid hardcoded styles; keep `light/dark/system` compatibility.
 - Any violation of `docs/ai/ai-rules.md` means the plan is invalid and must be regenerated.
