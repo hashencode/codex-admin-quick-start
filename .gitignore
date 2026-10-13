@@ -27,3 +27,6 @@ playwright/.auth/
 *.njsproj
 *.sln
 *.sw?
+
+# Local screenshots and temporary verification artifacts.
+/.artifacts/
