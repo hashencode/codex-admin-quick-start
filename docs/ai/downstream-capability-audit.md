@@ -104,3 +104,26 @@
 各仓绝对路径、remote identity、起始/当前HEAD、dirty路径/归属及日志SHA在宿主忽略的实施证据目录保存。本文快照是代码采用身份，不宣称工作树外部WIP或人工视觉/真实业务环境已验证。最终互斥分类和实际采用SHA见各仓消费者/采用记录；代码复核收口单独登记。`oooooa/apps/pc`保持retired-project；用户排除training-management-admin，仅保留fzzx原跨系统兼容依赖。
 
 最终实际简化和代码复核已完成，3项确认问题修复、1项候选经独立源码验证拒绝；源运行时身份不变。上述实现快照全部可解析，本轮只保存本地提交。Sentry完整候选、监测混合账号提交及真实业务/人工视觉验收保留各自边界，不能登记五仓无条件verified。
+
+## 2026-10-15 Card 布局实施记录
+
+本轮由用户明确授权实施，主计划为 [Card Layout Sync](../plans/2026-10-15-0134-refactor-card-layout-sync-plan.md)。两项能力 ID 为 `card-workspace-layout` 与 `standard-list-card-sections`，批准运行时来源固定为 `4369688c2bf2190043c12ba5a6888c39170969fe`，共享列表实践来源为 `gmxgy-admin-new@94e2d7365bbadcb09fb50165b03d9075f662636e`。底座24项 unit、1项 Browser与含完整类型检查的构建通过；后续文档提交不改变运行时 pin。
+
+下表记录授权实施结果，区别于本文的只读审计流程。除 Sentry 明确旧 active source 为 `dee59a3c6f3a4ec999c40e392956bab053a48c8c` 外，其他目标旧布局来源为 `unknown`，不生成伪造的 old→new 正式增量结论。表内实现均已保存为本地提交；未推送或发布。
+
+| 项目 / 本轮提交                                                                                                                          | 共享能力同步与验证                                                                                                         | 消费页采用与验证                                                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [quick-start](card-layout-adoption.md) / `4369688c2bf2190043c12ba5a6888c39170969fe`                                                      | 规则、guardrail、recipe/catalog、单 Card recipe与既有测试完成；L3 3 suites/24 unit、1 Browser、build:test通过              | 既有table-query示例直接继承；动态标题、工具栏与720 Drawer保留。仅普通查询列表，图库不适用                                                                       |
+| [gmxgy-admin-new](../../../gmxgy-admin-new/docs/ai/card-layout-adoption.md) / `18dc58ec0bfca5878ff3efd2317b6f01c5f70fb3`                 | 本轮仅L0证据文档；已有recipe和原4个WIP未改变，历史491互异unit及完整类型检查证据沿用原身份                                  | 61个直接业务文件及1模板，复用壳两入口已追踪；商品28回归及实际App验证沿用2026-10-14。商品初始状态历史图一对，视频/试题/CMS/反馈/评价等既有采用不重复实施         |
+| [fzzx-admin](../../../fzzx-admin/docs/ai/card-layout-adoption.md) / `4599007ff6c984ae3a775a2966db80a160254e7f`                           | 在本地recipe增量同步，保留submitFilterRef、resetPageKey及分页扩展；14 suites/296互异unit分段通过、build:test通过           | 17个标准消费者与自定义排考采用；学员树/结果与排考局部适配。2 suites/5 Browser及actual App light前后、dark后态通过；交付两对图                                   |
+| [医院监测后台](../../../monitoring-admin-for-tcm-hospitals/docs/ai/card-layout-adoption.md) / `90ad80265f5ffffb9efa844561c9f8950c2420b3` | 保留本地权限、formNavigation与partial恢复；15 suites/186互异unit分段、完整类型检查/build通过                               | 3个标准消费者与指标目录/结果采用；4 suites/16互异Browser分段通过，交付指标工作区一对图。账号回归是当前混合工作树证据，不能推广为既有账号WIP的提交验收           |
+| [Shoppp Admin](../../../shoppp/apps/admin/docs/ai/card-layout-adoption.md) / `7e40394ee154d6cc3ab4093d02da6f2b5462b9e0`                  | 仅apps/admin；保留locale、版本、权限、最近认证和分页；11 suites/120 unit、build:test通过                                   | 8个recipe消费者加Users/Invitations、Audit本地壳采用；5 suites/10 Browser通过。独立编辑/快照/发布/详情模块保留；仅普通查询列表，图库不适用                       |
+| [Sentry web](../../../sentry-lite/docs/architecture/card-layout-adoption.md) / `6b1908935e9580a17aee4353206cae0a13144b50`                | 4 suites/105 unit、完整typecheck、build及foundation/fidelity通过；新包45份pristine/46个目的地重建，364份历史文件原字节保留 | 5消费者采用；4安全/凭据/恢复区保持独立外置，idle返回null。50个互异built Browser分段通过；交付两个安全读取恢复状态的图对，不申报正式visual/candidate/release批准 |
+
+所有页面保留原API、权限、参数、请求/恢复owner、特殊摘要、顶部指标、动态标题、弹层、列宽、局部滚动及已有吸顶。独立纵向表单、详情、审核、图表和考试顶部概览保留边界。样式采用未引入公共wrapper、容器模式、额外状态机制或依赖。
+
+门禁原始失败均保留：FZZX初次4项超时通过局部角色定位修正恢复，recipe一条未改`react-hooks/refs`提示用精确HEAD对照隔离；监测初次6项失败及Browser定位错误按各原用例复核，混合账号文件的唯一定位hunk独立保存、不暂存；Shoppp未改Collection probe的既存格式提示保留；Sentry既有英文列拖动等待失败在原用例定向通过。上述分段结果不表示初次命令全绿，未通过延长超时、全局hidden定位或修改业务行为绕过断言。
+
+最终有界六仓代码复核run为`20261015-022543-636bedd8`：六个专项终态均无需要修复的发现。保留一项非阻塞建议：底座/监测已有摘要省略测试可补空分区缺席断言，当前生产guard正确。独立外部模型轮未运行，Bun-only及精确六仓归属范围不满足其runner前提；使用进程内adversarial视角，未启动外部作业。复核覆盖实现差量，最后的本矩阵和计划完成记录由宿主按L0核对，不冒充新的全项目审查。
+
+六组十二张原图及hash索引在源仓`.artifacts/screenshots/2026-10-15-card-layout-sync/comparisons.md`、`comparisons.html`和`comparisons.json`。普通查询列表排除；新图采用同状态实际App固定样例，商品图明确标记2026-10-14历史身份。图片/日志/临时产物全部Git忽略，未提交。各仓remote身份、基线与最终HEAD、dirty归属、验证日志hash及复核receipt保存于源仓忽略的`.artifacts/verification/2026-10-15-card-layout-sync/`。医院16个原WIP文件hash相同，账号测试等于原文件加唯一任务hunk，FZZX记忆WIP hash相同；source原规范/商品WIP、底座旧未跟踪计划均保留。

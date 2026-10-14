@@ -335,3 +335,18 @@ gmxgy既有商品图为1280×720，保留原图对尺寸并明确历史证据。
 - monitoring-admin-for-tcm-hospitals :: src/pages/indicator/indicator-list-page.tsx与test/Browser；e2e/indicator-library-readonly.spec.ts。
 - shoppp :: apps/admin/AGENTS.md、docs/ai/page-recipes.yaml；Users/Audit、order-report、theme-editor及本地recipe。
 - sentry-lite :: docs/architecture/frontend-foundation.md、form-standard-adoption.md、docs/testing-standards.md；active manifest、check-template-fidelity及management Browser合同。
+
+## Execution checkpoint — 2026-10-15
+
+| Unit | Actual outcome                                                                                | Evidence                                                                                                   |
+| ---- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| U1   | 六仓基线、WIP归属、消费者与适用前图已固定                                                     | 规划盘点、各仓采用记录与截图 metadata；未创建 worktree                                                     |
+| U2   | 底座布局、规则、metadata及示例回归完成；运行时来源 `4369688c2bf2190043c12ba5a6888c39170969fe` | 3 suites/24 unit、1 Browser、含完整类型检查的 build:test 通过                                              |
+| U3   | 17个标准消费者及自定义排考采用；学员/排考关联工作区适配完成                                   | 14 suites/296互异unit分段通过、2 suites/5 Browser、build:test通过；原有一条 recipe lint提示基线隔离        |
+| U4   | 3个标准消费者及指标工作区采用；原账号/认证WIP保留                                             | 15 suites/186互异unit与4 suites/16 Browser分段通过、build:test通过；账号证据属于混合工作树，定位hunk不提交 |
+| U5   | Admin 8个标准消费者及Users/Audit本地壳采用                                                    | 11 suites/120 unit、5 suites/10 Browser、build:test通过；Collection未改格式提示保留                        |
+| U6   | 5消费者采用、4安全/恢复区外置及新不可变来源包完成                                             | 4 suites/105 unit、50互异built Browser分段通过，完整typecheck/build与来源门禁通过；历史364文件原字节保留   |
+| U7   | 来源已实现范围核实完成，本轮只补记录                                                          | L0；未改recipe/原规范/商品WIP，沿用对应版本的历史491 unit、28商品回归及真实浏览器证据                      |
+| U8   | 六份本地采用记录与6组/12张前后图库完成；有界代码复核无必修发现，各目标显式路径本地提交完成    | 原图hash、成对状态、Git忽略与采用记录本地链接检查通过；普通查询列表排除；最终矩阵按L0核对                  |
+
+测试中实际出现的超时、定位错误及既有格式/lint提示均在本地采用记录保留，表中的分段通过不表示初次命令全绿。未增加依赖、容器开关或公共状态机制；无需修改已确认的布局决策。最终采用提交及共享能力/消费页的独立验证结论登记于 `docs/ai/downstream-capability-audit.md`。
