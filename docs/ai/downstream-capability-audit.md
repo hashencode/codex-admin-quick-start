@@ -22,7 +22,7 @@
 4. 目标仓库身份可验证，并能解析 `targetRef`；来源不明的相似目录不进入矩阵。
 5. 记录目标仓审计前 `git status --short`。只有 dirty 文件与目标能力可能修改的文件重叠时，才保存冲突证据并停止该能力结论；不重叠的 WIP 不要求先固化，也不得阻塞其他能力审计。
 
-本轮实施前 quick-start 基线为 `5b732ffd17fac02cd10088ba0a1b5ff456e819a7`。实施开始时已存在的文档 WIP patch SHA-256 为 `3199299f0c52fab30ba5485e592220f092de087b01eb17dc6ded7b31df6022e5`；冻结新 revision 前必须证明这些既有差量没有被本轮 commit 意外吸收。
+既有能力审计批次的 quick-start 基线为 `5b732ffd17fac02cd10088ba0a1b5ff456e819a7`；2026-10-14统一表单实施的起始版本单列于文末。实施开始时已存在的文档 WIP patch SHA-256 为 `3199299f0c52fab30ba5485e592220f092de087b01eb17dc6ded7b31df6022e5`；冻结新 revision 前必须证明这些既有差量没有被本轮 commit 意外吸收。
 
 ### 2.1 Dirty overlap 判定
 
@@ -86,3 +86,21 @@
 - 没有修改、提交、推送或创建衍生仓 PR。
 - 无法通过硬门禁的目标明确标记 blocked，不生成采用结论。
 - 已确认删除的项目标记 `retired-project` 并从未来目标清单移除，不再反复生成 identity/ref blocker。
+
+## 2026-10-14 统一表单实施记录
+
+用户已明确授权在五个在用后台实施同一强制表单规范，包含存量整改。此处记录获授权实施的来源及目标证据，不把只读审计意见当作实施授权，也不从来源通过数推导下游通过。批准运行时来源为 `dee59a3c6f3a4ec999c40e392956bab053a48c8c`，回流前底座为 `bda1b23555eea52f8b998e1c013ab4e0e4cacda7`；来源门禁60文件383项unit、build:test、改动lint及未变闭包6项Browser通过。
+
+采用能力为 `form-presentation-contract`、适用的 `crud-form-drawer`、`form-controller-lifecycle` 及基础页生命周期/中性取消。每个目标按完整表单合同及其真实消费者比较；无法证实该能力的旧采用版本时填unknown，不产出伪造的old→new正式增量审计。Sentry实施前checker明确固定 `5b732ffd17fac02cd10088ba0a1b5ff456e819a7` 来源，历史9f2及后续F2包按实际历史保留，不能把存在的源码包推断为当时active来源。
+
+| 目标 | 本轮已提交实现快照 | 采用/保留边界 | 当前目标证据 |
+| --- | --- | --- | --- |
+| gmxgy-admin-new | `1df3d4b3d9cc76223403dddcc033491db9f978b6` | 多数容器等价；Shared F3/F4、三处手工校验分流及60区域有界补证；old form-source unknown | 22新增动态+38历史有界；1521全套的旧重置等待失败恢复后受影响62通过，build/lint/原Drawer2 Browser通过。新商城WIP排除，逐行未验证限制保留。 |
+| fzzx-admin | `93e30b0d3f457ac35c182d4926c317550e661017`（U7、U6/U5闭包与复核修复） | U6试点、U5 14项、U7 19项；双提交/业务状态/原URL/原上传合同保留；old form-source unknown | 最终全仓100文件951项为947通过/4失败；修正后123受影响分段、课程完整32通过，合并952互异unit分段通过；build:test及32归属代码lint通过。U6 Browser5/U5 Browser3/U7 Browser5按实际批次记录；根StrictMode与卸载晚到校验均有实际先失败证据；复核三修复的3套件86项、build/lint通过，最终957互异unit分段覆盖。 |
+| monitoring-admin-for-tcm-hospitals | `4ce73d505a28364400993ec2fa5e47235ea6f5cc` | 8领域+1模板；开户凭据/409/本人会话/选项提交条件本地保留；old form-source unknown | 682互异unit、build/lint、16互异Browser分段通过；新增真实动画凭据交付时序先失败后修复，专家21项unit/7项Browser分段通过。账号5文件闭包与原WIP共同未提交，SMS任务改动排除。 |
+| shoppp/apps/admin | `2bcb6f99eca07454433f97897e894db4831351a6` | 36消费者；仅Admin，locale/version/最近认证/幂等邀请/发布和媒体子写保留；old form-source unknown | 原773完整unit通过；简化后73复验、新增两项互斥测试完整14通过，最终775互异unit分段覆盖；build、改动lint、9 Browser通过。未接管API/storefront。 |
+| sentry-lite/web | `6d259f2d1ddbd73a84cc276ca490ea2a01f1e861` | 13消费者；无普通右Drawer不装recipe；Basic真消费者采用、其他参考条目不冒充运行时；reauth/operationId/copy-once保留；old active source `5b732ffd17fac02cd10088ba0a1b5ff456e819a7` | 最终来源92文件完整重建、752unit及开发候选前置通过。QA123/125加成员用例恢复分段覆盖124/125；既有danger文字对比度3.26<4.5阻断L4，不能登记完整candidate verified。 |
+
+各仓绝对路径、remote identity、起始/当前HEAD、dirty路径/归属及日志SHA在宿主忽略的实施证据目录保存。本文快照是代码采用身份，不宣称工作树外部WIP或人工视觉/真实业务环境已验证。最终互斥分类和实际采用SHA见各仓消费者/采用记录；代码复核收口单独登记。`oooooa/apps/pc`保持retired-project；用户排除training-management-admin，仅保留fzzx原跨系统兼容依赖。
+
+最终实际简化和代码复核已完成，3项确认问题修复、1项候选经独立源码验证拒绝；源运行时身份不变。上述实现快照全部可解析，本轮只保存本地提交。Sentry完整候选、监测混合账号提交及真实业务/人工视觉验收保留各自边界，不能登记五仓无条件verified。

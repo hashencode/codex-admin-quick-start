@@ -9,14 +9,14 @@
 - 回流前底座 HEAD：`bda1b23555eea52f8b998e1c013ab4e0e4cacda7`。
 - 来源通用实现：`src/shared/template-kit/recipes/crud-form-drawer-recipe.tsx`、`specs/crud-form-drawer-spec.ts`、`form/use-template-form-controller.ts`；规范为 `docs/ai/ai-rules.md` 第3.1节和 `drawer-form-layout-rules.md`。
 - 来源保存/刷新增强测试和60区域回归报告目前含 working-tree 内容，不冒充已提交来源，也不将来源通过数计入目标侧通过数。
-- 本次底座批准版本：待底座实现、验证和提交后登记。该版本未产生前，不声称下游完成采用。
+- 当前批准运行时来源：`dee59a3c6f3a4ec999c40e392956bab053a48c8c`；批准门禁见§10–11，各下游独立采用。
 
 ## 2. 能力与业务边界
 
 | Capability | Generic contract | Local exclusions | Current evidence |
 | --- | --- | --- | --- |
-| `form-presentation-contract` | 容器与表单类型分别选型、所有右Drawer720、布局判断、常规footer与结果合同、业务与请求错误分流 | 单页字段尺寸、业务接口/模式/权限、领域安全流程、源项目特定订单/课程布局 | 底座权威规则、布局文档与现行投影已落地；L0 链接/YAML/diff 检查通过，最终采用门禁待宿主 |
-| `crud-form-drawer` | 三态字段壳、最新差异关闭策略、同步写锁、上传/附加写保护、实例退出与普通保存结果、每个父内容一次刷新 | dirty/payload基线、业务校验、重置、文案与附加动作由页面提供；凭据结果不用普通成功Modal叠加 | 底座 recipe/spec/barrel 与三态 Drawer＋轻量 Modal 示例落地；本地 focused/browser 通过，L4/不可变采用版本待宿主 |
+| `form-presentation-contract` | 容器与表单类型分别选型、所有右Drawer720、布局判断、常规footer与结果合同、业务与请求错误分流 | 单页字段尺寸、业务接口/模式/权限、领域安全流程、源项目特定订单/课程布局 | 底座权威规则、布局文档与现行投影已落地；L0 链接/YAML/diff检查及底座最终门禁通过，批准运行时来源见§11 |
+| `crud-form-drawer` | 三态字段壳、最新差异关闭策略、同步写锁、上传/附加写保护、实例退出与普通保存结果、每个父内容一次刷新 | dirty/payload基线、业务校验、重置、文案与附加动作由页面提供；凭据结果不用普通成功Modal叠加 | 底座 recipe/spec/barrel 与三态 Drawer＋轻量 Modal 示例落地；本地focused/browser及L4通过，批准不可变运行时来源见§11 |
 | `form-controller-lifecycle` | readonly行为阻断、迟到详情隔离、初始化与重置接口兼容 | 不增加通用RBAC，不改变目标页面实际读写权限；业务集合仍由页面持有 | 目标本地 readonly/同步写锁/迟到回填隔离已通过 focused 回归；不计来源通过数 |
 
 所有字段、Form外集合、树、上传元数据、动态数组必须继续进入原完整提交和重置合同。
@@ -25,7 +25,7 @@
 
 ## 3. 五目标基线与适配边界
 
-这里的HEAD只表示2026-10-14开始实施时的目标版本，初始脚手架来源不是最后采用能力版本。
+以下为U1起始盘点；当前状态以§11及U10最终矩阵为准。这里的HEAD只表示2026-10-14开始实施时的目标版本，初始脚手架来源不是最后采用能力版本。
 工作区基线和文件SHA保存在来源项目忽略的任务证据目录。下游实施前重取状态；只处理本次拥有的差量。
 
 | Target | Starting HEAD | Adaptation boundary | Existing work | Adoption |
@@ -102,3 +102,13 @@ Shoppp 的真实基础页消费者验证发现：写入未结束时页头返回�
 Shoppp 权限变化确认与 fzzx 教室修改对排考影响确认，都是保存前必须保留的业务分支。用户取消不属于写失败；Drawer 提交结果仅增加 `{ cancelled: true }` 分支，释放既有同步锁、保留输入，且不关闭、成功反馈或刷新。不增加确认配置、策略框架或通用 Modal recipe。
 
 先失败证据为 runner 拒绝两次未处理 TypeError：旧实现直接读取取消结果上不存在的 `error.message`；用例本身的零刷新断言通过，不能记成用例断言失败。修正后 Drawer 完整31项通过；底座最终60文件383项 unit 全部通过，无跳过。三个改动代码文件 ESLint 和 `build:test`（含类型检查）通过。构建中的新增 DOM matcher 类型不兼容已改为等价 `.value` 断言。该分支不改变 CSS、portal 或正常关闭/保存行为，复用既有6条 Browser 证据；实际确认的取消零写由目标消费者独立证明。
+
+## 11. 当前批准来源
+
+最终运行时来源为 `dee59a3c6f3a4ec999c40e392956bab053a48c8c`，包含720 Drawer、只读/阻断状态、有效payload dirty、上传及附加写阻断、退出隔离、唯一结果和刷新、基础页返回/卸载保护、必要业务确认的中性取消。该版本本地60文件383项unit、`build:test` 和改动ESLint通过；未变的空间/portal/频道闭包沿用本轮6项Browser证据。此来源可用于新项目及本次五项目独立适配，目标验收不能继承383条来源测试。
+
+目标当前记录：gmxgy U9（60区域）已完成本轮有界补证；医院监测U4（8领域入口与1示例）已实现并验证，其中账号5文件闭包与用户既有修改共同保留在工作树，未强行纳入提交；Shoppp U8（36消费者）已完成本地采用。fzzx U7已提交19项聚合/工作空间整改，含U6/U5闭包；截至U7的952互异unit按分段通过，构建/lint及各批Browser通过；Sentry已提交13消费者整改，完整候选因既有危险链接文字对比度3.26<4.5仍未通过。精确目标SHA、适用边界和最终门禁由U10总记录登记。历史各节描述其当时阶段，不应据此判断当前来源尚未批准。
+
+## 12. U10 最终收口
+
+当前运行时来源仍为§11的`dee59a3c6f3a4ec999c40e392956bab053a48c8c`。底座及五项目已完成实际简化与代码复核，确认的三项fzzx问题已由先失败测试修复，Shoppp互斥保存补证与医院专家退出后凭据时序也已验证。最终目标源码身份及目标侧门禁见[采用矩阵](downstream-capability-audit.md)。本轮文档收口仅L0；不重跑未变底座，不传播来源测试通过数。Sentry完整候选对比度阻塞、监测账号混合修改和真实环境/人工验收保留，不能把当前工作树全部记为verified。
