@@ -129,7 +129,7 @@ Behavior expectations:
 ## BaseData Defaults (Learned Preferences)
 - UI同构优先：列表页先对齐 `/dev/list/table` 骨架与交互，再实现业务差异。
 - 最小改动边界：未经明确要求，不修改已有菜单结构和旧页面行为。
-- 交互策略：列表页新增/编辑/查看默认跳转到表单页，不默认使用 Drawer 内联编辑。
+- 交互策略：容器先按 `docs/ai/ai-rules.md` 第 3.1 节判断：必须独立访问或持续大工作空间用独立页，轻量单目标一步操作用 Modal，其余普通单对象维护用 720px Drawer；容器与 basic/step/advanced 分开选型。
 - 文案策略：仅使用用户语义文案，禁止暴露后端实现细节。
 - 接口策略：方法与路径严格以 `docs/api/api.md` 为准，不按模板臆断接口。
 - 组件策略：业务字段组件优先由用户明确指定（如 Input/Select），再实现。

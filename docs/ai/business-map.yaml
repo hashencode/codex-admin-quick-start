@@ -1,5 +1,5 @@
 version: 2
-updatedAt: "2026-10-12"
+updatedAt: "2026-10-14"
 project: codex-admin-quick-start
 goal: >
   区分实际业务与模板参考，确保新需求先映射业务，再参考示例并复用共享能力；接口、路由与权限以当前项目合同为准。
@@ -46,7 +46,7 @@ templateExamples:
     name: 表单管理
     intent: 新建/编辑/只读同构页面
     defaultDetailStrategy: >
-      详情展示默认复用表单页的 readonly 模式，不额外新建详情页。
+      详情展示默认复用已选容器的 readonly 模式，不额外新建详情页。
       仅当展示结构显著不同（例如审计轨迹、时间轴、复杂聚合看板）时，才评估独立详情页。
     routes:
       - path: /template/list/table/form
@@ -63,6 +63,17 @@ templateExamples:
           - src/pages/templates/form/api.ts#updateForm
         dataContracts:
           - src/pages/templates/form/api.ts#FormEntity
+      - path: /template/form/overlay
+        routeKey: overlay-form
+        pageComponent: src/pages/templates/form/overlay-form-page.tsx
+        permission: form.read
+        templateType: form
+        primaryComponents:
+          - CrudFormDrawerRecipe
+          - Antd Modal + Form
+        apis: []
+        dataContracts:
+          - src/pages/templates/form/overlay-form-page.tsx#RecordItem（局部演示fixture）
       - path: /template/form/step-form
         routeKey: step-form
         pageComponent: src/pages/templates/form/step-form-page.tsx

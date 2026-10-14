@@ -15,9 +15,9 @@
 
 | Capability | Generic contract | Local exclusions | Current evidence |
 | --- | --- | --- | --- |
-| `form-presentation-contract` | 容器与表单类型分别选型、所有右Drawer720、布局判断、常规footer与结果合同、业务与请求错误分流 | 单页字段尺寸、业务接口/模式/权限、领域安全流程、源项目特定订单/课程布局 | 已确认标准；底座规则适配中 |
-| `crud-form-drawer` | 三态字段壳、最新差异关闭策略、同步写锁、上传/附加写保护、实例退出与普通保存结果、每个父内容一次刷新 | dirty/payload基线、业务校验、重置、文案与附加动作由页面提供；凭据结果不用普通成功Modal叠加 | 来源已有recipe和回归；底座实现与本地验证待完成 |
-| `form-controller-lifecycle` | readonly行为阻断、迟到详情隔离、初始化与重置接口兼容 | 不增加通用RBAC，不改变目标页面实际读写权限；业务集合仍由页面持有 | 来源详情隔离可复用；底座readonly/重复写补强待验证 |
+| `form-presentation-contract` | 容器与表单类型分别选型、所有右Drawer720、布局判断、常规footer与结果合同、业务与请求错误分流 | 单页字段尺寸、业务接口/模式/权限、领域安全流程、源项目特定订单/课程布局 | 底座权威规则、布局文档与现行投影已落地；L0 链接/YAML/diff 检查通过，最终采用门禁待宿主 |
+| `crud-form-drawer` | 三态字段壳、最新差异关闭策略、同步写锁、上传/附加写保护、实例退出与普通保存结果、每个父内容一次刷新 | dirty/payload基线、业务校验、重置、文案与附加动作由页面提供；凭据结果不用普通成功Modal叠加 | 底座 recipe/spec/barrel 与三态 Drawer＋轻量 Modal 示例落地；本地 focused/browser 通过，L4/不可变采用版本待宿主 |
+| `form-controller-lifecycle` | readonly行为阻断、迟到详情隔离、初始化与重置接口兼容 | 不增加通用RBAC，不改变目标页面实际读写权限；业务集合仍由页面持有 | 目标本地 readonly/同步写锁/迟到回填隔离已通过 focused 回归；不计来源通过数 |
 
 所有字段、Form外集合、树、上传元数据、动态数组必须继续进入原完整提交和重置合同。
 普通创建/编辑、草稿/送审、审核、密码、开户、退款等入口分别冻结自己的可见/可执行条件、校验范围、请求和结果。
@@ -57,3 +57,28 @@
 目标只有完成自己的适用门禁和来源重建，才能登记verified与实际adopted revision。
 若旧采用版本无法证明，记录unknown并对该能力做完整目标比较，不伪造old→new增量采用结论。
 本轮记录未授权推送或发布；各仓独立保留diff、测试和提交证据。
+
+## 6. U2 本地实现与定向证据（2026-10-14）
+
+U2 从 `codex/page-template-boundary@999074c7372557141964d2f95b65c63c013d7c76` 的现有 checkout 实施。未创建 worktree、改变分支、安装依赖、暂存/提交或远程发布；原未跟踪目录边界计划保持原字节。
+
+- authoritative `ai-rules.md` 第3.1节、通用 Drawer 布局文档及现行 workflow/checklist/recipe/catalog 投影一致；独立与分步示例保留，baseData 的 `noDrawerEdit` 仅约束独立路由演示 fixture。
+- committed donor 的 Drawer/spec/详情 generation 行为本地适配；底座保留 `isFormValidationError`、app-base 导航、独立页保存结果及 BroadcastChannel。readonly 与普通提交同步锁同时进入 controller 和容器。
+- WIP 保存/刷新与原生频道测试仅作为行为描述，改写目标 harness/fixture 后独立运行；目标缺失的缓存列表刷新失败提示在原列表 recipe 内最小补齐，保持旧数据并只重读。
+- 本地 L3 self-check：14个 focused jsdom suites、99条通过；3个 Chromium Browser Mode suites、6条通过（Drawer真实720/footer/body/退出与嵌套Esc、原生频道、现有非表单详情Drawer720）。changed-file production ESLint 通过；兼容的事件 slot 有一行说明充分的 `react-hooks/refs` 工具误判豁免。
+- RED 先于行为实现：readonly 程序化写、同tick双写、迟到详情覆盖新add、基础壳readonly；后续分别证明成功写后的读取错误无恢复提示、退出同步回调误弹放弃确认。最终focused/browser验证的是本地稳定树。
+- 示例功能测试采用无 motion 的 jsdom harness，真实动画/portal/CSS只由 Browser Mode证明。空间样本为模板代表性名称、备注/规则说明和数字，不宣称真实业务数据验收。
+
+本节不是 `verified` 或最终批准版本：宿主仍需执行约定的 L4 全量 unit、定向 browser 与 `build:test`（含类型检查），固化不可变 newQuickStartRef 后才进入下游采用；这里没有执行单独 typecheck 或 build，也没有将来源证明计作目标证据。
+
+## 7. U2 宿主 L4 复核（2026-10-14）
+
+宿主已独立复核实际 38 个改动路径与预先保存的基线，原未跟踪计划字节未变。以下证明仅属于底座，五个目标仍待本地采用及业务整改。
+
+- `bun run test --pool.maxWorkers=2`：60 个 jsdom 文件、379 个用例全部通过，无跳过；Rstest 0.11.2 的 worker 参数为 `--pool.maxWorkers`。
+- 定向 `bun run test:browser`：Drawer recipe、原生刷新频道、table-query 非表单右 Drawer 三个套件，6 个 Chromium 用例全部通过。
+- 10 个改动生产文件 ESLint 通过；`bun run build:test` 通过，包含 `tsc -b`，未另跑重复类型检查。
+- 宿主补充复现异步字段校验晚于 Drawer 卸载的场景：修正前触发一次写，增加既有 alive guard 后为零写；完整 Drawer 30 用例通过。关闭前已开始的写仍按原结果/恢复合同处理。
+- 构建发现一个测试 matcher 的类型声明不兼容，改为等价的实际按钮 `disabled` 属性断言；保存/刷新链路按其原四个网络场景复核，没有降低断言或修改业务行为。
+
+本轮能力将在上述门禁后以路径限定提交固化；U3 采用该真实 Git commit，U10 将来源/目标版本和各仓实际证据一起登记。没有远程推送或发布，不能据此把五项目状态改为 verified。

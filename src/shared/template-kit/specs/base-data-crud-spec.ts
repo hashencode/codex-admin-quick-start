@@ -42,6 +42,7 @@ export type BaseDataCrudSpec = {
   constraints: {
     listIsoRoute: '/template/list/table'
     formIsoRoutes: ['/template/list/table/form', '/template/form/advanced-form']
+    /** 仅供 baseData 独立路由演示 fixture 使用，不定义业务默认容器。 */
     noDrawerEdit: true
     readonlyFormReuse: true
     listViewPreferences: {

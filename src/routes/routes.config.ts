@@ -76,6 +76,22 @@ export const templateRoutes: TemplateRoute[] = [
       lazyPage(() => import('../pages/templates/form/basic-form-page').then((m) => ({ default: m.BasicFormPage }))),
   },
   {
+    key: 'overlay-form',
+    path: '/template/form/overlay',
+    title: '弹层表单',
+    icon: createElement(FormOutlined),
+    permission: 'form.read',
+    inMenu: true,
+    menuVisibility: 'dev-only',
+    menuGroup: 'Template',
+    component: () =>
+      lazyPage(() =>
+        import('../pages/templates/form/overlay-form-page').then((m) => ({
+          default: m.OverlayFormPage,
+        }))
+      ),
+  },
+  {
     key: 'step-form',
     path: '/template/form/step-form',
     title: '分步表单',

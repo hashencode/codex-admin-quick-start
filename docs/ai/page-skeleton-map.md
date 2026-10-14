@@ -17,10 +17,12 @@
 | 页面类型 | 参考示例或展示策略 | 推荐接入路径 | 当前状态 |
 | --- | --- | --- | --- |
 | 标准查询列表页 | `src/pages/templates/list/table-query-page.tsx` | `StandardListPageRecipe` | 已接入 |
-| 基础三态表单页 | `src/pages/templates/form/basic-form-page.tsx` | `BasicCrudFormRecipe` | 已接入 |
+| 已选独立页的基础三态表单 | `src/pages/templates/form/basic-form-page.tsx` | `BasicCrudFormRecipe` | 已接入 |
+| 普通单对象维护 Drawer | `src/pages/templates/form/overlay-form-page.tsx` | `CrudFormDrawerRecipe` | 已接入 |
+| 轻量单目标 Modal | `src/pages/templates/form/overlay-form-page.tsx` | 页面级 `Modal + Form`，仅实际模式 | 不抽通用 recipe |
 | 分步表单页 | `src/pages/templates/form/step-form-page.tsx` | `StepFormRecipe` | 已接入 |
 | 高级表单页 | `src/pages/templates/form/advanced-form-page.tsx` | `business override` | 明确保留特例 |
-| 默认详情展示 | 优先复用 `readonly` 表单 | `BasicCrudFormRecipe` readonly | 推荐默认路径 |
+| 默认详情展示 | 优先复用 `readonly` 表单 | 已选容器的 readonly | 推荐默认路径 |
 | 特殊详情页 | `src/pages/templates/profile/basic-profile-page.tsx` | `business override` 或后续 `ProfileRecipe` | 暂不抽象 |
 | 结果页 | `src/pages/templates/dashboard/result-*.tsx` | 参考示例，在业务或公共页面目录实现 | 暂不 recipe 化 |
 | 异常页 | `src/pages/templates/exception/*.tsx` | 参考示例，在业务或公共页面目录实现 | 暂不 recipe 化 |
@@ -70,7 +72,7 @@
 ## 4. 表单页
 
 ### 4.1 基础三态表单页
-推荐路径：`BasicCrudFormRecipe`
+先按 `ai-rules.md` 第 3.1 节选容器；已选独立页推荐 `BasicCrudFormRecipe`，普通 Drawer 使用 `CrudFormDrawerRecipe`，轻量 Modal 直接组合。
 
 适用条件：
 - 页面具备 `add / modify / readonly`
@@ -89,6 +91,10 @@
 - 非法 `mode/id` 参数首层错误态
 - `readonly` 禁用提交且行为硬阻断
 - 底部固定操作条只在可编辑模式展示
+
+### 4.1.1 弹层表单
+
+参考 `src/pages/templates/form/overlay-form-page.tsx`。普通 Drawer 用 `CrudFormDrawerSpec`，fields/payload/dirty/reset 由页面提供，布局消费 `drawer-form-layout-rules.md`；轻量 Modal 仅实际模式，无通用 Modal 表单 recipe。关闭、busy、session、结果与读取错误统一消费 `ai-rules.md` 第 3.1 节。
 
 ### 4.2 分步表单页
 推荐路径：`StepFormRecipe`
@@ -136,7 +142,7 @@
 - 只是“查看记录”，不是复杂聚合详情
 
 推荐做法：
-- 直接走 `BasicCrudFormRecipe` 的 `readonly` 模式
+- 复用已选容器的 `readonly`；独立页使用 `BasicCrudFormRecipe`，Drawer 使用 `CrudFormDrawerRecipe`
 - 不额外新建 profile 页面
 
 ### 5.2 特殊详情页
@@ -193,7 +199,7 @@
 
 ## 9. 快速决策
 
-新页面接入前，先问自己这 7 个问题：
+新页面接入前，表单先按 `ai-rules.md` 第 3.1 节选择容器，再判断以下结构：
 1. 它是不是“筛选 + 表格 + 分页”的标准列表？
 2. 它是不是 `add / modify / readonly` 同构表单？
 3. 它是不是自然拆成 2-5 步的分步表单？
@@ -206,7 +212,8 @@
 ## 10. 当前稳定基线
 当前仓库已稳定的骨架基线：
 - `StandardListPageRecipe`
-- `BasicCrudFormRecipe`
+- `BasicCrudFormRecipe`（独立页）
+- `CrudFormDrawerRecipe`
 - `StepFormRecipe`
 - `CustomPageRecipe`
 

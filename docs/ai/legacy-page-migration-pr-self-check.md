@@ -6,7 +6,7 @@
 
 ## 一、页面归类
 
-- [ ] 已明确页面属于哪种 recipe：`list-query-standard` / `form-three-mode` / `profile` / `business override`
+- [ ] 已明确页面属于哪种 recipe：`list-query-standard` / `form-drawer-basic` / `form-modal-lightweight` / `form-three-mode` / `profile` / `business override`
 - [ ] 已说明为什么复用现有模板，而不是散装实现
 - [ ] 若做了独立详情页，已说明为什么不能复用 `readonly` 表单
 
@@ -20,7 +20,10 @@
 
 ## 三、表单与详情
 
-- [ ] `add / modify / readonly` 模式行为完整
+- [ ] 已按 `ai-rules.md` 第 3.1 节分别选择容器和结构；普通维护三态完整，轻量 Modal 仅实际模式
+- [ ] 右 Drawer 720px，仅桌面不小于720的内容/校验/footer 已按布局规则验证
+- [ ] 常规 footer、dirty 继续编辑、busy 同步锁、退出 session/迟到回调符合合同
+- [ ] 校验零写、写失败保留输入、每父内容成功一次刷新、读取失败仅重读，专用结果 owner 保留
 - [ ] 没有无依据设置 `requiredMark={false}`
 - [ ] `readonly` 模式下保存/重置/提交动作已禁用或硬阻断
 - [ ] 参数非法、详情失败、详情成功三种首屏状态已覆盖
@@ -29,7 +32,7 @@
 
 ## 四、路由与跳转
 
-- [ ] 编辑/表单/详情页路径遵守“列表路径前缀 + 子路径”
+- [ ] 已选独立页安全新开页；迁弹层后的合法旧 URL/参数/来源保留，兼容路径遵守“列表路径前缀 + 子路径”
 - [ ] 路由组件只从 `react-router-dom` 引入 `Navigate` / `useNavigate`
 - [ ] 已手工点测新增、编辑、查看入口，确认无运行时错误
 

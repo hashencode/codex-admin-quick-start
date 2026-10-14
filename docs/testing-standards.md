@@ -67,14 +67,23 @@
 
 ### 5.2 Form Page
 
-- `add / modify / readonly` 三态
+- 普通维护 `add / modify / readonly` 三态；轻量 Modal 只验证实际模式，不补造路由或模式
 - 非法 `mode` 参数错误态
 - `readonly` 提交阻断（UI 与行为都验证）
-- 提交成功提示与跳转
-- 提交失败提示
+- 已选容器的成功反馈与关闭/离页；每个受影响父内容只刷新一次，确认不再读
+- 校验零写且无 API 错误；确定写失败保留输入；成功后的读取失败保留旧数据、仅重读原查询
 - 权限拒绝（403）
 - 至少一个字段边界（空值/超长/非法类型）
 - 存在业务状态限制时，操作真实字段/自定义控件并断言保存 payload 与 reset；只断言父 Form disabled 不构成覆盖
+
+### 5.2.1 Drawer / Modal 生命周期
+
+- 容器和 footer 消费 `docs/ai/ai-rules.md` 第 3.1 节；所有右 Drawer 固定720，布局按 `drawer-form-layout-rules.md`。
+- 有效 dirty 覆盖回填、改回原值、业务 reset、header/遮罩/Esc 的一次确认和继续编辑。
+- readonly 程序化零写、同 tick 重复提交、上传/附加写 busy 关闭阻断。
+- 退出动画前保留实例，父目标固定，迟到详情/提交回调与关闭清理隔离；嵌套浮层先消费 Esc。
+- 浏览器只用于真实 motion/portal/CSS/Esc/频道行为；右 Drawer 仅验不小于720桌面，footer可达、body无横向溢出及代表性内容可读；不新增窄窗口或焦点管理要求。
+- 来源测试只能作行为描述；目标用自己的框架、fixture 和实际消费者验证，不能以来源通过数替代本地证据。
 
 ### 5.3 Reordering
 

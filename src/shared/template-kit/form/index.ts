@@ -16,3 +16,6 @@ export { BasicCrudFormRecipe } from '../recipes/basic-crud-form-recipe'
 export { StepFormRecipe } from '../recipes/step-form-recipe'
 export type { BasicCrudFormSpec, FormContentWidthPreset } from '../specs/basic-crud-form-spec'
 export type { StepFormSpec } from '../specs/step-form-spec'
+
+export { CrudFormDrawerRecipe } from '../recipes/crud-form-drawer-recipe'
+export type { CrudFormDrawerSpec } from '../specs/crud-form-drawer-spec'

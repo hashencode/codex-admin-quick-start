@@ -22,6 +22,8 @@
 
 - [ai-rules.md](./ai-rules.md)
   - 当前项目的 AI 实现硬约束
+- [drawer-form-layout-rules.md](./drawer-form-layout-rules.md)
+  - 720px 右 Drawer 的单列、双列、关联行与全宽空间判断
 - [page-recipes.yaml](./page-recipes.yaml)
   - 页面 recipe 与表单选型基线
 - [component-catalog.yaml](./component-catalog.yaml)
@@ -75,7 +77,7 @@
 
 ### 新页面 / 标准页面
 
-执行 `AGENTS.md` 的 Mandatory Read Order，再按页面 recipe 输出计划并实施。
+执行 `AGENTS.md` 的 Mandatory Read Order；表单先按 `ai-rules.md` 第 3.1 节选择容器，Drawer 再读 `drawer-form-layout-rules.md`，按 recipe 输出计划并实施。
 
 ### 旧页迁移
 

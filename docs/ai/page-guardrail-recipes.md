@@ -5,7 +5,7 @@
 ### 1.1 目标
 这份文档用于约束当前项目的标准后台页如何优先复用 `recipe + spec + contract`。
 
-第一期先收敛三类页面：
+当前收敛以下页面：
 - 标准查询列表页
 - 弹窗内轻量列表
 - 基础三态表单页（`add / modify / readonly`）
@@ -18,7 +18,8 @@
 - 当前 recipe：
   - `StandardListPageRecipe`
   - `ModalListPageRecipe`
-  - `BasicCrudFormRecipe`
+  - `BasicCrudFormRecipe`（已选独立页）
+  - `CrudFormDrawerRecipe`
   - `StepFormRecipe`
   - `CustomPageRecipe`
 
@@ -61,7 +62,7 @@
 - `permission`：页面级 permission 与按钮级动作分层
 
 ### 3.2 `BasicCrudFormRecipe`
-适用于：
+适用于已按 `ai-rules.md` 第 3.1 节选择独立页的：
 - `add / modify / readonly` 共用一套表单结构
 - 详情默认复用 `readonly` 表单展示
 
@@ -105,6 +106,14 @@ try {
 - 普通单列编辑页字段控件默认填满表单内容列，禁止用字段级固定宽度替代模板内容宽度
 - 多 Card 表单页保持外层 Card 全宽；宽度 preset 按每个 Card 独立判断，只作用于 Card body 或 Card 内表单内容容器，不作用于包裹多个 Card 的 Form 根节点
 - 自定义内容容器、Card body 或模板页若手动控制宽度，必须复用 `FORM_CONTENT_ALIGN_CLASS_NAME` / `FORM_CARD_BODY_WIDTH_CLASS_NAME`，不得手写 `mx-auto` 或左右 margin 覆盖用户的表单对齐偏好
+
+### 3.2.1 普通 Drawer / 轻量 Modal 表单
+
+先按 `ai-rules.md` 第 3.1 节判断容器，再选基础/分步/高级结构。普通 Drawer 用 `CrudFormDrawerSpec` + `CrudFormDrawerRecipe`，字段空间读取 `drawer-form-layout-rules.md`；示例 `templates/form/overlay-form-page.tsx`。
+
+页面提供完整 payload、纯值 dirty 基线、业务 reset、`actionBusy` 和 `nestedModalOpen`。父页固定 session、退出后卸载；recipe 持有关闭、普通成功和一次 `onSaved`。读取失败由父内容持有并只重试读取，凭据/审核等原结果 owner 保留。
+
+轻量 Modal 直接组合 `Modal + Form`，只实现实际模式，不新增通用 Modal 表单 recipe；常规 footer 和生命周期均消费第 3.1 节，不用整页固定工具条。
 
 ### 3.3 `ModalListPageRecipe`
 适用于：
@@ -171,7 +180,8 @@ try {
 ### 4.1 只允许结构化 spec，不允许散装 props
 标准页接入必须通过：
 - `StandardListPageSpec`
-- `BasicCrudFormSpec`
+- `BasicCrudFormSpec`（独立页）
+- `CrudFormDrawerSpec`（普通 Drawer）
 
 禁止做法：
 - 直接在业务页重复拼装 `controller + state + toolbar + table + action bar`
@@ -217,14 +227,7 @@ try {
 - 在缺少后端按钮权限依据时，用本地 `*.write`、路由写权限或操作语义推导页面内按钮权限。
 
 ### 5.3 `resetAll contract`
-重置必须是整页状态重置，而不是只做 `form.resetFields()`。
-
-至少要覆盖：
-- 表单字段
-- 分页状态
-- 临时筛选状态
-- 已接入 recipe 的状态块
-- 页面额外挂载的复杂组件状态
+按当前页面业务合同定义 reset 的全部目标状态：字段、Form 外集合、树、上传元数据、动态数组及相关局部状态。保留原清空式或恢复详情式行为，不统一强行清空；列表仍按其筛选/分页 resetAll 合同执行。仅调用 `form.resetFields()` 不能证明合同完整。
 
 ### 5.4 请求生命周期 contract
 第一期 recipe 只允许显式请求源：
@@ -241,7 +244,7 @@ try {
 页面主标题只保留一个来源：
 - 标准一级列表页：由 `StandardListPageRecipe.pageTitle` 承载，并与 route `title` 保持同义。
 - 一级业务 override / 自定义页：由 `CustomPageRecipe` 承载内容区主标题，默认读取 `AppShell` 注入的当前 route title。
-- 二级、表单、详情、子列表页：通过 `PageHeaderWithBack` 承载标题与返回动作。
+- 独立二级、表单、详情、子列表页：通过 `PageHeaderWithBack` 承载标题与返回动作；Drawer/Modal 由容器承载标题，不嵌套页头。
 
 面包屑只允许由 `AppShell` 统一渲染。禁止在页面内容区再散装手写与 route/title 同义的 `Typography.Title`，也不要给首个主 `Card` 设置同义标题造成双主标题。`Card title` 只用于表达内容分区，例如“基本信息”“列表明细”。
 
@@ -265,7 +268,7 @@ try {
 - [ ] 查询只在点击“查询”后触发
 - [ ] 搜索设置位于重置和查询之前，刷新显示图标和文本，业务动作可见时才显示工具栏分隔线
 - [ ] `empty / error / partial` 都有统一出口
-- [ ] 新增/编辑/查看跳转保持同前缀路由
+- [ ] 新增/编辑/查看容器已按第 3.1 节选定；已选独立页的跳转保持同前缀、安全新开页
 - [ ] 重置走统一 `resetAll`
 
 ### 7.1.1 弹窗内轻量列表
@@ -277,7 +280,7 @@ try {
 - [ ] 数值宽度大于等于 `1000px` 的 Modal 通过 `buildStandardModalProps` 设置 `top: 24px`
 - [ ] 操作列宽度按弹窗内直出动作集合计算
 
-### 7.2 基础表单页
+### 7.2 已选独立页的基础表单页
 - [ ] 已确认页面属于 `basic` 表单，而不是 `step / advanced`
 - [ ] 业务页通过 `BasicCrudFormSpec` 接入
 - [ ] 已使用 `PageHeaderWithBack` 承载页头，主 `Card title` 未重复页头文案
@@ -288,6 +291,14 @@ try {
 - [ ] 标准 submit 校验失败时由 Recipe 自动滚动并聚焦首个错误字段
 - [ ] 手动校验长表单时使用 `validateFieldsWithScroll`，未在页面内重复实现滚动逻辑
 - [ ] 重置走统一 `resetAll`
+
+### 7.2.1 Drawer / Modal 表单
+- [ ] 容器与结构分别选型，轻量 Modal 仅有实际模式
+- [ ] 右 Drawer 720px、仅桌面窗口不小于720；真实内容空间和 footer 已验证
+- [ ] 未嵌套整页页头/Card 壳/固定工具条，常规 footer 无重复取消
+- [ ] dirty/继续编辑、busy 同步锁、所属 session 退出与迟到事件已验证
+- [ ] 校验零写、写失败保留输入、成功一次刷新、读取失败仅重读已验证
+- [ ] API、权限、完整 payload、Form 外状态和原 reset/必要结果合同已保留
 
 ### 7.3 分步表单页
 - [ ] 已确认页面属于 `step` 表单，而不是 `basic / advanced`

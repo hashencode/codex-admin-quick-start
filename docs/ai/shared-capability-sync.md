@@ -197,3 +197,17 @@ Revision 用于复核本轮证据，不表示后续自动同步。新的回流�
 3. 按 `docs/testing-standards.md` 选择并完成适用的 `L0-L4` 门禁后，才能把本地状态改为 `verified`；运行时能力不得用 `L0` 代替其所需测试、typecheck、构建或 E2E。
 4. 计划、测试或外部环境受阻时保持 `adapting`，并记录具体缺口；不得从来源项目状态推断本项目通过。
 5. 新建项目与既有衍生项目的采用边界按 [downstream-capability-audit.md](./downstream-capability-audit.md) 执行；没有不可变 old/new quick-start revision 时不得产出正式增量采用结论。
+
+## 2026-10-14 U2 底座本地适配记录（adapting）
+
+本轮从 `999074c7372557141964d2f95b65c63c013d7c76` 的当前 checkout 实施；来源为 `gmxgy-admin-new@d67699abfa8bef071152853aade4bf505986cb83` 的通用 Drawer/spec/controller。来源 WIP 保存/刷新和频道测试只描述行为，实际采用边界与本地证据见 [form-standard-adoption.md](./form-standard-adoption.md) 第6节。
+
+| Capability | 本地结果 | 适配/保留边界 | Adoption |
+| --- | --- | --- | --- |
+| form-presentation-contract | 权威容器/lifecycle、720布局及现行消费投影对齐；增加可运行 overlay 示例 | 无源业务订单/课程规则，无全局配置引擎；独立/分步示例和 fixture 范围保留 | adapting，待宿主 L4 与不可变版本 |
+| crud-form-drawer | 本地三态、dirty/busy/退出与唯一结果刷新通过 focused/browser | fields、完整 payload、dirty/reset 与领域结果由本地页面持有；无通用 Modal 表单 recipe | adapting，待宿主 L4 与不可变版本 |
+| form-controller-lifecycle | readonly、同步重复写与迟到详情隔离通过 | 底座 classifier/导航/保存结果/频道保留；其他项目扩展不并入底座 | adapting，待宿主 L4 与不可变版本 |
+
+目标稳定树定向自检为14个unit suites 99条、3个Chromium suites 6条以及 changed-file ESLint；不是全量采用门禁，不从源测试推断目标状态。原未跟踪目录边界计划未修改，未暂存/提交/推送；底座批准 SHA 由宿主完成 L4 后登记。
+
+宿主随后完成底座 L4：全量 60 文件/379 用例、定向 Chromium 3 套件/6 用例、changed-file production ESLint 与 `build:test` 均通过；新增迟到校验提交保护和等价测试类型修正的证据见 [form-standard-adoption.md](./form-standard-adoption.md) 第7节。下一步以能力提交的真实 SHA 进入 U3；目标状态仍独立验收，最终采用版本由 U10 登记。

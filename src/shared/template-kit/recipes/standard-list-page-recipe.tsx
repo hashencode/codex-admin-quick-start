@@ -1,4 +1,4 @@
-import { Button, Card, Form, Typography } from 'antd'
+import { Alert, Button, Card, Form, Typography } from 'antd'
 import type { ColumnGroupType, ColumnType, ColumnsType } from 'antd/es/table'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { hasPermission } from '../../../infrastructure/auth/permissions'
@@ -438,6 +438,24 @@ export const StandardListPageRecipe = <
           </div>
         }
       >
+        {error && response !== null ? (
+          <Alert
+            type="error"
+            showIcon
+            title="列表刷新失败"
+            description="当前显示上次加载的数据，请重试刷新。"
+            action={
+              <Button
+                onClick={() => {
+                  void reload()
+                }}
+              >
+                重试
+              </Button>
+            }
+            className="mb-4"
+          />
+        ) : null}
         <TemplateListContent
           showInitialLoading={showInitialLoading}
           showError={showError}

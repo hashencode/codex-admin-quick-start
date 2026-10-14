@@ -337,7 +337,7 @@ componentCatalog:
     responsibilities:
       - 渲染基础表单的底部固定提交/重置操作条
     useWhen:
-      - add/modify 表单需要固定底部操作区
+      - 已选择独立页的 add/modify 表单需要固定底部操作区
     avoidWhen:
       - readonly 模式
       - 页面已有复杂业务提交状态机
@@ -351,11 +351,35 @@ componentCatalog:
       - 支持单 Card 和多 Card 分区，并为每个分区应用共享内容宽度与对齐规则
       - 标准 submit 校验失败时滚动到首个错误字段
     useWhen:
-      - 新增、编辑、查看能够复用同一字段结构
+      - 已按 ai-rules.md 第 3.1 节选择独立页，新增、编辑、查看复用同一字段结构
       - 表单可按稳定业务分组拆成一个或多个 Card
     avoidWhen:
       - 明确需要 2-5 个阶段的分步流程，应使用 StepFormRecipe
       - 复杂矩阵、拖拽编排或跨模块状态机
+
+  - name: CrudFormDrawerRecipe
+    source: src/shared/template-kit/recipes/crud-form-drawer-recipe.tsx
+    type: form-recipe
+    sharedCapability: crud-form-drawer
+    responsibilities:
+      - 720px 右 Drawer 三态字段壳、dirty 关闭与同步普通提交锁
+      - actionBusy/nestedModalOpen、最新回调、退出动画清理
+      - 普通成功立即关闭和一次 onSaved，业务结果由 complete 承接原反馈
+    useWhen:
+      - 已按 ai-rules.md 第 3.1 节选择普通单对象维护 Drawer
+    avoidWhen:
+      - 轻量一步 Modal 直接组合 Modal + Form，不造通用 recipe
+      - 凭据等专用提交/结果流程可保有业务 owner，执行适用合同
+
+  - name: FormSubmitActions
+    source: src/shared/components/form-submit-toolbar.tsx
+    type: form-actions
+    responsibilities:
+      - 局部重置/保存动作，不含固定页级工具条
+    useWhen:
+      - Drawer 编辑 footer 或局部表单操作区
+    avoidWhen:
+      - 普通 Modal 默认仅一个主提交且不默认重置
 
   - name: validateFieldsWithScroll
     source: src/shared/template-kit/form/form-validation-scroll.ts

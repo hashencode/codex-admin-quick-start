@@ -26,6 +26,7 @@ export type BasicCrudFormSpec<TValues extends object> = {
   form: FormInstance<TValues>
   initialValues: Partial<TValues>
   title: string
+  autoComplete?: string
   contentWidthPreset?: FormContentWidthPreset
   maxWidthClassName?: string
   stateCopy: FormStateCopyContract

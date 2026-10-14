@@ -4,7 +4,7 @@
 
 ## 1. 页面归类先行
 
-- 先判断页面属于哪种 recipe：`list-query-standard`、`form-three-mode`、`profile`、`business override`。
+- 表单先按 `ai-rules.md` 第 3.1 节选择容器（Drawer/Modal/独立页），再判断页面属于哪种 recipe：`list-query-standard`、`form-drawer-basic`、`form-modal-lightweight`、`form-three-mode`、`profile`、`business override`。
 - 能复用列表/表单模板的页面，不允许先写散装页面再回头收敛。
 - 只有在详情页明显不是只读表单时，才允许做独立 detail page。
 
@@ -20,10 +20,18 @@
 
 - 新增/编辑表单必须保留必填标识，不要设置 `requiredMark={false}`，除非页面有明确视觉要求。
 - 详情优先复用 `readonly` 表单模式，不要额外复制一套只读展示结构。
-- 首屏必须覆盖三种状态：参数非法、详情加载失败、正常加载成功。
+- 普通维护实现实际 add/modify/readonly；轻量 Modal 不补造模式或路由。
+- 首屏必须覆盖适用状态：参数非法、详情加载失败、正常加载成功。
 - `readonly` 模式下不允许出现可提交动作。
 - 对每个保存/提交动作分别记录“校验范围”和“提交范围”；旧页局部校验后提交完整对象时，新页也必须局部校验后读取完整 form store，不能把 `validateFields(nameList)` 的返回子集直接作为 payload。
 - 隐藏字段、未参与校验的可编辑字段、上传字段都必须进入字段对照；除非旧接口明确是局部 patch，否则不能因字段不参与校验而省略提交。
+
+- [ ] Drawer/Modal 布局和常规 footer 消费第 3.1 节；右 Drawer 720px，仅桌面不小于720，并读 `drawer-form-layout-rules.md`
+- [ ] dirty 使用完整业务提交基线，覆盖回填/改回/原 reset/各关闭入口/继续编辑
+- [ ] 原 reset 含 Form 外集合、树、上传元数据和动态数组，不统一强行清空
+- [ ] busy 同步锁、嵌套 Esc、退出 motion/session 与迟到事件已验证
+- [ ] 普通成功立即关闭并每父内容一次刷新；确认不再读，读失败保留旧数据且仅重读
+- [ ] 校验、确定写失败和读失败分别表达，必要领域恢复和结果 owner 保留
 
 ### 3.1 状态能力与排序持久化
 
@@ -38,7 +46,7 @@
 
 - 路由组件只从 `react-router-dom` 引入 `Navigate`、`useNavigate` 等对象。
 - 禁止出现 `antd` 误导入路由组件的情况。
-- 列表页至少点测一次：新增、编辑、查看三个入口都要能正常跳转。
+- 列表页至少点测新增、编辑、查看实际入口；已选独立页保持同前缀、安全新开页，迁弹层后合法旧 URL 继续可达。
 - 表单页至少点测一次：保存、返回、错误态重试都要能正常执行。
 
 ## 5. 操作列宽度检查
