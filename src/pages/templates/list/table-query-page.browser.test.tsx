@@ -9,6 +9,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { AuthProvider } from '../../../infrastructure/auth/auth-context'
 import { ThemeProvider } from '../../../shared/contexts/theme-context'
 import { TableQueryPage } from './table-query-page'
+import '../../../index.css'
 
 void React
 afterEach(() => {
@@ -48,6 +49,16 @@ describe('TableQueryPage desktop detail drawer', () => {
         </AuthProvider>
       </MemoryRouter>
     )
+    await expect.element(page.getByRole('button', { name: '桌面示例规则完整名称' })).toBeVisible()
+    const listCard = document.querySelector('.ant-card') as HTMLElement
+    const queryForm = listCard.querySelector('form') as HTMLElement
+    expect(document.querySelectorAll('.ant-card')).toHaveLength(1)
+    expect(queryForm).toBeTruthy()
+    const queryRegion = queryForm.parentElement as HTMLElement
+    expect(getComputedStyle(queryRegion).padding).toBe('16px')
+    expect(getComputedStyle(queryRegion).borderBottomWidth).toBe('1px')
+    const listRegion = listCard.querySelector('.ant-table-wrapper')?.parentElement as HTMLElement
+    expect(getComputedStyle(listRegion).padding).toBe('16px')
     await page.getByRole('button', { name: '桌面示例规则完整名称' }).click()
     await expect.element(page.getByRole('dialog', { name: '桌面示例规则完整名称' })).toBeVisible()
     const wrapper = document.querySelector('.ant-drawer-content-wrapper') as HTMLElement
