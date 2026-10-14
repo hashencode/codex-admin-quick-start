@@ -63,12 +63,12 @@ export const BasicCrudFormRecipe = <TValues extends object>({
     }
   }
   const formActions =
-    spec.modeView?.showActions && !spec.isReadonly ? (
+    spec.modeView?.showActions ? (
       <FormSubmitToolbar
         submitHtmlType="submit"
         submitLoading={busy}
-        submitDisabled={busy}
-        resetDisabled={busy}
+        submitDisabled={busy || spec.isReadonly}
+        resetDisabled={busy || spec.isReadonly}
         onReset={spec.onResetAll}
       />
     ) : null

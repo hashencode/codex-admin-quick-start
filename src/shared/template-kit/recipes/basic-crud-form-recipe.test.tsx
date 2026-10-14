@@ -229,6 +229,36 @@ describe('BasicCrudFormRecipe', () => {
       expect(document.activeElement).toBe(screen.getByPlaceholderText('请输入名称'))
     })
   })
+
+  it('retains disabled actions for a business-blocked editing mode', async () => {
+    let submissions = 0
+    const Demo = () => {
+      const [form] = Form.useForm<DemoValues>()
+      return (
+        <BasicCrudFormRecipe
+          spec={{
+            ...createBaseSpec(form),
+            isReadonly: true,
+            onSubmit: async () => {
+              submissions += 1
+            },
+          }}
+        />
+      )
+    }
+    render(
+      <MemoryRouter>
+        <Demo />
+      </MemoryRouter>,
+    )
+    expect((screen.getByRole('button', { name: /保\s*存/ }) as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByRole('button', { name: /重\s*置/ }) as HTMLButtonElement).disabled).toBe(true)
+    await act(async () => {
+      fireEvent.submit(document.querySelector('form') as HTMLFormElement)
+    })
+    expect(submissions).toBe(0)
+  })
+
   it('blocks valid programmatic readonly submission', async () => {
     let submissions = 0
     const Demo = () => {
