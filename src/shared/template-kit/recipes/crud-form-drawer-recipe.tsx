@@ -108,6 +108,7 @@ export const CrudFormDrawerRecipe = <TValues extends object>({
       if (alive.current) setSubmitting(false)
     }
     if (!alive.current || exiting.current) return
+    if ('cancelled' in result) return
     if (!result.success) {
       setSubmitError(`${result.error.message || '请求未完成'} 请检查输入或网络后重试。`)
       return
