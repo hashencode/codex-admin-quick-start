@@ -288,6 +288,93 @@ describe('BasicCrudFormRecipe', () => {
     expect(submissions).toBe(0)
   })
 
+  it('blocks page Back during the write and restores it after completion', async () => {
+    let writes = 0
+    let backs = 0
+    let release!: () => void
+    const pending = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const Demo = () => {
+      const [form] = Form.useForm<DemoValues>()
+      return (
+        <BasicCrudFormRecipe
+          spec={{
+            ...createBaseSpec(form),
+            onBackToList: () => {
+              backs += 1
+            },
+            onSubmit: async () => {
+              writes += 1
+              await pending
+            },
+          }}
+        />
+      )
+    }
+    const view = render(
+      <MemoryRouter>
+        <Demo />
+      </MemoryRouter>
+    )
+    fireEvent.submit(view.container.querySelector('form') as HTMLFormElement)
+    await waitFor(() => expect(writes).toBe(1))
+    fireEvent.click(screen.getByLabelText('返回'))
+    const pendingBacks = backs
+    await act(async () => release())
+    expect(pendingBacks).toBe(0)
+    fireEvent.click(screen.getByLabelText('返回'))
+    expect(backs).toBe(1)
+  })
+
+  it('does not write after validation finishes on an unmounted page', async () => {
+    let writes = 0
+    let started = false
+    let release!: () => void
+    const pending = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const Demo = () => {
+      const [form] = Form.useForm<DemoValues>()
+      return (
+        <BasicCrudFormRecipe
+          spec={{
+            ...createBaseSpec(form),
+            onSubmit: async () => {
+              writes += 1
+            },
+            renderFields: () => (
+              <Form.Item
+                name="name"
+                label="名称"
+                rules={[
+                  {
+                    validator: () => {
+                      started = true
+                      return pending
+                    },
+                  },
+                ]}
+              >
+                <Input />
+              </Form.Item>
+            ),
+          }}
+        />
+      )
+    }
+    const view = render(
+      <MemoryRouter>
+        <Demo />
+      </MemoryRouter>
+    )
+    fireEvent.submit(view.container.querySelector('form') as HTMLFormElement)
+    await waitFor(() => expect(started).toBe(true))
+    view.unmount()
+    await act(async () => release())
+    expect(writes).toBe(0)
+  })
+
   it('locks same-tick programmatic submissions until the ordinary write finishes', async () => {
     let submissions = 0
     let resolve!: () => void
