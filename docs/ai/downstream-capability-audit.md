@@ -127,3 +127,22 @@
 最终有界六仓代码复核run为`20261015-022543-636bedd8`：六个专项终态均无需要修复的发现。保留一项非阻塞建议：底座/监测已有摘要省略测试可补空分区缺席断言，当前生产guard正确。独立外部模型轮未运行，Bun-only及精确六仓归属范围不满足其runner前提；使用进程内adversarial视角，未启动外部作业。复核覆盖实现差量，最后的本矩阵和计划完成记录由宿主按L0核对，不冒充新的全项目审查。
 
 六组十二张原图及hash索引在源仓`.artifacts/screenshots/2026-10-15-card-layout-sync/comparisons.md`、`comparisons.html`和`comparisons.json`。普通查询列表排除；新图采用同状态实际App固定样例，商品图明确标记2026-10-14历史身份。图片/日志/临时产物全部Git忽略，未提交。各仓remote身份、基线与最终HEAD、dirty归属、验证日志hash及复核receipt保存于源仓忽略的`.artifacts/verification/2026-10-15-card-layout-sync/`。医院16个原WIP文件hash相同，账号测试等于原文件加唯一任务hunk，FZZX记忆WIP hash相同；source原规范/商品WIP、底座旧未跟踪计划均保留。
+
+## 2026-10-15 Card 同步完整性复核
+
+用户进一步授权核对规范、recipe、测试、示例和实际消费页，并补齐缺口。本轮以六仓上表的完成快照为起点，重新检查本地规范及 metadata、recipe 呈现与插槽、测试断言、示例引用，以及全 src 的 imports/JSX/barrel/routes。五项均已核对完成，未发现需要修改生产实现或消费页的遗漏；实际缺口是部分空分区断言及持久模板 Browser 回归。各仓详细五项结论追加在下列采用记录，保留此前记录原字节。
+
+| 项目 / 采用记录                                                                             | 消费闭包与特殊布局                                                                                       | 本轮补齐与验证                                                                                        | 本地提交                                   |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| [quick-start](card-layout-adoption.md)                                                      | 0业务、1模板；动态标题、工具栏和原 Drawer 保留                                                           | 原省略用例补 undefined/null 摘要只剩结果区；15 unit、typecheck、改动 lint/格式通过                    | `ca76e783d0eb61e923486cc05a7334bea2c9b8b7` |
+| [gmxgy-admin-new](../../../gmxgy-admin-new/docs/ai/card-layout-adoption.md)                 | 61业务文件、1模板；直播公共壳两入口已追踪；函数式后插槽、摘要、顶部指标和独立考试模块保留                | 补空分区断言及真实模板 Browser；19 unit、1 Browser、typecheck、改动 lint通过                          | `2e87a3b16447a1a95ed761e9859ec9a038617d29` |
+| [fzzx-admin](../../../fzzx-admin/docs/ai/card-layout-adoption.md)                           | 17业务文件、1模板、另1自定义排考；submitFilterRef、resetPageKey、学员树、排考和独立模块保留              | 补真实模板 CSS 与原 Drawer 的持久 Browser；1 Browser、typecheck、新文件 lint/格式通过                 | `cc7f68cc7898d505475998c721658202ec33d42f` |
+| [医院监测后台](../../../monitoring-admin-for-tcm-hospitals/docs/ai/card-layout-adoption.md) | 3业务页、1模板、另1指标目录；formNavigation、partial恢复、目录宽度/局部横滚、凭据和角色反馈保留          | 补空分区、模板查询/表格共同 Card及真实模板 Browser；24 unit、1 Browser、typecheck、改动 lint/格式通过 | `fb1ce7ac9c9778071bfe4817fe141d58e78a30ba` |
+| [Shoppp Admin](../../../shoppp/apps/admin/docs/ai/card-layout-adoption.md)                  | 8业务recipe文件、1未注册参考例、另Users/Invitations及Audit本地壳；双资源控制器、安全恢复、主题快照等保留 | 既有 Report Browser实际消费共享recipe并保护CSS，参考例unit保护共同Card/Drawer，无缺口；本轮L0文档复核 | `af322c860cf125d74d621448121214c85b48c3c6` |
+| [Sentry web](../../../sentry-lite/docs/architecture/card-layout-adoption.md)                | 5真实消费页；Issues采用固定来源示例；4个安全/恢复区独立外置，条件及owner不变                             | 既有真实布局/暗色/空区及安全条件覆盖完整，无缺口；本轮L0，未新增演示入口或修改来源包                  | `4dd310ac082540e2582e6f826191142b5fa24143` |
+
+本轮按 L0记录与 L1测试补齐验证：4套 unit/组件测试合计58项通过，3套新增真实 Browser各1项通过，4个相关项目的 `bun run typecheck` 与改动测试 ESLint通过。Browser均使用真实生产 CSS 和本地 provider、只允许合成模板 GET 的 adapter，保护共同Card、16px内边距、1px主题线及原720px只读Drawer。未运行或累计历史L3/实际App/截图结果为本轮新证据；Shoppp/Sentry仅文档复核，未重复运行既有门禁。gmxgy recipe测试的整文件 Prettier在原HEAD也不通过，本次仅格式化修改区段，未改变其他旧格式；其余新增或改动测试格式通过。
+
+上轮“空分区缺席断言”非阻塞建议已在本轮补齐，另补 gmxgy/FZZX/监测的持久模板 Browser与监测模板共同Card断言。运行时来源仍固定 `4369688c2bf2190043c12ba5a6888c39170969fe`；Sentry的45份pristine/46个adopted/6个reference及364份历史文件均未变，不重新生成来源包、更新pin或产生视觉/候选/发布批准。各仓实际业务、权限、接口、参数、恢复owner及本地扩展未修改。
+
+本轮13个归属路径的有界代码复核run为 `20261015-093009-9b59e0b7`，correctness与进程内adversarial终态无发现；没有跨模型独立性声明。最后追加的本汇总由宿主按L0核对，不扩展为全分支或全项目审查。六仓仅保存上述本地提交，未推送；起点23个WIP路径逐项hash保持，监测混合账号测试整文件仍未暂存。原始命令日志、实际JSX清单、文件hash、完整review receipt和最终提交清单位于源仓忽略的 `.artifacts/verification/2026-10-15-card-layout-completeness/`。
