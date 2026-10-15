@@ -24,3 +24,19 @@
 `src/pages/templates/list/table-query-page.tsx` 已直接消费 recipe，随共享能力生效，无需制造额外业务页或重复页面布局代码。示例动态选择标题、批量操作、表格设置和详情抽屉沿用原合同，组件测试及真实浏览器抽屉验证通过。
 
 底座本轮只有标准查询列表示例受影响，按本次图库要求不提供普通查询列表的前后截图。独立表单、详情、指标和图表不因本规则自动合并。
+
+## 2026-10-15 后续同步完整性复核
+
+上文保留首轮采用事实；本节记录后续按五项重新核对的结果。 复核起点: `5a06d645e3d1de45ca87bd41b80fa207a72f5e7e`.
+
+| 核对项 | 本轮结论                                                                                                                                                      |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 规范   | `ai-rules.md`、guardrail §2.1/§3.1、recipe/catalog metadata 一致；合并条件、独立模块、16px/空区、主题线和24px场景参考均已具备，相关迁移说明没有双 Card 冲突。 |
+| recipe | 真实共享 render 完整；保留角色权限、工具栏条件分隔、动态标题、查询/重置、分页/虚拟滚动及前后插槽。本次不改实现或 spec。                                       |
+| 测试   | 补强原无查询用例：undefined/null 摘要均只剩含结果的单一区域，无查询表单；防止空分区回退。                                                                     |
+| 示例   | 既有 table-query 直接引用本地 recipe，无业务消费者；已有持久 Browser 覆盖真实 CSS 与720px详情，未新增演示路由。                                               |
+| 消费页 | 重新按实际 JSX 与 barrel 查得0业务文件、1模板。ModalListPageRecipe 已在 Modal 自身内容区组织查询/结果，不新增嵌套 Card。                                      |
+
+本次 L1 聚焦共享 recipe：`bun run test src/shared/template-kit/recipes/standard-list-page-recipe.test.tsx --pool.maxWorkers 1`，15项通过；`bun run typecheck`、改动文件 ESLint/Prettier 通过。既有模板 Browser 的内容未变，沿用首轮证据，不重复计数。运行时来源仍为 `4369688c2bf2190043c12ba5a6888c39170969fe`；本次测试补证不更换下游 pin。
+
+跨仓实际 JSX 消费清单、起点/WIP hash及本轮原始日志保存在源仓 `.artifacts/verification/2026-10-15-card-layout-completeness/`。本轮仅补测试与记录，未新增运行时抽象、容器配置、请求或界面文案。

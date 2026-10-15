@@ -397,7 +397,7 @@ describe('StandardListPageRecipe', () => {
     })
   })
 
-  it('does not render the filter card when there are no filter fields', async () => {
+  it.each([undefined, null])('omits empty query and summary regions (%s)', async (summary) => {
     const spec: StandardListPageSpec<
       FilterValues,
       RequestFilters,
@@ -419,6 +419,7 @@ describe('StandardListPageRecipe', () => {
       }),
       selectItems: (response) => response?.data ?? [],
       filterFields: [],
+      renderBetweenFilterAndContent: summary,
       buildColumns: () =>
         [
           {
@@ -439,6 +440,10 @@ describe('StandardListPageRecipe', () => {
     expect(screen.queryByRole('button', { name: /查\s*询/ })).toBeNull()
     expect(container.querySelector('.ant-card')).toBeTruthy()
     expect(container.querySelectorAll('.ant-card').length).toBe(1)
+    const cardBody = container.querySelector('.ant-card-body')
+    expect(cardBody?.children).toHaveLength(1)
+    expect(cardBody?.querySelector('form')).toBeNull()
+    expect(cardBody?.firstElementChild?.contains(screen.getByText('demo'))).toBe(true)
     expect(screen.getAllByText('测试列表')).toHaveLength(1)
   })
 
