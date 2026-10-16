@@ -4,7 +4,7 @@
 
 ## 文档分层与权威顺序
 
-- `AGENTS.md`：仓库级协作、执行和记忆规则。
+- `AGENTS.md`：仓库级协作和执行协议。
 - 本文件：任务入口与文档导航。
 - `ai-rules.md`、`page-recipes.yaml`、`component-catalog.yaml`：长期实现合同。
 - `legacy-page-migration-workflow.md` 与专项迁移规则：旧页迁移合同。

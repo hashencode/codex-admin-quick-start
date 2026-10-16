@@ -26,6 +26,7 @@
   映射对应 suite。只有无法据此界定 consumers 或 suites 时才升级为 `L4`。
 - focused test 使用仓库现有命令并限定文件或 suite，例如 `bun run test <test-file>`；不要为了
   “更保险”改成全仓 `bun run test`。
+- 先核对就绪信号、断言和并发影响，再按证据局部调整异步等待或用例超时；不统一放宽超时，也不固化历史秒数。
 - 本仓库当前没有独立 lint script；不得臆造命令。需要 changed-file 质量检查时，使用任务已配置的
   formatter/linter 或静态审查，并在结果中写明实际命令与范围。
 - 同一代码状态下，等价检查只运行一次。较广检查已经覆盖较窄检查时，不再补跑较窄检查。
@@ -55,6 +56,7 @@
 
 - 首次加载成功渲染
 - 筛选变更不自动请求，点击“查询”后请求
+- 异步初始化就绪后，按请求基线验证操作增量；明确只初始化一次的场景仍断言精确次数，不用基线吸收多余请求。
 - 重置筛选恢复默认
 - 新增/编辑/查看跳转正确
 - 接口失败态（标题 + 描述 + 恢复动作）
@@ -137,7 +139,7 @@
 
 - 浏览器/E2E/API 调试登录信息统一读取 `E2E_TEST_USERNAME` / `E2E_TEST_PASSWORD`。
 - 调试时必须按当前运行环境选择对应 env 文件：`development` 使用 `.env.development`，`test` 使用 `.env.test`，`production` 使用 `.env.production`。
-- 不要把真实账号密码写进 spec、docs 或 memory；memory 只记录变量名和 env 选择规则。
+- 不要把真实账号密码写进 spec、docs 或 memory。
 - E2E 模板必须在变量缺失时 fail fast，避免继续使用硬编码示例账号。
 
 ## 11. Playwright Execution and Artifacts
