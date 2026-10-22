@@ -2,6 +2,20 @@
 
 本文档记录当前脚手架从其他后台项目吸收的通用能力、项目适配和验证证据。它不替代 `docs/ai/development-rules.md`、`docs/ai/page-recipes.yaml` 或实施计划。
 
+## 跨仓资料读取
+
+只有采用、回流或审计某项能力时，才读取它对应的来源仓库；日常开发执行本仓规则，不要求拉齐全部来源和下游项目。
+
+| 仓库地址 | 常见本地位置 | 按任务读取的仓库内路径 |
+| --- | --- | --- |
+| [gmxgy-admin-new](https://codeup.aliyun.com/64c8abb277915b977f7b95d5/gmxgy-admin-new.git) | `../gmxgy-admin-new` | `docs/ai/shared-capability-sync.md`、`docs/ai/card-layout-adoption.md`，以及能力记录指定的源码、测试和计划 |
+| [fzzx-admin](https://codeup.aliyun.com/64c8abb277915b977f7b95d5/fzzx-admin.git) | `../fzzx-admin` | `docs/ai/shared-capability-sync.md`、`docs/ai/card-layout-adoption.md`，以及能力记录指定的源码和测试 |
+| [医院监测后台](https://codeup.aliyun.com/64c8abb277915b977f7b95d5/monitoring-admin-for-tcm-hospitals.git) | `../monitoring-admin-for-tcm-hospitals` | `docs/ai/shared-capability-sync.md`、`docs/ai/card-layout-adoption.md` |
+| [Shoppp](https://github.com/hashencode/shoppp.git) | `../shoppp` | `apps/admin/docs/ai/shared-capability-sync.md`、`apps/admin/docs/ai/card-layout-adoption.md` |
+| [Sentry Lite](https://github.com/hashencode/sentry-lite.git) | `../sentry-lite` | `docs/architecture/card-layout-adoption.md`，以及采用记录指定的来源清单 |
+
+位置均相对本仓根目录。已有 checkout 时，核对仓库地址与所需文件后直接读取；历史采用和验证按条目记录的 commit 用 `git show <commit>:<path>` 读取，不能用当前工作树替代。缺仓库、文件或提交时，只暂停依赖该资料的部分，告知用户用途、仓库地址、目标位置和所需版本，提醒拉取或补齐；不要仅因历史链接存在就要求拉取。`retired-project` 项目不进入当前依赖清单。
+
 ## 边界
 
 - 各项目独立保存源码、依赖、测试和发布，不使用跨仓 import、软链接、相邻目录运行时读取或私有共享包。

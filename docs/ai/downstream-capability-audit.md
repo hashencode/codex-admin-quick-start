@@ -2,6 +2,8 @@
 
 本文档定义 `codex-admin-quick-start` 新能力如何传播到新建和既有衍生管理后台。审计只形成可复现结论，不授权修改、提交或推送任何衍生仓库。
 
+仓库地址、文件路径和缺失资料的处理见 [跨仓资料读取](shared-capability-sync.md#跨仓资料读取)。下方历史汇总仅在复核对应采用批次时读取，不要求日常开发准备全部下游仓库；历史结果仍按表内提交核对。
+
 ## 1. 两类项目
 
 ### 1.1 新建衍生项目
@@ -117,7 +119,7 @@
 | [gmxgy-admin-new](../../../gmxgy-admin-new/docs/ai/card-layout-adoption.md) / `18dc58ec0bfca5878ff3efd2317b6f01c5f70fb3`                 | 本轮仅L0证据文档；已有recipe和原4个WIP未改变，历史491互异unit及完整类型检查证据沿用原身份                                  | 61个直接业务文件及1模板，复用壳两入口已追踪；商品28回归及实际App验证沿用2026-10-14。商品初始状态历史图一对，视频/试题/CMS/反馈/评价等既有采用不重复实施         |
 | [fzzx-admin](../../../fzzx-admin/docs/ai/card-layout-adoption.md) / `4599007ff6c984ae3a775a2966db80a160254e7f`                           | 在本地recipe增量同步，保留submitFilterRef、resetPageKey及分页扩展；14 suites/296互异unit分段通过、build:test通过           | 17个标准消费者与自定义排考采用；学员树/结果与排考局部适配。2 suites/5 Browser及actual App light前后、dark后态通过；交付两对图                                   |
 | [医院监测后台](../../../monitoring-admin-for-tcm-hospitals/docs/ai/card-layout-adoption.md) / `90ad80265f5ffffb9efa844561c9f8950c2420b3` | 保留本地权限、formNavigation与partial恢复；15 suites/186互异unit分段、完整类型检查/build通过                               | 3个标准消费者与指标目录/结果采用；4 suites/16互异Browser分段通过，交付指标工作区一对图。账号回归是当前混合工作树证据，不能推广为既有账号WIP的提交验收           |
-| [Shoppp Admin](../../../shoppp/apps/admin/docs/ai/card-layout-adoption.md) / `7e40394ee154d6cc3ab4093d02da6f2b5462b9e0`                  | 仅apps/admin；保留locale、版本、权限、最近认证和分页；11 suites/120 unit、build:test通过                                   | 8个recipe消费者加Users/Invitations、Audit本地壳采用；5 suites/10 Browser通过。独立编辑/快照/发布/详情模块保留；仅普通查询列表，图库不适用                       |
+| [Shoppp Admin](https://github.com/hashencode/shoppp) / `7e40394ee154d6cc3ab4093d02da6f2b5462b9e0`                  | 仅apps/admin；保留locale、版本、权限、最近认证和分页；11 suites/120 unit、build:test通过                                   | 8个recipe消费者加Users/Invitations、Audit本地壳采用；5 suites/10 Browser通过。独立编辑/快照/发布/详情模块保留；仅普通查询列表，图库不适用                       |
 | [Sentry web](../../../sentry-lite/docs/architecture/card-layout-adoption.md) / `6b1908935e9580a17aee4353206cae0a13144b50`                | 4 suites/105 unit、完整typecheck、build及foundation/fidelity通过；新包45份pristine/46个目的地重建，364份历史文件原字节保留 | 5消费者采用；4安全/凭据/恢复区保持独立外置，idle返回null。50个互异built Browser分段通过；交付两个安全读取恢复状态的图对，不申报正式visual/candidate/release批准 |
 
 所有页面保留原API、权限、参数、请求/恢复owner、特殊摘要、顶部指标、动态标题、弹层、列宽、局部滚动及已有吸顶。独立纵向表单、详情、审核、图表和考试顶部概览保留边界。样式采用未引入公共wrapper、容器模式、额外状态机制或依赖。
@@ -138,7 +140,7 @@
 | [gmxgy-admin-new](../../../gmxgy-admin-new/docs/ai/card-layout-adoption.md)                 | 61业务文件、1模板；直播公共壳两入口已追踪；函数式后插槽、摘要、顶部指标和独立考试模块保留                | 补空分区断言及真实模板 Browser；19 unit、1 Browser、typecheck、改动 lint通过                          | `2e87a3b16447a1a95ed761e9859ec9a038617d29` |
 | [fzzx-admin](../../../fzzx-admin/docs/ai/card-layout-adoption.md)                           | 17业务文件、1模板、另1自定义排考；submitFilterRef、resetPageKey、学员树、排考和独立模块保留              | 补真实模板 CSS 与原 Drawer 的持久 Browser；1 Browser、typecheck、新文件 lint/格式通过                 | `cc7f68cc7898d505475998c721658202ec33d42f` |
 | [医院监测后台](../../../monitoring-admin-for-tcm-hospitals/docs/ai/card-layout-adoption.md) | 3业务页、1模板、另1指标目录；formNavigation、partial恢复、目录宽度/局部横滚、凭据和角色反馈保留          | 补空分区、模板查询/表格共同 Card及真实模板 Browser；24 unit、1 Browser、typecheck、改动 lint/格式通过 | `fb1ce7ac9c9778071bfe4817fe141d58e78a30ba` |
-| [Shoppp Admin](../../../shoppp/apps/admin/docs/ai/card-layout-adoption.md)                  | 8业务recipe文件、1未注册参考例、另Users/Invitations及Audit本地壳；双资源控制器、安全恢复、主题快照等保留 | 既有 Report Browser实际消费共享recipe并保护CSS，参考例unit保护共同Card/Drawer，无缺口；本轮L0文档复核 | `af322c860cf125d74d621448121214c85b48c3c6` |
+| [Shoppp Admin](https://github.com/hashencode/shoppp)                  | 8业务recipe文件、1未注册参考例、另Users/Invitations及Audit本地壳；双资源控制器、安全恢复、主题快照等保留 | 既有 Report Browser实际消费共享recipe并保护CSS，参考例unit保护共同Card/Drawer，无缺口；本轮L0文档复核 | `af322c860cf125d74d621448121214c85b48c3c6` |
 | [Sentry web](../../../sentry-lite/docs/architecture/card-layout-adoption.md)                | 5真实消费页；Issues采用固定来源示例；4个安全/恢复区独立外置，条件及owner不变                             | 既有真实布局/暗色/空区及安全条件覆盖完整，无缺口；本轮L0，未新增演示入口或修改来源包                  | `4dd310ac082540e2582e6f826191142b5fa24143` |
 
 本轮按 L0记录与 L1测试补齐验证：4套 unit/组件测试合计58项通过，3套新增真实 Browser各1项通过，4个相关项目的 `bun run typecheck` 与改动测试 ESLint通过。Browser均使用真实生产 CSS 和本地 provider、只允许合成模板 GET 的 adapter，保护共同Card、16px内边距、1px主题线及原720px只读Drawer。未运行或累计历史L3/实际App/截图结果为本轮新证据；Shoppp/Sentry仅文档复核，未重复运行既有门禁。gmxgy recipe测试的整文件 Prettier在原HEAD也不通过，本次仅格式化修改区段，未改变其他旧格式；其余新增或改动测试格式通过。
