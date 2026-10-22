@@ -23,12 +23,12 @@
 
 - 本文用于迁移期“旧页逻辑 1:1 搬运”的执行规则。
 - 若是新增基础三态表单页，或迁移页已经能稳定同构到标准骨架，优先阅读 `docs/ai/page-guardrail-recipes.md`。
-- 先按 `ai-rules.md` 第 3.1 节选择容器，再选结构：普通 Drawer 接 `CrudFormDrawerRecipe`，已选独立页接 `BasicCrudFormRecipe`，轻量 Modal 直接组合。Drawer 布局读取 `drawer-form-layout-rules.md`。
+- 先按 `development-rules.md` 第 3.1 节选择容器，再选结构：普通 Drawer 接 `CrudFormDrawerRecipe`，已选独立页接 `BasicCrudFormRecipe`，轻量 Modal 直接组合。Drawer 布局读取 `drawer-form-layout-rules.md`。
 
 ## 2. 迁移总原则（强约束）
 
 1. UI 可升级，逻辑不降级。
-2. API、权限、状态、完整 payload、校验、Form 外集合、reset 和必要结果默认 1:1 保留；本次统一容器、布局及常规关闭/提交/反馈以 `ai-rules.md` 第 3.1 节为准，不删业务动作。
+2. API、权限、状态、完整 payload、校验、Form 外集合、reset 和必要结果默认 1:1 保留；本次统一容器、布局及常规关闭/提交/反馈以 `development-rules.md` 第 3.1 节为准，不删业务动作。
 3. 旧页业务逻辑必须具备；统一规范所要求的常规交互同批对齐，不以旧 UI 习惯豁免。
 4. 已确认 UI 标准执行；领域安全恢复仍按业务合同。真实冲突只暂停所属页面并记录恢复条件，不能静默丢业务或永久沿用旧容器。
 5. 验收标准是“功能行为一致”，不是“代码结构一致”或“视觉像素一致”。

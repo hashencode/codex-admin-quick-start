@@ -72,7 +72,7 @@
 ## 4. 表单页
 
 ### 4.1 基础三态表单页
-先按 `ai-rules.md` 第 3.1 节选容器；已选独立页推荐 `BasicCrudFormRecipe`，普通 Drawer 使用 `CrudFormDrawerRecipe`，轻量 Modal 直接组合。
+先按 `development-rules.md` 第 3.1 节选容器；已选独立页推荐 `BasicCrudFormRecipe`，普通 Drawer 使用 `CrudFormDrawerRecipe`，轻量 Modal 直接组合。
 
 适用条件：
 - 页面具备 `add / modify / readonly`
@@ -94,7 +94,7 @@
 
 ### 4.1.1 弹层表单
 
-参考 `src/pages/templates/form/overlay-form-page.tsx`。普通 Drawer 用 `CrudFormDrawerSpec`，fields/payload/dirty/reset 由页面提供，布局消费 `drawer-form-layout-rules.md`；轻量 Modal 仅实际模式，无通用 Modal 表单 recipe。关闭、busy、session、结果与读取错误统一消费 `ai-rules.md` 第 3.1 节。
+参考 `src/pages/templates/form/overlay-form-page.tsx`。普通 Drawer 用 `CrudFormDrawerSpec`，fields/payload/dirty/reset 由页面提供，布局消费 `drawer-form-layout-rules.md`；轻量 Modal 仅实际模式，无通用 Modal 表单 recipe。关闭、busy、session、结果与读取错误统一消费 `development-rules.md` 第 3.1 节。
 
 ### 4.2 分步表单页
 推荐路径：`StepFormRecipe`
@@ -199,7 +199,7 @@
 
 ## 9. 快速决策
 
-新页面接入前，表单先按 `ai-rules.md` 第 3.1 节选择容器，再判断以下结构：
+新页面接入前，表单先按 `development-rules.md` 第 3.1 节选择容器，再判断以下结构：
 1. 它是不是“筛选 + 表格 + 分页”的标准列表？
 2. 它是不是 `add / modify / readonly` 同构表单？
 3. 它是不是自然拆成 2-5 步的分步表单？

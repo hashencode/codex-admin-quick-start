@@ -4,7 +4,7 @@
 
 ## 1. 页面归类先行
 
-- 表单先按 `ai-rules.md` 第 3.1 节选择容器（Drawer/Modal/独立页），再判断页面属于哪种 recipe：`list-query-standard`、`form-drawer-basic`、`form-modal-lightweight`、`form-three-mode`、`profile`、`business override`。
+- 表单先按 `development-rules.md` 第 3.1 节选择容器（Drawer/Modal/独立页），再判断页面属于哪种 recipe：`list-query-standard`、`form-drawer-basic`、`form-modal-lightweight`、`form-three-mode`、`profile`、`business override`。
 - 能复用列表/表单模板的页面，不允许先写散装页面再回头收敛。
 - 只有在详情页明显不是只读表单时，才允许做独立 detail page。
 

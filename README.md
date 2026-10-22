@@ -1,5 +1,7 @@
 # Codex Admin Quick Start
 
+核心开发规范：[docs/ai/development-rules.md](docs/ai/development-rules.md)。项目任务、接口和验收资料仍从原文档导航按范围读取。
+
 ## 开发文档入口
 
 - [AGENTS.md](AGENTS.md)：任务入口与仓库约束。
@@ -97,7 +99,7 @@ export const BusinessUploadFormItem = <TValues extends object>({
 - Business routing map: `docs/ai/business-map.yaml`
 - Component catalog: `docs/ai/component-catalog.yaml`
 - Page recipes: `docs/ai/page-recipes.yaml`
-- Rules: `docs/ai/ai-rules.md`
+- Rules: `docs/ai/development-rules.md`
 
 ## 文档入口
 

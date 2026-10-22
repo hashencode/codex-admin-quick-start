@@ -2,6 +2,8 @@
 
 - 文档总入口见 [docs/README.md](docs/README.md)，任务分类见 [AI 开发导航](docs/ai/README.md)；原规则、必读顺序和授权边界继续生效。
 
+- 核心开发规范统一维护在 [docs/ai/development-rules.md](docs/ai/development-rules.md)；先按本文件的授权边界和原任务顺序读取，旧规则名不再作为独立正文。
+
 ## 任务入口
 
 - 所有任务先读 [AI 文档导航](docs/ai/README.md)，按任务类型读取 [协作与执行约定](docs/ai/development-rules.md)相关章节；原执行原则、目录限制、参数默认值、计划输出和 BaseData 约束继续生效。
@@ -11,7 +13,7 @@
 
 ## Mandatory Read Order (before any business implementation)
 
-1. `docs/ai/ai-rules.md`
+1. `docs/ai/development-rules.md`
 2. `docs/ai/business-map.yaml`
 3. `docs/ai/page-recipes.yaml`
 4. `docs/ai/component-catalog.yaml`

@@ -31,13 +31,13 @@
 - [ ] `permissions.ts` 的权限键、角色和按钮职责来自当前业务权威，不从脚手架示例推断。
 - [ ] 公开入口、登录回跳、basename 和部署子路径已验证。
 - [ ] 示例页面是否保留已有明确结论；删除示例不影响共享 recipe 和测试资产。
-- [ ] 页面目录及依赖遵守 `ai-rules.md` 第 6 节：业务模块不放在 templates，也不导入示例 API、数据或权限。
+- [ ] 页面目录及依赖遵守 `development-rules.md` 第 6 节：业务模块不放在 templates，也不导入示例 API、数据或权限。
 - [ ] business-map.yaml 分开记录真实业务与模板参考；业务菜单路径及授权来自当前项目合同。
 - [ ] 从旧底座升级时先核对本地规则；仅迁移误放的业务目录和引用，保留 URL、接口、菜单及权限行为，不覆盖业务配置。
 
 ## 表单标准
 
-- [ ] 任务入口 AGENTS 消费 `ai-rules.md` 第 3.1 节，无全局“默认独立页/禁止 Drawer”旧偏好。
+- [ ] 任务入口 AGENTS 消费 `development-rules.md` 第 3.1 节，无全局“默认独立页/禁止 Drawer”旧偏好。
 - [ ] 容器与结构分别选择：普通 Drawer/已选独立页复用三态，轻量 Modal 仅实际模式；无通用 Modal 表单 recipe。
 - [ ] 右 Drawer 固定720、布局消费 `drawer-form-layout-rules.md`；仅验不小于720桌面，必要领域流程保留。
 - [ ] `overlay-form-page` 的局部 fixture/API/权限只是演示，不能导入业务模块；独立/分步示例保留合法用途；baseData fixture 的 noDrawerEdit 仅表示该演示采用独立路由，不约束一般业务选型。

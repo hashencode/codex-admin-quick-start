@@ -6,9 +6,9 @@ project: codex-admin-quick-start
 # 示例 API 不属于 requiredPieces；业务 API 放在当前业务域，并使用真实接口合同。
 # exampleRoutePattern 只描述演示路由，routePattern 必须结合当前业务菜单与路由合同。
 
-# 容器合同权威为 ai-rules.md 第 3.1 节；先选容器，再选结构。
+# 容器合同权威为 development-rules.md 第 3.1 节；先选容器，再选结构。
 presentationDecisionMatrix:
-  authority: docs/ai/ai-rules.md#31-表单容器与生命周期强制
+  authority: docs/ai/development-rules.md#31-表单容器与生命周期强制
   order:
     - 独立页：必须独立分享/收藏/访问或持续大工作空间
     - Modal：否则轻量、单目标、一步结束，仅实现实际模式
@@ -137,7 +137,7 @@ recipes:
       - src/shared/template-kit/form/use-template-form-controller.ts
       - src/shared/components/form-submit-toolbar.tsx
     buildSteps:
-      - 先按 ai-rules.md 第 3.1 节选择容器，再按结构矩阵选择 basic
+      - 先按 development-rules.md 第 3.1 节选择容器，再按结构矩阵选择 basic
       - 通过 CrudFormDrawerSpec 接入，字段/完整 payload/纯值 dirty 基线/业务 reset 由页面提供
       - 右 Drawer 固定 720px；字段空间读取 drawer-form-layout-rules.md
       - 父页固定本次目标，关闭动画结束才卸载，期间拒绝新打开
@@ -161,7 +161,7 @@ recipes:
       - 直接页面级组合，不新增通用 Modal 表单 recipe、不补造三态或路由
       - 实际模式、权限、字段、完整 store 与业务 reset 由页面持有
       - footer 默认一个主提交，header 关闭，不重复取消且不默认加重置
-      - dirty 关闭、busy 同步锁、独立实例及迟到回调按 ai-rules.md 第 3.1 节
+      - dirty 关闭、busy 同步锁、独立实例及迟到回调按 development-rules.md 第 3.1 节
       - 成功关闭并一次刷新，错误分校验/写入/读取；父内容仅重读恢复
       - 保留现有标准 Modal 定位及表格密度合同
 

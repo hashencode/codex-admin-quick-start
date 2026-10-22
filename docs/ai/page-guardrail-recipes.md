@@ -89,7 +89,7 @@ Card 边界按操作关联判断：直接联动、共享查询或选择上下文
 - 合并容器不改变搜索设置偏好、查询/重置、权限、状态反馈、分页、列宽、表格密度和虚拟滚动。
 
 ### 3.2 `BasicCrudFormRecipe`
-适用于已按 `ai-rules.md` 第 3.1 节选择独立页的：
+适用于已按 `development-rules.md` 第 3.1 节选择独立页的：
 - `add / modify / readonly` 共用一套表单结构
 - 详情默认复用 `readonly` 表单展示
 
@@ -136,7 +136,7 @@ try {
 
 ### 3.2.1 普通 Drawer / 轻量 Modal 表单
 
-先按 `ai-rules.md` 第 3.1 节判断容器，再选基础/分步/高级结构。普通 Drawer 用 `CrudFormDrawerSpec` + `CrudFormDrawerRecipe`，字段空间读取 `drawer-form-layout-rules.md`；示例 `templates/form/overlay-form-page.tsx`。
+先按 `development-rules.md` 第 3.1 节判断容器，再选基础/分步/高级结构。普通 Drawer 用 `CrudFormDrawerSpec` + `CrudFormDrawerRecipe`，字段空间读取 `drawer-form-layout-rules.md`；示例 `templates/form/overlay-form-page.tsx`。
 
 页面提供完整 payload、纯值 dirty 基线、业务 reset、`actionBusy` 和 `nestedModalOpen`。父页固定 session、退出后卸载；recipe 持有关闭、普通成功和一次 `onSaved`。读取失败由父内容持有并只重试读取，凭据/审核等原结果 owner 保留。
 

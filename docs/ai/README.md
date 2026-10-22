@@ -1,5 +1,7 @@
 # AI Docs 导航
 
+核心开发规范统一在 [development-rules.md](development-rules.md) 维护。先遵守根 AGENTS 的授权边界，再读取该文件及本导航指定的适用资料；本导航不另维护第二份规则正文。
+
 ## 统一文档入口
 
 [文档总导航](../README.md) 说明目录职责、命名和保留的项目例外；[开发规则](development-rules.md) 承接本项目持续约束。原必读顺序、记忆入口和各场景权威链继续按下文执行，文档整理不改变原验收状态。
@@ -10,7 +12,7 @@
 
 - `AGENTS.md`：仓库级协作和执行协议。
 - 本文件：任务入口与文档导航。
-- `ai-rules.md`、`page-recipes.yaml`、`component-catalog.yaml`：长期实现合同。
+- `development-rules.md`、`page-recipes.yaml`、`component-catalog.yaml`：长期实现合同。
 - `legacy-page-migration-workflow.md` 与专项迁移规则：旧页迁移合同。
 - checklist、template 与错误模式：消费层资产，不得覆盖上层规则。
 
@@ -19,12 +21,12 @@
 若旧页迁移工作流与通用页面规则冲突，以迁移工作流为准；接口、权限、路由等事实以当前项目
 源码和明确的业务权威文档为准，不从模板或来源项目猜测。
 
-页面目录与复用边界以 `ai-rules.md` 第 6 节为准：`templates` 放参考示例，业务页面放在 `src/pages/<domain>/`，运行时公共能力放在 `shared`。
+页面目录与复用边界以 `development-rules.md` 第 6 节为准：`templates` 放参考示例，业务页面放在 `src/pages/<domain>/`，运行时公共能力放在 `shared`。
 `business-map.yaml` 分开记录实际业务与示例映射；`page-recipes.yaml` 分开声明参考页面和运行时复用入口。
 
 ## 核心规则
 
-- [ai-rules.md](./ai-rules.md)
+- [development-rules.md](./development-rules.md)
   - 当前项目的 AI 实现硬约束
 - [drawer-form-layout-rules.md](./drawer-form-layout-rules.md)
   - 720px 右 Drawer 的单列、双列、关联行与全宽空间判断
@@ -81,7 +83,7 @@
 
 ### 新页面 / 标准页面
 
-执行 `AGENTS.md` 的 Mandatory Read Order；表单先按 `ai-rules.md` 第 3.1 节选择容器，Drawer 再读 `drawer-form-layout-rules.md`，按 recipe 输出计划并实施。
+执行 `AGENTS.md` 的 Mandatory Read Order；表单先按 `development-rules.md` 第 3.1 节选择容器，Drawer 再读 `drawer-form-layout-rules.md`，按 recipe 输出计划并实施。
 
 ### 旧页迁移
 
@@ -105,7 +107,7 @@
 
 ## 推荐使用顺序
 
-1. 先读 [ai-rules.md](./ai-rules.md)
+1. 先读 [development-rules.md](./development-rules.md)
 2. 做旧页迁移时，先看 [legacy-page-migration-workflow.md](./legacy-page-migration-workflow.md)
 3. 按页面类型阅读 [list-migration-rules.md](./list-migration-rules.md) 或 [form-migration-rules.md](./form-migration-rules.md)
 4. 落地前用 [legacy-page-migration-checklist.md](./legacy-page-migration-checklist.md)
@@ -114,6 +116,6 @@
 
 ## 协作与接口入口
 
-- [development-rules.md](development-rules.md)：从根 AGENTS 迁入的完整协作与执行细则；原约束继续生效，不新增一套页面工作流。
+- 协作约定与实现规则已合并到上方核心规范，按任务读取相应章节；原权威顺序和迁移工作流继续生效。
 - [API 资料导航](../api/README.md)：接口来源、当前实现与资料维护边界。
 - 原有规则正文、采用记录、迁移清单与验收证据保留原位；历史结果不因本次整理重新计为当前通过。

@@ -7,7 +7,7 @@
 迁移前按顺序读取：
 
 1. `docs/ai/README.md`
-2. `docs/ai/ai-rules.md`
+2. `docs/ai/development-rules.md`
 3. `docs/ai/page-recipes.yaml`
 4. `docs/ai/component-catalog.yaml`
 5. `docs/testing-standards.md`
@@ -15,7 +15,7 @@
    - 列表页：`docs/ai/list-migration-rules.md`
    - 表单页：`docs/ai/form-migration-rules.md`；Drawer 加读 `docs/ai/drawer-form-layout-rules.md`
 
-容器、布局及常规关闭/提交/反馈以已确认的 `ai-rules.md` 第 3.1 节为准；接口、权限、字段、业务状态和安全恢复以当前业务权威及源码事实为准。迁移专项规则不能把旧 UI 默认升级为豁免，真实业务冲突记录并仅暂停所属项。
+容器、布局及常规关闭/提交/反馈以已确认的 `development-rules.md` 第 3.1 节为准；接口、权限、字段、业务状态和安全恢复以当前业务权威及源码事实为准。迁移专项规则不能把旧 UI 默认升级为豁免，真实业务冲突记录并仅暂停所属项。
 
 ## 2. Source Audit
 
@@ -51,7 +51,7 @@
 
 - 标准查询列表：`StandardListPageRecipe`
 - 弹窗内列表或轻量选择列表：`ModalListPageRecipe`
-- 先按 `ai-rules.md` 第 3.1 节选表单容器：普通 Drawer `CrudFormDrawerRecipe`、已选独立页 `BasicCrudFormRecipe`、轻量 Modal 页面级 `Modal + Form`（实际模式）
+- 先按 `development-rules.md` 第 3.1 节选表单容器：普通 Drawer `CrudFormDrawerRecipe`、已选独立页 `BasicCrudFormRecipe`、轻量 Modal 页面级 `Modal + Form`（实际模式）
 - 分步表单：`StepFormRecipe`
 
 默认不迁移来源项目的：

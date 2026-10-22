@@ -80,7 +80,7 @@
 
 ### 5.2.1 Drawer / Modal 生命周期
 
-- 容器和 footer 消费 `docs/ai/ai-rules.md` 第 3.1 节；所有右 Drawer 固定720，布局按 `drawer-form-layout-rules.md`。
+- 容器和 footer 消费 `docs/ai/development-rules.md` 第 3.1 节；所有右 Drawer 固定720，布局按 `drawer-form-layout-rules.md`。
 - 有效 dirty 覆盖回填、改回原值、业务 reset、header/遮罩/Esc 的一次确认和继续编辑。
 - readonly 程序化零写、同 tick 重复提交、上传/附加写 busy 关闭阻断。
 - 退出动画前保留实例，父目标固定，迟到详情/提交回调与关闭清理隔离；嵌套浮层先消费 Esc。
