@@ -1,5 +1,12 @@
 # Codex Admin Quick Start
 
+## 开发文档入口
+
+- [AGENTS.md](AGENTS.md)：任务入口与仓库约束。
+- [AI 文档导航](docs/ai/README.md)：按任务进入现有实现、迁移及协作规则。
+- [API 资料导航](docs/api/README.md)：接口来源、模板/业务边界与源码索引。
+
+
 A reusable admin template built with React, TypeScript, Ant Design v6, Tailwind CSS, ESLint, and Prettier.
 
 ## Stack

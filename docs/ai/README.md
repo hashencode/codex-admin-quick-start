@@ -107,3 +107,9 @@
 4. 落地前用 [legacy-page-migration-checklist.md](./legacy-page-migration-checklist.md)
 5. 提 PR 前，用 [legacy-page-migration-pr-self-check.md](./legacy-page-migration-pr-self-check.md)
 6. reviewer 快速扫，用 [legacy-page-migration-pr-self-check-lite.md](./legacy-page-migration-pr-self-check-lite.md)
+
+## 协作与接口入口
+
+- [collaboration-rules.md](collaboration-rules.md)：从根 AGENTS 迁入的完整协作与执行细则；原约束继续生效，不新增一套页面工作流。
+- [API 资料导航](../api/README.md)：接口来源、当前实现与资料维护边界。
+- 原有规则正文、采用记录、迁移清单与验收证据保留原位；历史结果不因本次整理重新计为当前通过。
