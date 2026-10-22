@@ -98,3 +98,8 @@ export const BusinessUploadFormItem = <TValues extends object>({
 - Component catalog: `docs/ai/component-catalog.yaml`
 - Page recipes: `docs/ai/page-recipes.yaml`
 - Rules: `docs/ai/ai-rules.md`
+
+## 文档入口
+
+- [项目文档总导航](docs/README.md)：开发规则、接口或协议、验证要求及项目专题。
+- [AI 开发文档导航](docs/ai/README.md)：按任务读取适用规则；既有约束和历史验收继续按原范围生效。
