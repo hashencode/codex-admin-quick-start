@@ -79,7 +79,7 @@
 
 - `bounded-row-action-layout`：检查目标是否有 `ListRowActions`、标准 list recipe、静态动作宽度组合、table-width audit 和虚拟/fixed-right Browser Mode 消费。业务动作和权限不得复制。
 - `file-preview`：检查 PDF.js/native/download 回退、source/session、abort/revoke 和 UploadFormItem adapter。不得把 iframe load 作为绘制成功，也不扩展到 Office、直播或领域播放器。
-- `upload-presentation` / `file-picker`：2026-10-23 回流使用医院监测固定来源 `342d614c377751ec3012da114856bd943ea7cdc8`，quick-start 基线为 `1073b27c2c775dcb5074ad33d95f29b6300bb4d6`；当前实现待宿主 unit/Browser/build:test 与质量门禁，`newQuickStartRef` 尚未固定，不能启动正式 old→new 采用结论。检查 URL 附件、本地原始 File[] 和原生 UploadProps 三条路径及真实消费者；保留各目标的压缩、URL 兼容、回调、目录/SDK 状态机、模板权限与下载 owner。原生分支不得附加本地列表/数量限制或重放事件；自定义 children 未提供与显式 null 的语义分别验证。新建项目记录实际采用 SHA，旧项目的 oldQuickStartRef 未知时保留 unknown，按独立实施计划验证，不推断历史边界。来源 68 unit/19 Browser 仅为来源证据，不能提升下游证据等级。
+- `upload-presentation` / `file-picker`：2026-10-23 回流使用医院监测固定来源 `342d614c377751ec3012da114856bd943ea7cdc8`，quick-start 基线为 `1073b27c2c775dcb5074ad33d95f29b6300bb4d6`；底座最终 64 项 unit、19 项 Browser 与 build:test（含类型检查）及改动质量门禁通过，`newQuickStartRef` 固定为 `99a176da743c725bce96f45070850ac1555eab63`。检查 URL 附件、本地原始 File[] 和原生 UploadProps 三条路径及真实消费者；保留各目标的压缩、URL 兼容、回调、目录/SDK 状态机、模板权限与下载 owner。原生分支不得附加本地列表/数量限制或重放事件；自定义 children 未提供与显式 null 的语义分别验证。新建项目记录实际采用 SHA，旧项目的 oldQuickStartRef 未知时保留 unknown，按独立实施计划验证，不推断历史边界。来源 68 unit/19 Browser 仅为来源证据，不能提升下游证据等级。
 - `directory-batch-upload-contract` 与 `aggregate-nested-editor-concurrency`：仍为 candidate-only；只有真实业务命中完整适用条件时才建议独立计划，不进入组件目录。
 
 ## 7. 完成条件
@@ -149,3 +149,25 @@
 上轮“空分区缺席断言”非阻塞建议已在本轮补齐，另补 gmxgy/FZZX/监测的持久模板 Browser与监测模板共同Card断言。运行时来源仍固定 `4369688c2bf2190043c12ba5a6888c39170969fe`；Sentry的45份pristine/46个adopted/6个reference及364份历史文件均未变，不重新生成来源包、更新pin或产生视觉/候选/发布批准。各仓实际业务、权限、接口、参数、恢复owner及本地扩展未修改。
 
 本轮13个归属路径的有界代码复核run为 `20261015-093009-9b59e0b7`，correctness与进程内adversarial终态无发现；没有跨模型独立性声明。最后追加的本汇总由宿主按L0核对，不扩展为全分支或全项目审查。六仓仅保存上述本地提交，未推送；起点23个WIP路径逐项hash保持，监测混合账号测试整文件仍未暂存。原始命令日志、实际JSX清单、文件hash、完整review receipt和最终提交清单位于源仓忽略的 `.artifacts/verification/2026-10-15-card-layout-completeness/`。
+
+
+## 2026-10-23 上传展示同步最终采用矩阵
+
+本批按用户确认的医院监测来源同步计划执行；oldQuickStartRef 为 `1073b27c2c775dcb5074ad33d95f29b6300bb4d6`，newQuickStartRef 为 `99a176da743c725bce96f45070850ac1555eab63`。目标历史 adopted ref 未知时仍为 unknown，不用本批基线反推历史 pin。医院固定来源 `342d614c377751ec3012da114856bd943ea7cdc8` 的 68 unit/19 Browser 仅证明来源快照。
+
+| 项目 | 结果 | 不可变运行时 / 目标提交 | 本轮独立门禁 |
+| --- | --- | --- | --- |
+| codex-admin-quick-start | verified | `99a176da743c725bce96f45070850ac1555eab63` | 64 unit、19 Browser、build:test（含类型检查）、ESLint/格式/diff |
+| fzzx-admin | verified | `d839b827089deaae4600698b7f1d8adc9f833143` | 450 个互异 unit/消费者用例、22 Browser、typecheck；ESLint 无错误 |
+| gmxgy-admin-new | verified | `0f0a689857d91b36df7a2095cd4ce88846822dfb` | 569 个互异 unit/消费者用例、17 Browser、typecheck；7 个基线 ESLint 错误保留 |
+| Shoppp apps/admin | verified | `e8c3e12bf1153a18dceef8b31190c742ffd2103f`，分支 `codex/upload-presentation-sync` | 78 unit、17 Browser、typecheck；ESLint 无错误 |
+| sentry-lite/web | not-applicable | 未修改 | 无上传组件或文件选择消费者；不安装占位组件 |
+
+
+fzzx 初轮 444/445，gmx 初轮 562/564：三项现有 UI 用例在原超时下隔离复验通过，未放宽超时；随后新增的五项回归使最终互异覆盖分别为 450/569。Shoppp/底座新增五项后为 78/64，不累加重复运行。完整复核确认的批次反馈与实际焦点错误关联问题均已修正，四仓最终 Browser 串行运行通过。
+
+全部 5/9/2 个适用独立入口分别在 fzzx/gmx/Shoppp 采用原生 FilePicker 通道；共享 URL/ListExcelActions 消费闭包、目录路径/批次、SDK owner、原件 File、业务请求、模板权限和 i18n 保留。真实材料 Modal、报名导入表格、商品媒体编辑器另有明暗主题业务组件对照（合成数据，无后台写）；Shoppp 长名收缩及 fzzx 重复约束已修正。截图和日志全部忽略，不作为产品发布、真实后台/SDK E2E、全后台移动端或屏幕阅读器验收。
+
+Shoppp 另一任务期间提交 PDF 改动并切到 `codex/admin-pdf-loading`。本批以临时 index 保存固定 upload commit/ref，实际 PDF 分支、HEAD 和 index 未动；314 个 admin 源码/配置 blob 与测试文件逐一一致。当前 checkout 仍显示本批上传文件差量，全部已保存在上传同步分支，可在该分支审阅；不要求切走另一任务。gmx 原 Drawer 布局 WIP 字节保持、未提交。
+
+详细消费者、执行命令、失败归因及 R1–R9/AE1–AE5 收口见 [医院来源仓验收记录](../../../monitoring-admin-for-tcm-hospitals/docs/2026-10-23-upload-sync-acceptance.md)。四仓仅本地提交，未推送、未创建 PR 或 worktree。

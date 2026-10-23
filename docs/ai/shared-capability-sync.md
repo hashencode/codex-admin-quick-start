@@ -82,8 +82,8 @@ Revision 用于复核本轮证据，不表示后续自动同步。新的回流�
 | `date-time-range-normalization`        | Approval `SL-QS-09`; `sentry-lite@b87893362b17235b86566829ef6a58cbae2dbca2`                                                                            | 拒绝缺端、非法、同分钟和超限范围；反向范围自动归一化为分钟级 ISO，支持配置最大跨度。                                                           | 页面继续使用 Dayjs UI 值，在 adapter 边界转换为 Date；不引入 Sentry 查询参数或 90 天产品值。                      | `verified`     | UTC、上海、洛杉矶 DST gap/fold 和 BasicForm payload 回归通过；最终 53 文件/300 项和 build:test 通过。             |
 | `legacy-migration-contract-safeguards` | `gmxgy-admin-new@2e2c5dcd91e1154312c16bb7e4999bdc7341c493`                                                                                             | 旧行为证据分级；字段/动作状态能力矩阵；排序 identity、基数、提交与 reload 合同；共享拖拽层不生成业务顺序。                                     | 不复制课程、审核、权限 key、endpoint、payload 或页面级状态机；各消费页按自己的旧合同适配。                        | `verified`     | `L0`：迁移 workflow、checklist、错误模式、表单规则、PR 自检与测试标准交叉引用及 diff 检查。                       |
 | `standalone-file-action-buttons`       | `gmxgy-admin-new:src/shared/components/export-button.tsx`; `fzzx-admin:src/shared/components/download-button.tsx`                                      | 独立导出/下载按钮的 pending 与反馈。                                                                                                           | 当前只有 `ListExcelActions` 一个明确消费者，未满足晋升条件。                                                      | `project-only` | 等出现至少两个额外稳定消费者后再评估。                                                                            |
-| `upload-presentation`                 | `monitoring-admin-for-tcm-hospitals@342d614c377751ec3012da114856bd943ea7cdc8` | 内部 Upload/Dragger 展示及触发器，统一列表、约束和字段反馈。 | 仅由 UploadFormItem / FilePicker 消费；不接管值、请求、压缩、预览或品牌。 | `verified` | 宿主 59 项 unit、19 项 Browser 及 build:test 通过。 |
-| `file-picker`                         | 同上固定来源；自定义 children 为 U2 增量 | 原始 File[] 本地整批选择；互斥 nativeUploadProps 完整透传；undefined/default 与 null/hidden 触发语义。 | 不注入原生 fileList/defaultFileList/maxCount，不重放事件；目录/SDK 业务状态机留在宿主。 | `verified` | 自定义触发 4 项语义 RED；宿主 59 项 unit、19 项 Browser 及 build:test 通过。 |
+| `upload-presentation`                 | `monitoring-admin-for-tcm-hospitals@342d614c377751ec3012da114856bd943ea7cdc8` | 内部 Upload/Dragger 展示及触发器，统一列表、约束和字段反馈。 | 仅由 UploadFormItem / FilePicker 消费；不接管值、请求、压缩、预览或品牌。 | `verified` | 宿主最终 64 项 unit、19 项 Browser 及 build:test 通过。 |
+| `file-picker`                         | 同上固定来源；自定义 children 为 U2 增量 | 原始 File[] 本地整批选择；互斥 nativeUploadProps 完整透传；undefined/default 与 null/hidden 触发语义。 | 不注入原生 fileList/defaultFileList/maxCount，不重放事件；目录/SDK 业务状态机留在宿主。 | `verified` | 自定义触发 4 项语义 RED；宿主最终 64 项 unit、19 项 Browser 及 build:test 通过。 |
 
 ## 2026-10-23 上传展示与文件选择回流（U2）
 
@@ -95,7 +95,7 @@ Revision 用于复核本轮证据，不表示后续自动同步。新的回流�
 - 触发节点：FilePicker 的 `children === undefined` 使用默认触发器，显式 null 隐藏，自定义节点保留 link/primary/loading/disabled；不新增按钮配置或 locale 系统。业务不得直接消费内部 UploadPresentation。
 - 本地消费者闭包：`UploadFormItem → UploadPresentation/UploadTrigger + upload-file-validation`；`ListExcelActions → FilePicker(native) → UploadPresentation/UploadTrigger`。源码 import/reference 搜索未发现这两个入口的页面或 barrel/re-export 消费者，模板不为展示新增示例业务。
 - 测试证据：改造前目标 upload-form-item/list-excel-actions 两个 unit suite 46/46 通过；固定源 FilePicker 加入自定义触发/显式 null 测试后，7 项来源本地合同通过、4 项语义 RED（自定义按钮缺失、null 被默认节点替代）。worker focused 自检为 3 个 unit suite/59 项通过，改动 TS/TSX ESLint 通过；宿主同状态验证为 59/59 unit、19/19 Browser、build:test（含类型检查）通过。浏览器测试改为重取 Ant Design 重建后的文件 input，随后通过；未改变运行时。改动范围 ESLint、Prettier 与 diff 检查通过。
-- 后续采用：新建项目记录包含本能力的实际不可变 quick-start SHA；既有项目按自己的 adapter、真实消费者与套件验证，不以源相同或来源通过代替目标验收。不可变 newQuickStartRef 为包含本节的上传能力落地提交；下游采用记录填写其完整 SHA。
+- 后续采用：新建项目记录包含本能力的实际不可变 quick-start SHA；既有项目按自己的 adapter、真实消费者与套件验证，不以源相同或来源通过代替目标验收。不可变 newQuickStartRef 为 `99a176da743c725bce96f45070850ac1555eab63`；后续仅文档提交不改变该运行时来源。
 
 ## 未准入候选经验（不属于当前清单）
 
@@ -260,3 +260,10 @@ F3基础页返回/存活保护和F4保存前中性取消由真实目标消费者
 底座现有 table-query 示例直接继承 recipe，未新增演示路由或业务依赖。权限、动态标题、工具栏、查询/重置、分页、偏好、虚拟滚动及 Drawer 保持原合同。详见 [底座能力与页面证据](card-layout-adoption.md)。
 
 各目标在自己的 recipe 上增量采用，不整文件覆盖：扶助学保留筛选 ref 与分页扩展，医院保留 partial 恢复与表单导航，Shoppp 保留 locale/版本/最近认证与 cursor，Sentry 保留来源重建、会话、operationId 与 copy-once owner。目标门禁、消费页、独立模块与限制分别登记于 [Card 布局实施矩阵](downstream-capability-audit.md#2026-10-15-card-布局实施记录)。底座通过不传播为目标通过，也不表示产品发布或人工视觉批准。
+
+
+### 2026-10-23 U2/U6 最终复核
+
+底座最终 L3 为 **64 unit、19 Browser、build:test（含类型检查）**通过；ESLint、改动格式与 diff 检查通过。完整复核 run `20261023-181440-16e04f47` 的两项 P2 已修复，并补齐相同元数据 File 重排/精确移除证明。原生按钮列表的文件名允许 flex 收缩，避免真实 fieldset 被长名撑宽；四仓共享 CSS 一致。源码未新增领域 adapter、跨仓依赖或新路由。
+
+初次回流版本 df4670f 的 59/19 是历史门禁；最终运行时来源为 `99a176da743c725bce96f45070850ac1555eab63`，后续文档提交不改变该 pin。下游最终提交、独立门禁与不适用结论见 [采用矩阵](downstream-capability-audit.md#2026-10-23-上传展示同步最终采用矩阵)。
