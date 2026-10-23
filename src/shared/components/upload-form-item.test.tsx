@@ -223,12 +223,23 @@ describe('UploadFormItem', () => {
     })
 
     await waitFor(() => expect(beforeUpload).toHaveBeenCalledTimes(1))
-    expect(await screen.findByText('文件格式不支持，请上传 .pdf 格式的文件。')).toBeTruthy()
+    const error = await screen.findByRole('alert')
+    expect(error.textContent).toBe('文件格式不支持，请上传 .pdf 格式的文件。')
+    expect(getUploadInput(container).getAttribute('aria-invalid')).toBe('true')
+    expect(getUploadInput(container).getAttribute('aria-describedby')).toContain(error.id)
+    expect(container.querySelector('.ant-message')).toBeNull()
     expect(compressorMock.files).toEqual([])
     expect(uploadFile).not.toHaveBeenCalled()
     expect(onChange).not.toHaveBeenCalled()
     expect(container.textContent).not.toContain('notes.png')
     expect(container.innerHTML).toContain('/uploads/existing.pdf')
+
+    fireEvent.change(getUploadInput(container), {
+      target: { files: [new File(['valid'], 'corrected.pdf', { type: 'application/pdf' })] },
+    })
+    await waitFor(() => expect(uploadFile).toHaveBeenCalledTimes(1))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(getUploadInput(container).getAttribute('aria-invalid')).not.toBe('true')
   })
 
   it('validates the candidate returned by external beforeUpload without renaming blobs', async () => {

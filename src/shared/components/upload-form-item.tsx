@@ -1,13 +1,23 @@
 import './upload-form-item.css'
 
-import { CloudUploadOutlined } from '@ant-design/icons'
-import { FileUp } from 'lucide-react'
-import { App, Button, Upload } from 'antd'
+import { App, Upload } from 'antd'
 import classNames from 'classnames'
 import type { UploadFile, UploadProps } from 'antd'
 import type { RcFile } from 'antd/es/upload'
 import Compressor from 'compressorjs'
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+
+import { UploadPresentation, UploadTrigger } from './upload-presentation'
+import { exceedsFileSize, matchesAcceptedType, readAcceptTypes } from './upload-file-validation'
 
 void React
 
@@ -17,16 +27,17 @@ export type UploadFormItemDisplayMode = 'auto' | 'card' | 'button'
 export type UploadFormItemProps = Omit<
   UploadProps,
   'customRequest' | 'fileList' | 'onChange' | 'onPreview' | 'onRemove'
-> & {
-  value?: UploadFormItemValue
-  onChange?: (value?: UploadFormItemValue) => void
-  uploadFile: (file: File) => Promise<string>
-  fileSizeLimitMB?: number
-  readonly?: boolean
-  tooltip?: React.ReactNode
-  uploadText?: React.ReactNode
-  displayMode?: UploadFormItemDisplayMode
-}
+> &
+  React.AriaAttributes & {
+    value?: UploadFormItemValue
+    onChange?: (value?: UploadFormItemValue) => void
+    uploadFile: (file: File) => Promise<string>
+    fileSizeLimitMB?: number
+    readonly?: boolean
+    tooltip?: React.ReactNode
+    uploadText?: React.ReactNode
+    displayMode?: UploadFormItemDisplayMode
+  }
 
 const DEFAULT_ACCEPT = '.jpg,.jpeg,.png'
 const DEFAULT_FILE_SIZE_LIMIT_MB = 10
@@ -122,35 +133,6 @@ const readFileNameFromUrl = (url: string) => {
 const isImageAsset = (value: string) => {
   const lower = value.split(/[?#]/)[0]?.toLowerCase() ?? ''
   return IMAGE_EXTENSIONS.some((extension) => lower.endsWith(extension))
-}
-
-const readAcceptTypes = (accept: UploadProps['accept']) => {
-  const acceptFormat = typeof accept === 'string' ? accept : accept?.format
-  return (
-    acceptFormat
-      ?.split(',')
-      .map((item) => item.trim())
-      .filter(Boolean) ?? []
-  )
-}
-
-const matchesAcceptedType = (file: File, accept: UploadProps['accept']) => {
-  const acceptTypes = readAcceptTypes(accept).map((item) => item.toLowerCase())
-  if (acceptTypes.length === 0) {
-    return true
-  }
-
-  const fileName = file.name.toLowerCase()
-  const mimeType = file.type.toLowerCase()
-  return acceptTypes.some((item) => {
-    if (item.startsWith('.')) {
-      return fileName.endsWith(item)
-    }
-    if (item.endsWith('/*')) {
-      return mimeType.startsWith(item.slice(0, -1))
-    }
-    return mimeType === item
-  })
 }
 
 const isImageOnlyAccept = (accept: UploadProps['accept']) => {
@@ -257,9 +239,16 @@ export const UploadFormItem = ({
   showUploadList,
   beforeUpload,
   children,
+  'aria-describedby': describedBy,
+  'aria-invalid': invalid,
   ...restProps
 }: UploadFormItemProps) => {
   const { message } = App.useApp()
+  const validationErrorId = useId()
+  const [validationError, setValidationError] = useState<string | null>(null)
+  const uploadDescription =
+    [describedBy, validationError ? validationErrorId : undefined].filter(Boolean).join(' ') ||
+    undefined
   const multipleMode = Boolean(restProps.multiple) || maxCount > 1
   const effectiveDisabled = readonly || disabled
   const valueUrls = useMemo(() => normalizeValueToUrls(value, multipleMode), [multipleMode, value])
@@ -311,7 +300,11 @@ export const UploadFormItem = ({
 
   useEffect(() => {
     const valueFiles = valueUrls.map((url) => toUploadFile(url, resolvedDisplayMode === 'card'))
-    const reflectsInternalChange = isSameUploadValue(value, lastEmittedValueRef.current, multipleMode)
+    const reflectsInternalChange = isSameUploadValue(
+      value,
+      lastEmittedValueRef.current,
+      multipleMode
+    )
     const pendingFiles = reflectsInternalChange
       ? fileListRef.current.filter((item) => item.status === 'uploading')
       : []
@@ -387,13 +380,12 @@ export const UploadFormItem = ({
   const handleCustomRequest = useCallback<NonNullable<UploadProps['customRequest']>>(
     async ({ file, onError, onSuccess }) => {
       const rawFile = file as File & { uid?: string }
-      const fileSizeLimitBytes = fileSizeLimitMB * 1024 * 1024
       const fileUid = readUploadFileUid(rawFile)
       const previousStableFileList = stableFileListRef.current
 
-      if (rawFile.size > fileSizeLimitBytes) {
+      if (exceedsFileSize(rawFile, fileSizeLimitMB)) {
         const error = new Error(`文件大小不能超过 ${fileSizeLimitMB}MB。`)
-        void message.error(error.message)
+        setValidationError(error.message)
         onError?.(error)
         return
       }
@@ -500,78 +492,83 @@ export const UploadFormItem = ({
       : resolvedDisplayMode === 'button'
         ? defaultButtonTooltip
         : undefined
-  const defaultTrigger =
-    resolvedDisplayMode === 'button' ? (
-      <Button
-        disabled={effectiveDisabled || uploadLimitReached}
-        icon={<CloudUploadOutlined aria-hidden />}
-      >
-        {uploadLimitReached ? `最多上传${maxCount}个文件` : (uploadText ?? '上传文件')}
-      </Button>
-    ) : (
-      <FileUp aria-label="上传" color="currentColor" size={30} strokeWidth={1.5} />
-    )
+  const defaultTrigger = (
+    <UploadTrigger
+      displayMode={resolvedDisplayMode}
+      disabled={effectiveDisabled || uploadLimitReached}
+      describedBy={uploadDescription}
+      text={uploadLimitReached ? `最多上传${maxCount}个文件` : uploadText}
+    />
+  )
 
   return (
     <>
-      <Upload
-        {...restProps}
-        accept={accept}
-        className={classNames(
-          'ax-upload-form-item',
-          `ax-upload-form-item--${resolvedDisplayMode}`,
-          className
-        )}
-        disabled={effectiveDisabled}
-        fileList={fileList}
-        listType={resolvedListType}
-        maxCount={maxCount}
-        showUploadList={mergedShowUploadList}
-        beforeUpload={async (file, selectedFiles) => {
-          let candidateFile = file
-          if (beforeUpload) {
+      <UploadPresentation
+        displayMode={resolvedDisplayMode}
+        error={validationError}
+        errorId={validationErrorId}
+        helperText={helperText}
+        uploadProps={{
+          ...restProps,
+          'aria-invalid': validationError ? true : invalid,
+          'aria-describedby': uploadDescription,
+          accept,
+          className: classNames(
+            'ax-upload-form-item',
+            `ax-upload-form-item--${resolvedDisplayMode}`,
+            className
+          ),
+          disabled: effectiveDisabled,
+          fileList,
+          listType: resolvedListType,
+          maxCount,
+          showUploadList: mergedShowUploadList,
+          beforeUpload: async (file, selectedFiles) => {
+            let candidateFile = file
+            if (beforeUpload) {
+              try {
+                const externalResult = await beforeUpload(file, selectedFiles)
+                if (externalResult === false || externalResult === Upload.LIST_IGNORE) {
+                  return externalResult
+                }
+                if (externalResult instanceof File) {
+                  candidateFile = Object.assign(externalResult, { uid: file.uid }) as RcFile
+                } else if (externalResult instanceof Blob) {
+                  const transformedBlob = new File([externalResult], file.name, {
+                    type: externalResult.type || file.type,
+                    lastModified: file.lastModified,
+                  })
+                  candidateFile = Object.assign(transformedBlob, { uid: file.uid }) as RcFile
+                }
+              } catch {
+                return false
+              }
+            }
+            if (!matchesAcceptedType(candidateFile, accept)) {
+              const acceptedTypes = readAcceptTypes(accept).join('、')
+              setValidationError(`文件格式不支持，请上传 ${acceptedTypes} 格式的文件。`)
+              return Upload.LIST_IGNORE
+            }
             try {
-              const externalResult = await beforeUpload(file, selectedFiles)
-              if (externalResult === false || externalResult === Upload.LIST_IGNORE) {
-                return externalResult
+              const nextFile = await compressImage(candidateFile)
+              if (exceedsFileSize(nextFile, fileSizeLimitMB)) {
+                setValidationError(`文件大小不能超过 ${fileSizeLimitMB}MB。`)
+                return false
               }
-              if (externalResult instanceof File) {
-                candidateFile = Object.assign(externalResult, { uid: file.uid }) as RcFile
-              } else if (externalResult instanceof Blob) {
-                const transformedBlob = new File([externalResult], file.name, {
-                  type: externalResult.type || file.type,
-                  lastModified: file.lastModified,
-                })
-                candidateFile = Object.assign(transformedBlob, { uid: file.uid }) as RcFile
-              }
+              setValidationError(null)
+              return nextFile
             } catch {
+              setValidationError('图片压缩失败，请重新选择文件。')
               return false
             }
-          }
-          if (!matchesAcceptedType(candidateFile, accept)) {
-            const acceptedTypes = readAcceptTypes(accept).join('、')
-            void message.error(`文件格式不支持，请上传 ${acceptedTypes} 格式的文件。`)
-            return Upload.LIST_IGNORE
-          }
-          try {
-            const nextFile = await compressImage(candidateFile)
-            if (nextFile.size > fileSizeLimitMB * 1024 * 1024) {
-              void message.error(`文件大小不能超过 ${fileSizeLimitMB}MB。`)
-              return false
-            }
-            return nextFile
-          } catch {
-            void message.error('图片压缩失败，请重新选择文件。')
-            return false
-          }
+          },
+          customRequest: handleCustomRequest,
+          onPreview: handlePreview,
+          onRemove: handleRemove,
         }}
-        customRequest={handleCustomRequest}
-        onPreview={handlePreview}
-        onRemove={handleRemove}
       >
         {shouldShowTrigger ? (children ?? defaultTrigger) : null}
-      </Upload>
-      {helperText ? <div className="mt-2 text-description">{helperText}</div> : null}
+      </UploadPresentation>
       {previewFile?.url ? (
         <Suspense fallback={null}>
           <LazyFilePreview

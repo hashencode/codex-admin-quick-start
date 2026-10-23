@@ -241,17 +241,45 @@ componentCatalog:
     avoidWhen:
       - 直播、证书 Canvas、Office 在线编辑或 HLS 分片合并等业务专属状态机
 
+  - name: UploadPresentation
+    source: src/shared/components/upload-presentation.tsx
+    type: shared-ui
+    sharedCapability: upload-presentation
+    responsibilities:
+      - 统一按钮、卡片、拖拽区、文件列表、约束说明与字段错误展示
+      - UploadTrigger 复用触发节点；不维护文件值、请求、压缩与预览
+    useWhen:
+      - UploadFormItem 和 FilePicker 内部复用
+    avoidWhen:
+      - 业务页面直接消费；应使用 UploadFormItem 或 FilePicker
+
+  - name: FilePicker
+    source: src/shared/components/file-picker.tsx
+    type: form-field
+    sharedCapability: file-picker
+    responsibilities:
+      - 受控 File[] 本地选择回传原始引用；整批类型、非空、大小与数量检查，错误就地显示一次
+      - 同步选择和移除准入保留业务锁；onInvalid 由宿主决定是否清空旧值；不上传、不压缩、不生成 URL
+      - nativeUploadProps 与本地值和校验配置互斥；完整透传原生列表、action/customRequest、directory/multiple 及同批回调
+      - children 未提供时使用默认触发器，显式 null 隐藏；保留自定义按钮的 link、primary、loading 和 disabled
+    useWhen:
+      - 业务先取得本地文件，再由宿主提交
+      - 既有原生 UploadProps 入口统一展示；目录和视频 SDK 状态机仍由业务持有
+    avoidWhen:
+      - 上传后需要把 URL 写回表单；使用 UploadFormItem
+      - 接管业务权限、覆盖确认、请求、结果判定或恢复
+
   - name: UploadFormItem
     source: src/shared/components/upload-form-item.tsx
     type: form-field
     sharedCapability: upload-concurrency
     responsibilities:
-      - 渲染表单字段型上传控件
+      - 渲染表单字段型上传控件，内部复用 UploadPresentation 和纯文件检查
       - 根据 accept 自动选择卡片或按钮展示，并允许显式覆盖
       - JPEG、PNG、WebP 默认压缩，GIF 绕过；压缩后统一文件 MIME、扩展名和大小校验
       - 统一上传文件列表、FilePreview 预览、删除、大小限制与 readonly 禁用
       - 通过业务 adapter 注入 uploadFile，避免在通用组件中硬编码接口路径
-      - 组合调用方 beforeUpload 校验，失败或压缩后超限时不发起请求
+      - 组合调用方 beforeUpload 校验，失败或压缩后超限时不发起请求；自身校验错误就地展示并关联字段
       - 通过 tooltip 渲染上传说明，保持上传卡片与提示文本的固定间距和样式
       - 原子合并并发上传结果，忽略已删除文件的迟到响应和被父级值替换的上传任务
       - 单文件替换开始时清空旧值，失败后恢复最近一次稳定文件，连续替换不恢复中间态
@@ -269,7 +297,7 @@ componentCatalog:
     type: list-toolbar-action
     sharedCapability: download-infrastructure
     responsibilities:
-      - 统一标准列表工具栏里的 Excel 导出、Excel 批量导入和导入模板下载 UI
+      - 统一标准列表工具栏里的 Excel 导出、Excel 批量导入和导入模板下载 UI；导入选择区使用 FilePicker 原生通道
       - 固化导入/导出按钮和下载模板按钮的视觉语义：模板下载使用 link 按钮、无 icon，并紧跟导入按钮右侧
       - 对导出和模板下载的异步 onClick 自动显示按钮 loading；页面仅在需要外部联动时显式传 loading
       - 异步动作进行中同步阻止重复触发

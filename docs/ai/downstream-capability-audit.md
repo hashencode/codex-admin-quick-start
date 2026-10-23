@@ -79,6 +79,7 @@
 
 - `bounded-row-action-layout`：检查目标是否有 `ListRowActions`、标准 list recipe、静态动作宽度组合、table-width audit 和虚拟/fixed-right Browser Mode 消费。业务动作和权限不得复制。
 - `file-preview`：检查 PDF.js/native/download 回退、source/session、abort/revoke 和 UploadFormItem adapter。不得把 iframe load 作为绘制成功，也不扩展到 Office、直播或领域播放器。
+- `upload-presentation` / `file-picker`：2026-10-23 回流使用医院监测固定来源 `342d614c377751ec3012da114856bd943ea7cdc8`，quick-start 基线为 `1073b27c2c775dcb5074ad33d95f29b6300bb4d6`；当前实现待宿主 unit/Browser/build:test 与质量门禁，`newQuickStartRef` 尚未固定，不能启动正式 old→new 采用结论。检查 URL 附件、本地原始 File[] 和原生 UploadProps 三条路径及真实消费者；保留各目标的压缩、URL 兼容、回调、目录/SDK 状态机、模板权限与下载 owner。原生分支不得附加本地列表/数量限制或重放事件；自定义 children 未提供与显式 null 的语义分别验证。新建项目记录实际采用 SHA，旧项目的 oldQuickStartRef 未知时保留 unknown，按独立实施计划验证，不推断历史边界。来源 68 unit/19 Browser 仅为来源证据，不能提升下游证据等级。
 - `directory-batch-upload-contract` 与 `aggregate-nested-editor-concurrency`：仍为 candidate-only；只有真实业务命中完整适用条件时才建议独立计划，不进入组件目录。
 
 ## 7. 完成条件

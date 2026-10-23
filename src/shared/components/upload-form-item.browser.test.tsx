@@ -2,7 +2,7 @@ import '../../index.css'
 
 import { expect, it, describe } from '@rstest/core'
 import { page } from '@rstest/browser'
-import { render, waitFor } from '../../test/render-with-antd-app'
+import { fireEvent, render, screen, waitFor } from '../../test/render-with-antd-app'
 import React from 'react'
 import { UploadFormItem } from './upload-form-item'
 
@@ -41,6 +41,34 @@ const createLargeImage = async () => {
 }
 
 describe('UploadFormItem Browser Mode', () => {
+  it('shows field validation with an associated input and clears it after correction', async () => {
+    let uploads = 0
+    const { container } = render(
+      <UploadFormItem
+        accept=".pdf"
+        uploadFile={async () => {
+          uploads += 1
+          return '/uploads/corrected.pdf'
+        }}
+      />
+    )
+    const input = () => container.querySelector<HTMLInputElement>('input[type="file"]')!
+    const select = (file: File) => {
+      const transfer = new DataTransfer()
+      transfer.items.add(file)
+      input().files = transfer.files
+      fireEvent.change(input())
+    }
+    select(new File(['wrong'], 'wrong.txt'))
+    const error = await screen.findByRole('alert')
+    expect(input().getAttribute('aria-describedby')?.split(' ')).toContain(error.id)
+    expect(input().getAttribute('aria-invalid')).toBe('true')
+    expect(uploads).toBe(0)
+    select(new File(['valid'], 'corrected.pdf'))
+    await waitFor(() => expect(uploads).toBe(1))
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
   it('switches mixed accepts from text to card based on returned values and keeps overrides', async () => {
     const uploadFile = async () => '/uploads/file'
     const { rerender } = render(
