@@ -58,7 +58,7 @@
 
 - `already-equivalent`：目标仓已经拥有等价合同和目标侧验证；记录差异后无需修改。
 - `adopt-via-separate-plan`：存在消费者且有明确增量价值，需要在目标仓另建实施计划。
-- `not-applicable`：无真实消费者，或能力适用条件不成立；保留证据，不创建占位抽象。
+- `not-applicable`：无真实消费者，或能力适用条件不成立；保留证据，不创建占位抽象。通用上传基础能力按第 6 节用户已确认的预先采用范围执行，组件就绪与业务采用分别登记。
 - `blocked-dirty-overlap`：目标 dirty 文件与能力落点重叠，无法在不覆盖用户工作时形成可靠结论。
 - `blocked-identity-or-ref`：项目身份、old/new quick-start ref 或 target ref 不可验证。
 - `candidate-only`：能力仍位于“未准入候选经验”，只记录适用性，不进入采用实施。
@@ -79,7 +79,7 @@
 
 - `bounded-row-action-layout`：检查目标是否有 `ListRowActions`、标准 list recipe、静态动作宽度组合、table-width audit 和虚拟/fixed-right Browser Mode 消费。业务动作和权限不得复制。
 - `file-preview`：检查 PDF.js/native/download 回退、source/session、abort/revoke 和 UploadFormItem adapter。不得把 iframe load 作为绘制成功，也不扩展到 Office、直播或领域播放器。
-- `upload-presentation` / `file-picker`：2026-10-23 回流使用医院监测固定来源 `342d614c377751ec3012da114856bd943ea7cdc8`，quick-start 基线为 `1073b27c2c775dcb5074ad33d95f29b6300bb4d6`；底座最终 64 项 unit、19 项 Browser 与 build:test（含类型检查）及改动质量门禁通过，`newQuickStartRef` 固定为 `99a176da743c725bce96f45070850ac1555eab63`。检查 URL 附件、本地原始 File[] 和原生 UploadProps 三条路径及真实消费者；保留各目标的压缩、URL 兼容、回调、目录/SDK 状态机、模板权限与下载 owner。原生分支不得附加本地列表/数量限制或重放事件；自定义 children 未提供与显式 null 的语义分别验证。新建项目记录实际采用 SHA，旧项目的 oldQuickStartRef 未知时保留 unknown，按独立实施计划验证，不推断历史边界。来源 68 unit/19 Browser 仅为来源证据，不能提升下游证据等级。
+- `upload-presentation` / `file-picker`：2026-10-23 回流使用医院监测固定来源 `342d614c377751ec3012da114856bd943ea7cdc8`，quick-start 基线为 `1073b27c2c775dcb5074ad33d95f29b6300bb4d6`；底座最终 64 项 unit、19 项 Browser 与 build:test（含类型检查）及改动质量门禁通过，`newQuickStartRef` 固定为 `99a176da743c725bce96f45070850ac1555eab63`。检查 URL 附件、本地原始 File[] 和原生 UploadProps 三条路径及真实消费者；保留各目标的压缩、URL 兼容、回调、目录/SDK 状态机、模板权限与下载 owner。原生分支不得附加本地列表/数量限制或重放事件；自定义 children 未提供与显式 null 的语义分别验证。新建项目记录实际采用 SHA，旧项目的 oldQuickStartRef 未知时保留 unknown，按独立实施计划验证，不推断历史边界。来源 68 unit/19 Browser 仅为来源证据，不能提升下游证据等级。 2026-10-23 用户补充确认：在用的 quick-start 衍生管理后台均预先采用通用上传基础组件，不再以暂无业务消费者判为不适用；组件就绪与实际业务接入分别登记，接口/权限/完整载荷仍在业务接入时验证。退役及明确排除项目继续沿用原边界。
 - `directory-batch-upload-contract` 与 `aggregate-nested-editor-concurrency`：仍为 candidate-only；只有真实业务命中完整适用条件时才建议独立计划，不进入组件目录。
 
 ## 7. 完成条件
@@ -171,3 +171,17 @@ fzzx 初轮 444/445，gmx 初轮 562/564：三项现有 UI 用例在原超时下
 Shoppp 另一任务期间提交 PDF 改动并切到 `codex/admin-pdf-loading`。本批以临时 index 保存固定 upload commit/ref，实际 PDF 分支、HEAD 和 index 未动；314 个 admin 源码/配置 blob 与测试文件逐一一致。当前 checkout 仍显示本批上传文件差量，全部已保存在上传同步分支，可在该分支审阅；不要求切走另一任务。gmx 原 Drawer 布局 WIP 字节保持、未提交。
 
 详细消费者、执行命令、失败归因及 R1–R9/AE1–AE5 收口见 [医院来源仓验收记录](../../../monitoring-admin-for-tcm-hospitals/docs/2026-10-23-upload-sync-acceptance.md)。四仓仅本地提交，未推送、未创建 PR 或 worktree。
+
+## 2026-10-23 上传基础能力补充采用
+
+用户在前批交付后明确要求：在用的 quick-start 衍生管理后台即使暂无上传功能，也先同步通用组件和样式。本确认覆盖原计划 R9、U6 及后续工作条款中 Sentry 的无消费者排除项；原计划和上表保留其历史身份。`oooooa` 继续退役，`training-management-admin` 继续按原确认排除。
+
+| 项目                                                                                               | 当前组件结论                                  | 来源 / 本地实现提交                                                                                   | 本批验证与业务边界                                                                                           |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| [Sentry Lite web](../../../sentry-lite/docs/architecture/2026-10-23-upload-foundation-adoption.md) | verified，implementation-tested；0 业务消费者 | upload source `99a176da743c725bce96f45070850ac1555eab63` / `de19300ac33c35e89464c04b476c22174522cd24` | L3：55 Vitest、18 Browser、typecheck、build:web、foundation/fidelity、改动 ESLint 通过；真实业务上传尚未接入 |
+
+Sentry 预装 FilePicker、UploadFormItem、内部展示与文件检查，适配类型化中英文、Ant 图标与公共样式接口；传输、预处理和预览由后续业务调用方提供，无新增依赖、业务路由或上传端点。旧 upload adopted ref 为 unknown，不反推历史采用；目标起点为 `de5bc9379927585bf8a25583226184bca44f3779`，实施前 clean。新增独立五文件来源包，原 foundation pin `4369688c2bf2190043c12ba5a6888c39170969fe` 及历史包不变，CI 可独立重建而不依赖相邻 checkout。
+
+完整代码复核 `20261023-235649-ceeb2ab9` 已完成；确认的只读/外部值覆盖期间旧预处理仍发起上传问题已先复现后修复，移除、卸载、覆盖后的迟到成功/失败均由真实浏览器输入验证，3 项发现全部收口。根 lint 的两份既存忽略脚本与 README 的既有整文件格式问题保留，未改全局配置规避。截图/日志忽略，无真实后台写入或发布/人工视觉批准。
+
+至此，登记的在用衍生后台均有上传基础能力。quick-start、fzzx、gmx、Shoppp 沿用前批已验证实现，本批未改其运行时代码、未重复测试或累计历史通过数；新建项目继续记录实际来源 SHA。各项目的真实接口、权限、完整载荷和恢复合同仍在业务接入时验证。此次仅本地提交，未推送或创建 worktree。
