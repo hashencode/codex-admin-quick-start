@@ -246,6 +246,7 @@ export const UploadFormItem = ({
   const { message } = App.useApp()
   const validationErrorId = useId()
   const [validationError, setValidationError] = useState<string | null>(null)
+  const feedbackBatchRef = useRef<{ files: RcFile[]; failed: boolean } | null>(null)
   const uploadDescription =
     [describedBy, validationError ? validationErrorId : undefined].filter(Boolean).join(' ') ||
     undefined
@@ -524,6 +525,16 @@ export const UploadFormItem = ({
           maxCount,
           showUploadList: mergedShowUploadList,
           beforeUpload: async (file, selectedFiles) => {
+            const previousFeedbackBatch = feedbackBatchRef.current
+            const feedbackBatch =
+              previousFeedbackBatch && previousFeedbackBatch.files === selectedFiles
+                ? previousFeedbackBatch
+                : { files: selectedFiles, failed: false }
+            feedbackBatchRef.current = feedbackBatch
+            const reportValidationError = (issue: string) => {
+              feedbackBatch.failed = true
+              if (feedbackBatchRef.current === feedbackBatch) setValidationError(issue)
+            }
             let candidateFile = file
             if (beforeUpload) {
               try {
@@ -546,19 +557,21 @@ export const UploadFormItem = ({
             }
             if (!matchesAcceptedType(candidateFile, accept)) {
               const acceptedTypes = readAcceptTypes(accept).join('、')
-              setValidationError(`文件格式不支持，请上传 ${acceptedTypes} 格式的文件。`)
+              reportValidationError(`文件格式不支持，请上传 ${acceptedTypes} 格式的文件。`)
               return Upload.LIST_IGNORE
             }
             try {
               const nextFile = await compressImage(candidateFile)
               if (exceedsFileSize(nextFile, fileSizeLimitMB)) {
-                setValidationError(`文件大小不能超过 ${fileSizeLimitMB}MB。`)
+                reportValidationError(`文件大小不能超过 ${fileSizeLimitMB}MB。`)
                 return false
               }
-              setValidationError(null)
+              if (feedbackBatchRef.current === feedbackBatch && !feedbackBatch.failed) {
+                setValidationError(null)
+              }
               return nextFile
             } catch {
-              setValidationError('图片压缩失败，请重新选择文件。')
+              reportValidationError('图片压缩失败，请重新选择文件。')
               return false
             }
           },
