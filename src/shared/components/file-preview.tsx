@@ -29,6 +29,7 @@ type VideoSourceKind = 'hls' | 'mp4'
 type LazyPdfContentProps = {
   source: string
   onError: () => void
+  onReady: () => void
 }
 
 type LazyVideoPlayerProps = {
@@ -261,7 +262,7 @@ class PdfRendererErrorBoundary extends React.Component<
   }
 }
 
-const FilePreviewPdfContentLoader = ({ source, onError }: LazyPdfContentProps) => {
+const FilePreviewPdfContentLoader = ({ source, onError, onReady }: LazyPdfContentProps) => {
   const [PdfContent, setPdfContent] = useState<ComponentType<LazyPdfContentProps> | null>(null)
 
   useEffect(() => {
@@ -285,21 +286,17 @@ const FilePreviewPdfContentLoader = ({ source, onError }: LazyPdfContentProps) =
   }, [onError])
 
   if (!PdfContent) {
-    return (
-      <div className="flex min-h-[360px] items-center justify-center" role="status">
-        <Spin description="正在加载 PDF 预览" />
-      </div>
-    )
+    return null
   }
 
   return (
     <PdfRendererErrorBoundary onError={onError}>
-      <PdfContent source={source} onError={onError} />
+      <PdfContent source={source} onError={onError} onReady={onReady} />
     </PdfRendererErrorBoundary>
   )
 }
 
-const NativePdfFrame = ({ source, onError }: { source: string; onError: () => void }) => {
+const NativePdfFrame = ({ source, onError, onReady }: LazyPdfContentProps) => {
   const frameRef = useRef<HTMLIFrameElement>(null)
   const [frameSource, setFrameSource] = useState('')
 
@@ -355,28 +352,30 @@ const NativePdfFrame = ({ source, onError }: { source: string; onError: () => vo
 
     frame.addEventListener('error', onError)
     frame.src = frameSource
+    onReady()
 
     return () => frame.removeEventListener('error', onError)
-  }, [frameSource, onError])
+  }, [frameSource, onError, onReady])
 
   if (!frameSource) {
-    return (
-      <div className="flex min-h-[360px] items-center justify-center" role="status">
-        <Spin description="正在准备 PDF 原生预览" />
-      </div>
-    )
+    return null
   }
 
   return (
     <iframe
       ref={frameRef}
       title="PDF 原生预览"
-      className="h-[70vh] min-h-[480px] w-full rounded-md border-0"
+      className="h-full w-full border-0"
     />
   )
 }
 
 const FilePreviewPdf = ({ source, session }: { source: string; session: number }) => {
+  const { token } = theme.useToken()
+  const [pdfReady, setPdfReady] = useState(false)
+  const [nativeReady, setNativeReady] = useState(false)
+  const handlePdfReady = useCallback(() => setPdfReady(true), [])
+  const handleNativeReady = useCallback(() => setNativeReady(true), [])
   const [rendererState, dispatchRendererEvent] = useReducer(
     reducePdfPreviewFallbackState,
     undefined,
@@ -400,10 +399,6 @@ const FilePreviewPdf = ({ source, session }: { source: string; session: number }
     })
   }, [session, source])
 
-  if (rendererState.renderer === 'native') {
-    return <NativePdfFrame source={source} onError={handleNativePdfError} />
-  }
-
   if (rendererState.renderer === 'download') {
     return (
       <FilePreviewUnavailable
@@ -413,7 +408,37 @@ const FilePreviewPdf = ({ source, session }: { source: string; session: number }
     )
   }
 
-  return <FilePreviewPdfContentLoader source={source} onError={handlePdfRendererError} />
+  const loading = rendererState.renderer === 'native' ? !nativeReady : !pdfReady
+
+  return (
+    <div
+      className="relative h-[70vh] min-h-[480px] overflow-hidden rounded-md border border-solid"
+      aria-busy={loading}
+      style={{
+        backgroundColor: token.colorBgLayout,
+        borderColor: token.colorBorderSecondary,
+      }}
+    >
+      {loading ? (
+        <div
+          className="absolute inset-0 z-10 flex items-center justify-center"
+          style={{ backgroundColor: token.colorBgLayout }}
+          role="status"
+        >
+          <Spin description="正在加载 PDF 预览" />
+        </div>
+      ) : null}
+      {rendererState.renderer === 'native' ? (
+        <NativePdfFrame source={source} onError={handleNativePdfError} onReady={handleNativeReady} />
+      ) : (
+        <FilePreviewPdfContentLoader
+          source={source}
+          onError={handlePdfRendererError}
+          onReady={handlePdfReady}
+        />
+      )}
+    </div>
+  )
 }
 
 const FilePreviewVideoContent = ({

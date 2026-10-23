@@ -60,11 +60,13 @@ rstest.mock('react-pdf', () => ({
   Page: ({
     onLoadError,
     onRenderError,
+    onRenderSuccess,
     pageNumber,
     width,
   }: {
     onLoadError?: (error: Error) => void
     onRenderError?: (error: Error) => void
+    onRenderSuccess?: () => void
     pageNumber: number
     width: number
   }) => {
@@ -74,6 +76,9 @@ rstest.mock('react-pdf', () => ({
 
     return (
       <div data-testid={`pdf-page-${pageNumber}`} data-width={width}>
+        <button type="button" onClick={() => onRenderSuccess?.()}>
+          模拟第 {pageNumber} 页渲染完成
+        </button>
         {pageNumber === 1 && pdfPageErrorMode === 'load' ? (
           <button type="button" onClick={() => onLoadError?.(new Error('page load failed'))}>
             模拟 PDF 页面加载失败
@@ -196,6 +201,26 @@ afterEach(() => {
 })
 
 describe('FilePreview', () => {
+  it('keeps the same PDF loading indicator until the first page renders', async () => {
+    render(<FilePreview open title="课件预览" source="/courseware.pdf" />)
+
+    const loading = screen.getByRole('status')
+    const viewport = loading.parentElement as HTMLElement
+    expect(viewport.style.backgroundColor).not.toBe('')
+    expect(viewport.getAttribute('aria-busy')).toBe('true')
+
+    await screen.findByRole('button', { name: '模拟 PDF 加载完成' })
+    expect(screen.getAllByRole('status')).toEqual([loading])
+    fireEvent.click(screen.getByRole('button', { name: '模拟 PDF 加载完成' }))
+    expect(screen.getAllByRole('status')).toEqual([loading])
+
+    fireEvent.click(screen.getByRole('button', { name: '模拟第 2 页渲染完成' }))
+    expect(screen.getAllByRole('status')).toEqual([loading])
+    fireEvent.click(screen.getByRole('button', { name: '模拟第 1 页渲染完成' }))
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(viewport.getAttribute('aria-busy')).toBe('false')
+  })
+
   it('classifies image from trusted MIME before the file name', async () => {
     render(
       <FilePreview
@@ -318,11 +343,31 @@ describe('FilePreview', () => {
       configurable: true,
       value: true,
     })
+    let resolveFetch: ((response: Response) => void) | undefined
+    globalThis.fetch = (() =>
+      new Promise<Response>((resolve) => {
+        resolveFetch = resolve
+      })) as typeof fetch
     render(<FilePreview title="课件预览" source="/broken.pdf" fileName="课程讲义.pdf" />)
 
     fireEvent.click(screen.getByRole('button', { name: '预览' }))
+    const loading = screen.getByRole('status')
+    const viewport = loading.parentElement as HTMLElement
     fireEvent.click(await screen.findByRole('button', { name: '模拟 PDF 加载失败' }))
+    await waitFor(() => expect(resolveFetch).toBeDefined())
+    expect(screen.getAllByRole('status')).toEqual([loading])
+    expect(viewport.getAttribute('aria-busy')).toBe('true')
+
+    await act(async () => {
+      resolveFetch?.({
+        ok: true,
+        blob: async () => new Blob(['pdf'], { type: 'application/pdf' }),
+      } as Response)
+    })
     const nativePreview = await screen.findByTitle('PDF 原生预览')
+    expect(nativePreview.parentElement).toBe(viewport)
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(viewport.getAttribute('aria-busy')).toBe('false')
     fireEvent.load(nativePreview)
 
     expect(screen.getByTitle('PDF 原生预览')).toBe(nativePreview)
