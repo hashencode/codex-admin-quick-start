@@ -101,6 +101,7 @@
 
 ### 5.5 File Preview
 
+- PDF 兼容回归在独立浏览器上下文、首次导入模块前移除 `Promise.withResolvers` 并禁用原生查看器，验证中文 CID PDF 实际绘制、CMap 资源和关闭重开；不能只断言 Canvas 存在
 - PDF 回退覆盖 PDF.js 模块加载、Document 加载或 render boundary 失败进入 native，以及 native 可观测失败进入 download
 - source A→B→A、同源关闭后重开、受控关闭和 StrictMode 下，旧 session 的 promise/callback 不得改变当前预览
 - native fetch 必须覆盖 abort 与 Blob URL revoke；iframe 监听先于 `src` 赋值，且测试不得用 iframe `load` 证明 PDF 已绘制

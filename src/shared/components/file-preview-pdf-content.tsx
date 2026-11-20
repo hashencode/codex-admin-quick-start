@@ -2,6 +2,7 @@ import { Alert } from 'antd'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Document, Page, pdfjs } from 'react-pdf'
 import 'react-pdf/dist/esm/Page/AnnotationLayer.css'
+import { withAppBasePath } from '../utils/app-base'
 
 void React
 
@@ -12,6 +13,9 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 
 const PDF_PAGE_MAX_WIDTH = 800
 const PDF_PAGE_HORIZONTAL_PADDING = 32
+const PDF_DOCUMENT_OPTIONS = {
+  cMapUrl: withAppBasePath('/static/pdf-cmaps/'),
+}
 
 const useResponsivePdfPageWidth = () => {
   const observerRef = useRef<ResizeObserver | null>(null)
@@ -66,12 +70,10 @@ export const FilePreviewPdfContent = ({ source, onError, onReady }: FilePreviewP
   const { pageWidth, previewContainerRef } = useResponsivePdfPageWidth()
 
   return (
-    <div
-      ref={previewContainerRef}
-      className="h-full overflow-y-auto overflow-x-hidden"
-    >
+    <div ref={previewContainerRef} className="h-full overflow-y-auto overflow-x-hidden">
       <Document
         file={source}
+        options={PDF_DOCUMENT_OPTIONS}
         loading={null}
         error={
           <div className="flex h-full items-center justify-center p-6">
