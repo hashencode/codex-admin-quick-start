@@ -185,3 +185,20 @@ Sentry 预装 FilePicker、UploadFormItem、内部展示与文件检查，适配
 完整代码复核 `20261023-235649-ceeb2ab9` 已完成；确认的只读/外部值覆盖期间旧预处理仍发起上传问题已先复现后修复，移除、卸载、覆盖后的迟到成功/失败均由真实浏览器输入验证，3 项发现全部收口。根 lint 的两份既存忽略脚本与 README 的既有整文件格式问题保留，未改全局配置规避。截图/日志忽略，无真实后台写入或发布/人工视觉批准。
 
 至此，登记的在用衍生后台均有上传基础能力。quick-start、fzzx、gmx、Shoppp 沿用前批已验证实现，本批未改其运行时代码、未重复测试或累计历史通过数；新建项目继续记录实际来源 SHA。各项目的真实接口、权限、完整载荷和恢复合同仍在业务接入时验证。此次仅本地提交，未推送或创建 worktree。
+
+## 2026-11-20 PDF 兼容构建同步
+
+本批用户明确授权先回流 quick-start，再同步 fzzx、gmx 和 Shoppp Admin，并逐仓测试、构建、预览。capabilityId 为 `file-preview`；oldQuickStartRef 均为 `unknown`（不从工作树相似性推断历史采用），newQuickStartRef 固定为 `147b4e8f74d1de8cad39e3540baf31e190934a21`。本次实际差量比较基线为 `5db82a029d059b8ff2fae919b29ee34a181b4baf`，它不等同于目标历史 adopted ref。
+
+deltaEvidence：该固定差量仅含 Rsbuild/Rstest 精确主入口 alias、CMap 复制、PDF 内容组件的稳定 options、独立兼容 Browser 回归与中文 CID 夹具、catalog、测试标准及采用/验收记录；没有 package/lock 变化。各目标用 `git show` 读取固定来源并作本地适配，没有整仓覆盖。
+
+| projectIdentity | 目标起点 / 实施后 targetRef | branch / dirtyState | consumer / adapterAndExclusions | evidenceLevel / result |
+| --- | --- | --- | --- | --- |
+| [codex-admin-quick-start](https://codeup.aliyun.com/64c8abb277915b977f7b95d5/codex-admin-quick-start.git)；`/Users/studio/Documents/GitHub/codex-admin-quick-start`；本批来源仓 | `5db82a029d059b8ff2fae919b29ee34a181b4baf` / `147b4e8f74d1de8cad39e3540baf31e190934a21` | `codex/cross-repo-doc-references`；实施前 clean，归属修改已提交 | FilePreview、UploadFormItem；保留 lazy、三级回退、下载和会话清理 | implementation-tested；source verified |
+| [fzzx-admin](https://codeup.aliyun.com/64c8abb277915b977f7b95d5/fzzx-admin.git)；`/Users/studio/Documents/GitHub/fzzx-admin` | `97c97500c2fb81bb72ee902ada9f48ec31418793` / `a7f682cf47e34aa998cf2fd04e564c2886d64eb5` | `codex/paper-evaluation-view-label`；3 个论文 WIP，overlap 为空，前后字节相同 | FilePreview、UploadFormItem 及论文/资源等本地反向消费者；保留 `/xxz/` 资源前缀、权限和 payload | implementation-tested；already-equivalent（本批实施后） |
+| [gmxgy-admin-new](https://codeup.aliyun.com/64c8abb277915b977f7b95d5/gmxgy-admin-new.git)；`/Users/studio/Documents/GitHub/gmxgy-admin-new` | `33ae62bfe95d048da4324635d169b38cb1f5b206` / `1ae1e3311c29c3fe9314ea8b8a34180c684fbda2` | `codex/course-detail-live`；8 个课程 WIP，overlap 为空，前后字节相同 | FilePreview、UploadFormItem 及课程/素材/继续教育/论文等本地反向消费者；保留课程 WIP、app base、权限和 payload | implementation-tested；already-equivalent（PDF 能力，本批实施后；扩大消费者有 1 项既有超时） |
+| [Shoppp Admin](https://github.com/hashencode/shoppp.git)；`/Users/studio/Documents/GitHub/shoppp/apps/admin` | `5ce6b154886612ede24cdab3df4d230649cd9143` / `d26153f77f5d233f42d382640dd12b238eebd7cc` | `codex/upload-presentation-sync`；实施前 clean，归属修改已提交 | FilePreview、UploadFormItem；保留 locale/useI18n、monorepo 依赖边界、权限、下载；API/storefront/contracts 不变 | implementation-tested；already-equivalent（本批实施后） |
+
+各目标独立 L3 门禁：quick-start 69 unit / 14 Browser，fzzx 183 / 16，gmx 172 / 12 且另有 1 项课程 WIP 超时，Shoppp 70 / 10；四仓 build:test（含类型检查）与修改代码 ESLint/格式/diff 均通过。四仓各有 8 个实际打包组件场景及小米真机中文/重开/六页末页证明。独立组件预览使用合成材料，不等同于已部署业务页与真实后台附件 E2E。
+
+riskAndNextStep：gmx 课程 WIP 用例在恢复原 PDF 文件、保持原 Rstest 配置的基线中仍超时；当前不宣称扩大消费者全绿，该业务 WIP 的后续修复由原课程任务持有。PDF 版本未降低，其他旧内核与真实发布环境尚未验证。详细命令、原始失败、四仓 receipt、归属和清理结果见[本批验收汇总](../2026-11-20-pdf-compat-sync-acceptance.md#四仓同步收口)，以及其中链接的目标仓验收记录。仅本地提交，未推送或创建 PR/worktree；其他衍生项目不在本轮修改范围。
