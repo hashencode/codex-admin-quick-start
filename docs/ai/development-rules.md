@@ -4,41 +4,11 @@
 
 ## Execution Principles
 
-These principles are merged as cross-task behavior guidelines.
-
-### 1. Think Before Coding
-
-- State key assumptions explicitly before implementation.
-- If multiple valid interpretations exist, present them instead of picking silently.
-- If a simpler approach exists, call it out.
-
-### 2. Simplicity First
-
-- Implement the minimum code needed to solve the requested problem.
-- Do not add speculative features, configurability, or abstractions that were not requested.
-- Avoid single-use abstractions unless there is clear near-term expansion.
-- Keep error handling proportional to realistic failure modes in this project stage.
-
-### 3. Surgical Changes
-
-- Touch only lines directly related to the request.
-- Do not refactor or restyle unrelated nearby code without explicit request.
-- Match existing local style and conventions.
-- Remove only unused code/imports introduced by your own changes.
-- If unrelated dead code is found, mention it separately instead of deleting it by default.
-
-### 4. Goal-Driven Execution
-
-- Define concrete, verifiable success criteria for non-trivial tasks.
-- For bug fixes, prefer: reproduce first, fix second, verify third.
-- For multi-step work, briefly list steps with corresponding verification checks.
+通用编码执行原则统一在 Codex 用户级全局 `AGENTS.md` 维护；本节只维护项目补充与验证要求。
 
 ### 5. Proportional Verification
 
-- Before running verification, select `L0-L4` from `docs/testing-standards.md` based on the actual change scope and state it in the implementation plan or progress update.
-- Default to focused verification. Do not upgrade to repository-wide tests, builds, Browser Mode, E2E, or whole-`src` quality checks without a documented escalation condition.
-- Run each required gate once after the relevant code stabilizes. Do not repeat a narrower check after an equivalent broader check, and do not run a standalone typecheck when the selected build command already includes it.
-- Unrelated pre-existing failures may be isolated and reported with evidence; do not repeatedly rerun them hoping for a different result.
+- 验证前按实际改动从 [测试标准](../testing-standards.md#2-verification-levels-mandatory) 选择 `L0-L4`，在计划或进度中记录等级与理由。验证范围、升级条件、命令去重和既有失败处理均以该文档为唯一详细来源，本节不重复维护细则。
 
 ## Root Folder Creation Rule
 
